@@ -6,6 +6,7 @@ demos/examples/**/*.js
 demos/wasm/**/*.wasm
 demos/wasm/**/*.js
 demos/wasm/**/*.d.ts
+demos/wasm/examples.json
 demos/wasm_runner/dist/
 demos/gallery/**/*.wasm
 demos/gallery/**/*.js

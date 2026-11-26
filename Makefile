@@ -14,7 +14,7 @@ DRAGGING_WASM_OUTPUT := bevy_composable_dragging/wasm
 GRADMESH_WASM_OUTPUT := bevy_gradmesh/wasm
 
 # Gallery showcases: one WASM binary each, built from demos/showcase_runner
-SHOWCASES := kart_racer_editor cozy_castle physics_lab
+SHOWCASES := kart_racer_editor cozy_castle physics_lab gradmesh_studio
 SHOWCASE_RELEASE_DIR := demos/showcase_runner/target/wasm32-unknown-unknown/release
 
 # Default port for local server
