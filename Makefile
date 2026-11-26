@@ -20,7 +20,7 @@ SHOWCASE_RELEASE_DIR := demos/showcase_runner/target/wasm32-unknown-unknown/rele
 # Default port for local server
 PORT ?= 8000
 
-.PHONY: all build-dragging build-gradmesh build build-wasm build-wasm-dragging build-wasm-gradmesh build-wasm-runner build-gallery build-gallery-showcases serve clean publish check-links check-links-local check-versions check-main-pages test-js help
+.PHONY: all build-dragging build-gradmesh build build-wasm build-wasm-dragging build-wasm-gradmesh build-wasm-runner build-gallery build-gallery-showcases serve clean check-gh-pages publish check-links check-links-local check-versions check-main-pages test-js help
 
 all: build
 
@@ -56,7 +56,7 @@ build-wasm-runner:
 	cd demos/wasm_runner && cargo build --target wasm32-unknown-unknown --release
 	@mkdir -p demos/wasm
 	wasm-bindgen demos/wasm_runner/target/wasm32-unknown-unknown/release/wasm_runner.wasm --out-dir demos/wasm --target web
-	wasm-opt -Oz --converge --enable-bulk-memory --enable-nontrapping-float-to-int -o demos/wasm/wasm_runner_bg.wasm demos/wasm/wasm_runner_bg.wasm
+	wasm-opt -Oz --enable-bulk-memory --enable-nontrapping-float-to-int -o demos/wasm/wasm_runner_bg.wasm demos/wasm/wasm_runner_bg.wasm
 	cp demos/wasm_runner/demo-frame.html demos/wasm/
 	@# Copy the auto-generated examples.json manifest for the gallery
 	@if [ -f demos/wasm/examples.json ]; then \
@@ -87,11 +87,19 @@ serve:
 	@open http://localhost:$(PORT)
 	python3 -m http.server $(PORT)
 
+## Ensure we are on gh-pages before running publish
+check-gh-pages:
+	@branch=$$(git rev-parse --abbrev-ref HEAD); \
+	if [ "$$branch" != "gh-pages" ]; then \
+		echo "Error: 'make publish' must be run on the gh-pages branch (current: $$branch)."; \
+		echo "Run: git checkout gh-pages && git merge main && make publish"; \
+		exit 1; \
+	fi
+
 ## Publish: rebuild both books and WASM runtime, commit, and push to gh-pages
-publish: check-versions build build-wasm build-gallery
+publish: check-gh-pages check-versions build build-wasm build-gallery
 	@echo "Publishing to gh-pages..."
-	git add $(DRAGGING_OUTPUT) $(GRADMESH_OUTPUT)
-	git add -f $(DRAGGING_WASM_OUTPUT) $(GRADMESH_WASM_OUTPUT) demos/wasm/ demos/gallery/
+	git add -f $(DRAGGING_OUTPUT) $(GRADMESH_OUTPUT) $(DRAGGING_WASM_OUTPUT) $(GRADMESH_WASM_OUTPUT) demos/wasm/ demos/gallery/
 	git commit -m "Rebuild books: $(shell date +%Y-%m-%d)" || echo "No changes to commit"
 	git push origin gh-pages
 	@echo "Done."
