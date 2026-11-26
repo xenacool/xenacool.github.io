@@ -1,9 +1,12 @@
-# WASM binaries — only committed to gh-pages branch, never main
+# Build output — only committed to gh-pages branch, never main
+bevy_composable_dragging/
+bevy_gradmesh/
 demos/examples/**/*.wasm
 demos/examples/**/*.js
 demos/wasm/**/*.wasm
 demos/wasm/**/*.js
 demos/wasm/**/*.d.ts
+demos/wasm/examples.json
 demos/wasm_runner/dist/
 demos/gallery/**/*.wasm
 demos/gallery/**/*.js

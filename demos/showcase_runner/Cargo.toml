@@ -23,6 +23,11 @@ name = "physics_lab"
 path = "../../libs/bevy_composable_dragging/examples/physics_lab/main.rs"
 test = false
 
+[[bin]]
+name = "gradmesh_studio"
+path = "../../libs/bevy_composable_dragging/examples/gradmesh_studio/main.rs"
+test = false
+
 [profile.release]
 opt-level = "z"
 lto = true

@@ -27,7 +27,7 @@ out_dir="demos/gallery/$name"
 rm -rf "$out_dir"
 mkdir -p "$out_dir"
 wasm-bindgen "$wasm_file" --out-dir "$out_dir" --target web
-wasm-opt -Oz --converge --enable-bulk-memory --enable-nontrapping-float-to-int \
+wasm-opt -Oz --enable-bulk-memory --enable-nontrapping-float-to-int \
   -o "$out_dir/${name}_bg.wasm" "$out_dir/${name}_bg.wasm"
 
 size=$(wc -c < "$out_dir/${name}_bg.wasm")

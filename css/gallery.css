@@ -89,7 +89,302 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .showcase__run {
-    transition: background-color 0.15s ease, color 0.15s ease;
+  .showcase__run,
+  .examples-filter,
+  .example-card__run,
+  .examples-player__stop {
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
 }
+
+/* Interactive Examples Explorer */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.examples-browser {
+  max-width: 1400px;
+  margin: var(--spacing-2xl, 3rem) auto 0;
+  padding: var(--spacing-xl) var(--spacing-md) var(--spacing-2xl, 3rem);
+  border-top: 1px solid var(--color-border);
+}
+
+.examples-browser__header {
+  max-width: 48rem;
+  margin-bottom: var(--spacing-lg);
+}
+
+.examples-browser__title {
+  margin: 0 0 var(--spacing-xs, 0.4rem);
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  color: var(--color-text);
+}
+
+.examples-browser__subtitle {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.examples-browser__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.examples-browser__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.examples-filter {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.examples-filter:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.examples-filter.is-active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #ffffff;
+}
+
+.examples-filter__count {
+  opacity: 0.85;
+  font-size: 0.85em;
+}
+
+.examples-browser__search {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+
+.examples-search__input {
+  width: 100%;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.examples-search__input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.examples-player {
+  margin-bottom: var(--spacing-xl);
+  padding: var(--spacing-md);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-secondary);
+  box-shadow: var(--color-card-shadow);
+}
+
+.examples-player__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.examples-player__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.examples-player__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--color-text);
+}
+
+.examples-player__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.examples-player__link {
+  color: var(--color-accent-text);
+  font-size: 0.9rem;
+}
+
+.examples-player__stop {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.examples-player__stop:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #ffffff;
+}
+
+.examples-player__stage {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #0d1017;
+}
+
+.examples-player__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.examples-player__status,
+.examples-browser__status {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.examples-browser__status {
+  margin-bottom: var(--spacing-md);
+}
+
+.examples-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--spacing-md);
+}
+
+.example-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+}
+
+.example-card.is-running {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.example-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.example-card__badge,
+.examples-player__badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: var(--color-bg-tertiary);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.example-card__badge[data-lib="bevy_composable_dragging"],
+.examples-player__badge[data-lib="bevy_composable_dragging"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.example-card__id {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.example-card__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
+  color: var(--color-text);
+}
+
+.example-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
+}
+
+.example-card__run {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.example-card__run:hover,
+.example-card.is-running .example-card__run {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #ffffff;
+}
+
+.example-card__source {
+  font-size: 0.85rem;
+  color: var(--color-accent-text);
+}
+
+.examples-filter:focus-visible,
+.example-card__run:focus-visible,
+.examples-player__stop:focus-visible,
+.example-card__source:focus-visible,
+.examples-player__link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+

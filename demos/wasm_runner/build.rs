@@ -18,20 +18,22 @@ fn main() {
     let libs = root.join("libs");
 
     let gradmesh: &[&str] = &[
-        "appearance", "arbitrary_shapes", "character_creator", "composed_shapes",
-        "curves", "deformation", "gradient_2d", "immediate", "instanced",
-        "lerp_2d", "mix_spaces", "pbr_effects", "polyline", "retained", "road",
-        "sdf_2d", "sdf_dash_gallery", "shapes", "standalone", "styles",
-        "sweep", "terrain",
+        "animated_curves_3d", "appearance", "arbitrary_shapes", "character_creator",
+        "composed_shapes", "curves", "deformation", "gradient_2d", "hello_sphere",
+        "immediate", "instanced", "lerp", "lerp_2d", "lod_and_culling", "mix_spaces",
+        "pbr_effects", "polyline", "retained", "road", "sdf_2d", "sdf_dash_gallery",
+        "sdf_lerp", "shapes", "spline_relax_and_twist", "standalone", "style_lerp",
+        "styles", "sweep", "terrain",
     ];
 
     let dragging: &[&str] = &[
-        "blend_square", "chain_of_cells", "clock", "constellation",
-        "dag", "equal_constraint", "gizmo_3d", "graspable_math",
-        "gradient_hanoi_3d", "gradient_kanban_2d", "gradmesh_showcase",
-        "lists_in_lists", "reorder_list", "ring_of_beads", "scheduler",
-        "slider", "stickiness", "tactile_tessellations", "tessellations",
-        "three_way", "toggle",
+        "blend_square", "carousel", "chain_of_cells", "clock", "constellation",
+        "curve_handles_demo", "dag", "equal_constraint", "gears", "gizmo_3d",
+        "graspable_math", "gradient_hanoi_3d", "gradient_kanban_2d", "gradmesh_showcase",
+        "heightmap_brush", "hud_and_radial", "lists_in_lists", "morph_and_presence",
+        "operators_advanced", "orbiting_planet", "reorder_list", "ring_of_beads",
+        "scene_3d", "scheduler", "slider", "stickiness", "tactile_tessellations",
+        "tactile_tessellations_3d", "tessellations", "three_way", "toggle",
     ];
 
     let mut mod_lines = vec![

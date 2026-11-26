@@ -77,7 +77,72 @@
         </p>
         <a class="showcase__source" href="https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/physics_lab">View source</a>
       </article>
+
+      <article class="showcase" data-showcase="gradmesh_studio">
+        <div class="showcase__stage"></div>
+        <h2 class="showcase__title">Gradmesh studio</h2>
+        <p class="showcase__description">
+          An interactive 3D shape and gradient material workbench. Switch procedural shapes,
+          palettes, color mixing spaces and gradient modes from a radial menu, spin the
+          turntable, steer the gradient direction handle, and tune PBR effects with live sliders.
+        </p>
+        <a class="showcase__source" href="https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/gradmesh_studio">View source</a>
+      </article>
     </div>
+
+    <section class="examples-browser" id="examples-browser" aria-labelledby="examples-heading">
+      <header class="examples-browser__header">
+        <h2 class="examples-browser__title" id="examples-heading">Interactive Examples</h2>
+        <p class="examples-browser__subtitle">
+          Every focused example from both books, compiled into one shared runtime.
+          Filter by crate or search by topic, then click any card to run it inline.
+        </p>
+      </header>
+
+      <div class="examples-browser__controls">
+        <div class="examples-browser__filters" role="group" aria-label="Filter examples by library">
+          <button type="button" class="examples-filter is-active" data-lib="all" aria-pressed="true">
+            All <span class="examples-filter__count" data-count="all"></span>
+          </button>
+          <button type="button" class="examples-filter" data-lib="bevy_composable_dragging" aria-pressed="false">
+            Dragging <span class="examples-filter__count" data-count="bevy_composable_dragging"></span>
+          </button>
+          <button type="button" class="examples-filter" data-lib="bevy_gradmesh" aria-pressed="false">
+            Gradmesh <span class="examples-filter__count" data-count="bevy_gradmesh"></span>
+          </button>
+        </div>
+
+        <label class="examples-browser__search">
+          <span class="sr-only">Search examples</span>
+          <input
+            type="search"
+            id="examples-search"
+            class="examples-search__input"
+            placeholder="Search examples (e.g. sdf, radial, lerp, heightmap)..."
+            autocomplete="off"
+          >
+        </label>
+      </div>
+
+      <div class="examples-player" id="examples-player" hidden>
+        <div class="examples-player__bar">
+          <div class="examples-player__meta">
+            <span class="examples-player__badge" id="examples-player-badge"></span>
+            <h3 class="examples-player__title" id="examples-player-title"></h3>
+          </div>
+          <div class="examples-player__actions">
+            <a class="examples-player__link" id="examples-player-open" href="#" target="_blank" rel="noopener noreferrer">Open standalone</a>
+            <a class="examples-player__link" id="examples-player-source" href="#" target="_blank" rel="noopener noreferrer">View source</a>
+            <button type="button" class="examples-player__stop" id="examples-player-stop">Stop</button>
+          </div>
+        </div>
+        <div class="examples-player__stage" id="examples-player-stage"></div>
+        <p class="examples-player__status" id="examples-player-status" aria-live="polite"></p>
+      </div>
+
+      <p class="examples-browser__status" id="examples-status" aria-live="polite"></p>
+      <div class="examples-grid" id="examples-grid"></div>
+    </section>
   </main>
 
   <script type="module" src="../js/gallery/main.js"></script>
