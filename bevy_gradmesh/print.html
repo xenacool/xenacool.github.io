@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-40eec9a6.js";
+            window.path_to_searchindex_js = "searchindex-dd36dece.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-cbf67a2d.js"></script>
@@ -183,7 +183,7 @@
 <p>BevyGradmesh is a procedural mesh generation library for <a href="https://bevyengine.org/">Bevy</a> that provides clean APIs for creating 3D primitives with gradient shading, inspired by Freya Holmér’s work.</p>
 <h2 id="what-it-solves"><a class="header" href="#what-it-solves">What It Solves</a></h2>
 <p>Instead of manually creating mesh assets for every shape, BevyGradmesh generates watertight geometry at runtime with proper normals and UVs. Combined with dual-directional gradient materials, you get stylized 3D-looking characters and objects without any external assets.</p>
-<p><em>Every procedural primitive with dual-directional gradient shading, drawn without PBR. Run <code>cargo run --example shapes</code> to reproduce it.</em></p>
+<p><em>Every procedural primitive with dual-directional gradient shading. Run <code>cargo run --example shapes</code> to reproduce it.</em></p>
 <h2 id="key-concepts"><a class="header" href="#key-concepts">Key Concepts</a></h2>
 <ul>
 <li><strong>Shapes</strong>: Procedural primitives (spheres, cuboids, cylinders, etc.) generated at runtime</li>
@@ -265,7 +265,7 @@ fn setup(
     // Spawn the shape
     commands.spawn((Mesh3d(mesh), MeshMaterial3d(mat)));
 }</code></pre>
-<p><em>Character parts built from gradient-shaded primitives. Run <code>cargo run --example character_creator</code> to reproduce it.</em></p>
+<p><em>A single dual-directional gradient sphere matching the starter snippet above. Run <code>cargo run --example hello_sphere</code> to reproduce it.</em></p>
 <h2 id="understanding-the-api"><a class="header" href="#understanding-the-api">Understanding the API</a></h2>
 <p>The core API has three main types:</p>
 <ol>
@@ -279,9 +279,9 @@ PBR pipeline). Turn it off for PBR-free builds:</p>
 <pre><code class="language-toml">[dependencies]
 bevy_gradmesh = { version = "0.3", default-features = false }
 </code></pre>
-<p>These examples run without <code>pbr</code> (<code>cargo run --example &lt;name&gt; --no-default-features</code>): <code>styles</code>,
-<code>mix_spaces</code>, <code>curves</code>, <code>polyline</code>, <code>arbitrary_shapes</code>, <code>gradient_2d</code>, <code>sdf_2d</code>,
-<code>sdf_dash_gallery</code> and <code>standalone</code>. The others need <code>pbr</code>, which Cargo enables by default.</p>
+<p>These examples run without <code>pbr</code> (<code>cargo run --example &lt;name&gt; --no-default-features</code>): <code>mix_spaces</code>,
+<code>curves</code>, <code>polyline</code>, <code>arbitrary_shapes</code>, <code>gradient_2d</code>, <code>sdf_2d</code>, <code>sdf_dash_gallery</code>, <code>sdf_lerp</code>,
+<code>lerp_2d</code> and <code>standalone</code>. The others need <code>pbr</code>, which Cargo enables by default.</p>
 <h2 id="detail-levels"><a class="header" href="#detail-levels">Detail Levels</a></h2>
 <p>Control mesh resolution with <code>ShapeDetail</code>:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy_gradmesh::{Shape, ShapeDetail};
@@ -384,7 +384,7 @@ bevy_gradmesh = { version = "0.3", default-features = false }
     Shape::tapered_cylinder(top_radius, bottom_radius, 2.0, ShapeDetail::Medium)
 }</code></pre>
 <p>A cone-frustum with flat top and bottom. When radii are equal, equivalent to a regular cylinder.</p>
-<p><em>Every primitive at several detail levels, shaded by dual-directional gradients instead of lights. Solids go through the standalone pipeline and flat shapes are <code>Mesh2d</code> meshes, so it runs without PBR. Run <code>cargo run --example shapes</code> to reproduce it.</em></p>
+<p><em>Every 3D procedural primitive at multiple detail levels, shaded with dual-directional <code>GradMeshMaterial</code> gradients. Run <code>cargo run --example shapes</code> to reproduce it.</em></p>
 <h2 id="2d-primitives"><a class="header" href="#2d-primitives">2D Primitives</a></h2>
 <p>Rectangles, discs, ellipses, rings, wedges, polygons, stars and arbitrary polygons use the SDF
 backend (<code>SdfMaterial2d</code>). Each one is a material drawn on the shared <code>unit_quad()</code> mesh. Sizes are
@@ -496,7 +496,6 @@ of its bounding box.</p>
 rim is drawn inside the outline, so thin features of a concave shape can disappear under a wide
 rim. Dashes are not supported on these kinds: a dashed rim draws solid.</p>
 <p><em>Discs, ellipses, rounded rectangles, rims, arcs, polygons and stars on one shared quad. Run <code>cargo run --example sdf_2d</code> to reproduce it.</em></p>
-<p><em>Custom polygons with per-vertex colours, stars, rings, wedges and the side profiles of tapered cylinders (<code>Shape::as_flat</code> refuses the solid itself). Run <code>cargo run --example arbitrary_shapes</code> to reproduce it.</em></p>
 <h3 id="arbitrary-polygon-on-the-mesh-backend"><a class="header" href="#arbitrary-polygon-on-the-mesh-backend">Arbitrary Polygon on the mesh backend</a></h3>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
 </span><span class="boring">use bevy_gradmesh::{Shape, ShapeDetail};
@@ -530,6 +529,7 @@ knobs and blanks, can be one single polygon instead of several simpler ones. Out
 empty mesh, and outlines that cross themselves have no well-defined fill. Supports optional per-vertex RGBA
 colors, which stay with their vertices.
 Use this form for outlines of more than 16 vertices, polygons with holes and per-vertex colours.</p>
+<p><em>Custom polygons with per-vertex colours, stars, rings, wedges and the side profiles of tapered cylinders (<code>Shape::as_flat</code> refuses the solid itself). Run <code>cargo run --example arbitrary_shapes</code> to reproduce it.</em></p>
 <h2 id="advanced-geometry"><a class="header" href="#advanced-geometry">Advanced Geometry</a></h2>
 <h3 id="3d-polyline"><a class="header" href="#3d-polyline">3D Polyline</a></h3>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
@@ -664,7 +664,8 @@ RGB interpolation produces. Pick another space with <code>with_mix_space</code>:
 </div>
 <p><code>Style</code> takes the same setting (<code>Style::with_mix_space</code>), and
 <code>MixSpace::mix</code> / <code>Style::lerp</code> blend on the CPU in the same space, so an
-animated blend matches the shader gradient. See <code>examples/mix_spaces.rs</code>.</p>
+animated blend matches the shader gradient.</p>
+<p><em>The same gradient compared across OKLAB, OKLCH, linear RGB and sRGB mix spaces. Run <code>cargo run --example mix_spaces</code> to reproduce it.</em></p>
 <h2 id="blending-styles-and-shapes"><a class="header" href="#blending-styles-and-shapes">Blending Styles and Shapes</a></h2>
 <p><code>Style::lerp(&amp;other, t)</code> mixes colors in the style’s space, interpolates
 continuous values and snaps discrete ones (blend mode, dash count) to the
@@ -677,6 +678,7 @@ count by splitting their longest edges, the second is flipped to the first’s
 winding and rotated to the start that moves points the least, and per-vertex
 colours blend along (a missing list counts as white). Open point lists such as
 polylines and curves of different lengths still snap to the nearer shape.</p>
+<p><em>Animated <code>Style::lerp</code> transitions between matte and metallic gradients, noise and stripes, and directional and radial rim styles. Run <code>cargo run --example style_lerp</code> to reproduce it.</em></p>
 <h2 id="reading-shape-bounds"><a class="header" href="#reading-shape-bounds">Reading Shape Bounds</a></h2>
 <p><code>Shape::bounds()</code> returns a <code>ShapeBounds</code> (<code>min</code>, <code>max</code>, <code>center()</code>, <code>size()</code>,
 <code>half_extents()</code>, <code>rect_xy()</code>) measured from the generated vertices, so it is
@@ -817,7 +819,7 @@ optional tint that multiplies the gradient through vertex colours, so parts keep
 Compounds are <code>Hash + Eq</code> and work with <code>MeshCache</code>.</p>
 <p><code>Shape::lathe(profile, segments, detail)</code> revolves <code>(radius, height)</code> points around Y. Crisp corners stay
 crisp, gentle ones are smoothed, and open ends away from the axis get caps.</p>
-<p><em>A compound tower, a wall with an arched opening, extruded cobbles, a torch, a gem and heightfield terrain, drawn unlit by the standalone pipeline (no PBR, so no emissive, metallic or ghost pieces). Run <code>cargo run --example composed_shapes</code> to reproduce it.</em></p>
+<p><em>A compound tower, a wall with an arched opening, extruded cobbles, an emissive torch, a metallic gem with rim glow, a translucent ghost preview with <code>NotShadowCaster</code>, and heightfield terrain. Run <code>cargo run --example composed_shapes</code> to reproduce it.</em></p>
 <h2 id="sharing-meshes-and-materials"><a class="header" href="#sharing-meshes-and-materials">Sharing meshes and materials</a></h2>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
 </span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, GradMeshMaterialPool, MeshCache, Shape, Style};
@@ -988,7 +990,7 @@ fn draw_frame(
     recorder.render_batches(&amp;mut commands, meshes, None);
 }</code></pre>
 <p><strong>Best for</strong>: Large numbers of similar shapes (terrain, crowds, particles).</p>
-<p><em>500 spheres drawn in one GPU batch with <code>BatchRecorder</code>. Run <code>cargo run --example instanced</code> to reproduce it.</em></p>
+<p><em>A triangular grid of 210 spheres drawn in one GPU batch with <code>BatchRecorder</code>. Run <code>cargo run --example instanced</code> to reproduce it.</em></p>
 <h3 id="dirty-tracking"><a class="header" href="#dirty-tracking">Dirty Tracking</a></h3>
 <p>Batched mode tracks which batches changed each frame, uploading only dirty data:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
@@ -1113,6 +1115,7 @@ are spaced by angle, not by arc length, and at a sharp rectangle corner the
 dashes meet in a mitre. <code>Transform</code> scale must be <code>SdfMaterial2d::quad_scale()</code>.</p>
 <p><em>Discs, ellipses, rounded rectangles, rims, animated arcs, polygons and stars on one shared quad. Run <code>cargo run --example sdf_2d</code> to reproduce it.</em></p>
 <p><em>Dashed rims compared across <code>Off</code>, <code>Tiling</code>, <code>EndToEnd</code> and count-based snap modes. Run <code>cargo run --example sdf_dash_gallery</code> to reproduce it.</em></p>
+<p><em><code>FlatShape::sdf_2d()</code> conversion and <code>SdfMaterial2d::lerp</code> morphing discs into rounded rectangles, solid rims into dashed rims, stars and polygons on one shared quad. Run <code>cargo run --example sdf_lerp --no-default-features</code> to reproduce it.</em></p>
 <h2 id="without-pbr-the-pbr-feature-and-for_mobile"><a class="header" href="#without-pbr-the-pbr-feature-and-for_mobile">Without PBR: the <code>pbr</code> feature and <code>for_mobile()</code></a></h2>
 <p>The crate has a <code>pbr</code> cargo feature that is on by default. It gates <code>material.rs</code>,
 <code>instanced_render.rs</code>, <code>GradMeshExtension</code> and the PBR parts of <code>GradMeshPlugin</code>.
@@ -1366,6 +1369,7 @@ keeps at least half the length of the control polygon.
 <code>relaxed_within(min_radius, keep)</code> lets you choose the share and returns
 <code>Err(Relaxed { best, radius })</code> when no curve that keeps enough length is gentle
 enough, so you can reject the design.</p>
+<p><em>A pinched closed loop relaxed with <code>CatmullRomSpline::relaxed</code>, a marker following <code>BakedSpline::sample_at_distance</code>, and open capped and closed sweeps using <code>SweepOptions::with_twist</code>. Run <code>cargo run --example spline_relax_and_twist</code> to reproduce it.</em></p>
 <h2 id="height-bands"><a class="header" href="#height-bands">Height bands</a></h2>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
 </span><span class="boring">use bevy_gradmesh::Style;
@@ -1409,6 +1413,7 @@ their shared edge with the absolute form, because each chunk has its own range.<
 ellipse, regular polygon, star and arbitrary polygon) as outlines, and
 <code>SdfMaterial2d::lerp</code> blends two SDF shapes (a circle becomes a rectangle through
 its corner radius).</p>
+<p><em>Morphing flat SDF shapes via <code>SdfMaterial2d::lerp</code> and <code>FlatShape::sdf_2d()</code>. Run <code>cargo run --example sdf_lerp --no-default-features</code> to reproduce it.</em></p>
 <h2 id="materials-and-animated-colours"><a class="header" href="#materials-and-animated-colours">Materials and animated colours</a></h2>
 <p><code>GradMeshMaterialPool</code> does not keep its materials alive: it remembers their ids
 and hands out strong handles. A material that nothing refers to any more is freed
@@ -1439,6 +1444,7 @@ counts only those. Hold the handle for as long as the material is shown.
 <li><strong>Quadratic</strong> (3 control points): Single curve</li>
 <li><strong>Cubic</strong> (4+ control points): Complex S-curves</li>
 </ul>
+<p><em>Bezier curves of every degree and a 3D helix, drawn as tubes by the standalone pipeline without PBR. The standalone gradient is measured from each tube’s own origin along the world axis, so every tube shows its full blend wherever it sits. Run <code>cargo run --example curves</code> to reproduce it.</em></p>
 <h3 id="animated-curves"><a class="header" href="#animated-curves">Animated Curves</a></h3>
 <p>Update control points each frame for animated paths:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
@@ -1465,7 +1471,6 @@ fn animate_curve(
         *mesh = rebuilt;
     }
 }</code></pre>
-<p><em>Bezier curves of every degree and a 3D helix, drawn as tubes by the standalone pipeline without PBR. The standalone gradient is measured from each tube’s own origin along the world axis, so every tube shows its full blend wherever it sits. Run <code>cargo run --example curves</code> to reproduce it.</em></p>
 <h2 id="3d-polylines"><a class="header" href="#3d-polylines">3D Polylines</a></h2>
 <p>Connect points with tube geometry:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
@@ -1493,7 +1498,8 @@ fn animate_curve(
     ];
     Shape::polyline3d(points, 0.05, true, 8, ShapeDetail::Medium).build()
 }</code></pre>
-<p><em>Flat 2D polylines drawn as <code>Mesh2d</code> without PBR: open, closed, thick and thin, with a gradient along each line. The example is 2D only; <code>Shape::polyline3d</code> (above) builds tubes for a 3D camera. Run <code>cargo run --example polyline</code> to reproduce it.</em></p>
+<p><em>Animated 3D <code>bezier_curve</code> and <code>catmull_rom_3d</code> tubes rebuilt in place each frame alongside open and closed <code>polyline3d</code> tubes. Run <code>cargo run --example animated_curves_3d</code> to reproduce it.</em></p>
+<p><em>Flat 2D polylines drawn as <code>Mesh2d</code> without PBR: open, closed, thick and thin, with a gradient along each line. Run <code>cargo run --example polyline</code> to reproduce it.</em></p>
 <h2 id="use-cases"><a class="header" href="#use-cases">Use Cases</a></h2>
 <ul>
 <li><strong>Track paths</strong>: Define racing tracks with Bézier curves</li>
@@ -1702,6 +1708,7 @@ fn draw(
     info!("LOD distribution: {:?}", stats.lod_distribution);
     // Output: "LOD distribution: [12, 45, 230, 88, 125]"
 }</code></pre>
+<p><em>A receding field of batched spheres and capsules with <code>LodConfig</code> Bayer dither cross-fades, frustum culling, and live <code>InstancedStats</code> telemetry. Run <code>cargo run --example lod_and_culling</code> to reproduce it.</em></p>
 <h2 id="performance-2"><a class="header" href="#performance-2">Performance</a></h2>
 <p>LOD reduces GPU workload for distant objects automatically. The dither cross-fade adds minimal overhead during transitions, and hysteresis prevents rapid LOD switching.</p>
 <div style="break-before: page; page-break-before: always;"></div>
@@ -1799,6 +1806,7 @@ fn log_culling(stats: Res&lt;InstancedStats&gt;) {
         stats.culled_instances as f32 / stats.total_instances_before_cull as f32 * 100.0
     );
 }</code></pre>
+<p><em>Live frustum culling and <code>InstancedStats</code> counts as the camera glides and pans across a batched field. Run <code>cargo run --example lod_and_culling</code> to reproduce it.</em></p>
 <h2 id="mesh-caching"><a class="header" href="#mesh-caching">Mesh Caching</a></h2>
 <p>The <code>MeshCache</code> resource avoids regenerating identical geometry:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
@@ -1868,28 +1876,35 @@ hull constructor:</p>
 <tr><th>Example</th><th>Description</th></tr>
 </thead>
 <tbody>
+<tr><td><code>hello_sphere</code></td><td>Minimal getting-started sphere with a dual-directional gradient matching the book’s starter snippet</td></tr>
 <tr><td><code>shapes</code></td><td>Procedural primitives at every detail level, shaded by dual-directional gradients</td></tr>
 <tr><td><code>character_creator</code></td><td>Character parts built from gradient-shaded primitives</td></tr>
 <tr><td><code>styles</code></td><td>Colour modes, blend modes (opaque, transparent, additive, multiplicative, screen, dither), dash patterns and style presets</td></tr>
+<tr><td><code>style_lerp</code></td><td>Animated <code>Style::lerp</code> transitions between matte and metallic gradients, noise and stripes, and directional and radial rim styles</td></tr>
 <tr><td><code>mix_spaces</code></td><td>The same gradient in each <code>MixSpace</code> (OKLAB, OKLCH, linear RGB, sRGB)</td></tr>
 <tr><td><code>pbr_effects</code></td><td>Transparency, emissive glow, metallic surfaces, and combined effects</td></tr>
 <tr><td><code>gradient_2d</code></td><td><code>Camera2d</code> and <code>Mesh2d</code> with gradient cards, a radial disc, a pulsing star, a dashed ring and a polygon with a hole</td></tr>
 <tr><td><code>sdf_2d</code></td><td>One shared unit quad mesh: filled discs, ellipses, rounded rectangles, rims, animated partial arcs, radial and angular gradients</td></tr>
 <tr><td><code>sdf_dash_gallery</code></td><td>Dashed rim outlines comparing <code>Off</code>, <code>Tiling</code>, <code>EndToEnd</code> and count-based snap modes</td></tr>
+<tr><td><code>sdf_lerp</code></td><td><code>FlatShape::sdf_2d()</code> conversion and <code>SdfMaterial2d::lerp</code> morphing discs, rounded rectangles, dashed rims, stars and polygons</td></tr>
 <tr><td><code>immediate</code></td><td>Per-frame animated particles, push/pop state stacking, billboarding, and line drawing</td></tr>
 <tr><td><code>retained</code></td><td>Persistent shapes updated each frame via handles without recreating entities</td></tr>
-<tr><td><code>instanced</code></td><td>500 spheres rendered in a single GPU batch via <code>BatchRecorder</code></td></tr>
+<tr><td><code>instanced</code></td><td>210 spheres rendered in a single GPU batch via <code>BatchRecorder</code></td></tr>
+<tr><td><code>lod_and_culling</code></td><td>Distance-based <code>LodConfig</code> Bayer dither cross-fades, frustum culling, and live <code>InstancedStats</code> HUD</td></tr>
 <tr><td><code>standalone</code></td><td>Gradient shapes drawn without any PBR material or lights: one shader pipeline, one bind group</td></tr>
 <tr><td><code>curves</code></td><td>Bezier curves of every degree and a 3D helix rendered as smooth tubes by the standalone pipeline</td></tr>
+<tr><td><code>animated_curves_3d</code></td><td>Animated 3D <code>bezier_curve</code> and <code>catmull_rom_3d</code> tubes rebuilt per frame alongside open and closed <code>polyline3d</code> tubes</td></tr>
 <tr><td><code>polyline</code></td><td>Flat 2D polylines (open, closed, thick and thin) with gradient colors, drawn as <code>Mesh2d</code> without PBR</td></tr>
 <tr><td><code>sweep</code></td><td>Profiles swept along 3D paths: a wall with an arched gate and windows, a kerbed road, and a tapering pipe on a helix</td></tr>
 <tr><td><code>road</code></td><td>Banked road using <code>Shape::sweep_frames</code> with width and roll channels</td></tr>
-<tr><td><code>composed_shapes</code></td><td>Compound tower, wall with arched opening, extruded cobbles, torch, gem and heightfield terrain, drawn unlit by the standalone pipeline</td></tr>
+<tr><td><code>spline_relax_and_twist</code></td><td><code>CatmullRomSpline::relaxed</code>, arc-length <code>sample_at_distance</code> tracking, and <code>SweepOptions::with_twist</code> + <code>with_caps</code></td></tr>
+<tr><td><code>composed_shapes</code></td><td>Compound tower, wall with arched opening, extruded cobbles, emissive torch, metallic rim gem, ghost preview and heightfield terrain</td></tr>
 <tr><td><code>terrain</code></td><td>Heightfield chunks with shared edge normals, relative height bands, and hole edges</td></tr>
 <tr><td><code>deformation</code></td><td>Vertex shader animations: wobble, pulse, and morph effects</td></tr>
 <tr><td><code>appearance</code></td><td>Per-instance colour animation: static, pulse, cycle, and gradient shift</td></tr>
 <tr><td><code>arbitrary_shapes</code></td><td>Custom polygons with per-vertex colors, star shapes, annular rings, pie-slice wedges, and the side profiles of tapered cylinders</td></tr>
 <tr><td><code>lerp</code></td><td>Six animated shape morphs: disc↔star, rectangle↔ring, polygon↔disc rim, ring↔disc, disc rim↔rectangle, wedge↔disc</td></tr>
+<tr><td><code>lerp_2d</code></td><td>2D flat shape morphing via <code>Shape::lerp</code> and <code>Mesh2d</code> without PBR</td></tr>
 </tbody>
 </table>
 </div>

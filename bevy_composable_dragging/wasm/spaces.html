@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fab83442.js";
+            window.path_to_searchindex_js = "searchindex-8c4c385b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-fb5d9845.js"></script>
+        <script src="toc-036caadf.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -242,6 +242,7 @@ ViewNode::sphere("ground", 1.0)
 <p>Operators like <code>closest</code>, <code>between</code>, and <code>with_floating</code> work unchanged in any space. Gaps are measured after projecting positions onto the space, and 2D weights use the local basis of the space.</p>
 <h2 id="picking"><a class="header" href="#picking">Picking</a></h2>
 <p>A press picks the node whose oriented bounds the pointer ray hits first (<code>View::hit_test</code>), then grabs its nearest draggable ancestor. Nodes on higher render layers are picked first – gizmo handles use layer 31 so they are always picked above scene geometry.</p>
+<p><em>Translate, rotate, and scale handles operating across <code>DragSpace::axis</code>, <code>DragSpace::plane</code>, and <code>DragSpace::screen()</code>. Run <code>cargo run --example gizmo_3d --features shapes-3d</code>.</em></p>
 <h2 id="next-steps"><a class="header" href="#next-steps">Next Steps</a></h2>
 <ul>
 <li>Smooth transitions with <a href="./blending.html">Blending</a></li>

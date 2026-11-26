@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-40eec9a6.js";
+            window.path_to_searchindex_js = "searchindex-dd36dece.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-cbf67a2d.js"></script>
@@ -197,6 +197,7 @@ fn log_culling(stats: Res&lt;InstancedStats&gt;) {
         stats.culled_instances as f32 / stats.total_instances_before_cull as f32 * 100.0
     );
 }</code></pre>
+<p><em>Live frustum culling and <code>InstancedStats</code> counts as the camera glides and pans across a batched field. Run <code>cargo run --example lod_and_culling</code> to reproduce it.</em></p>
 <h2 id="mesh-caching"><a class="header" href="#mesh-caching">Mesh Caching</a></h2>
 <p>The <code>MeshCache</code> resource avoids regenerating identical geometry:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;

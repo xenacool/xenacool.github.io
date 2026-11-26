@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fab83442.js";
+            window.path_to_searchindex_js = "searchindex-8c4c385b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-fb5d9845.js"></script>
+        <script src="toc-036caadf.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -202,6 +202,7 @@ ViewNode::circle("button", 0.3)
 ViewNode::circle("knob", 0.5)
     .draggable(|| between([false, true]))
 <span class="boring">}</span></code></pre>
+<p><em>Three color states along a rail using <code>between</code>. Run <code>cargo run --example three_way --features pbr</code>.</em></p>
 <p>With custom interpolation and drop rules:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -213,7 +214,7 @@ between_with([a, b, c, d], BetweenOptions::new()
     .with_sharpness(2.0)
 )
 <span class="boring">}</span></code></pre>
-<p><em>Three states arranged in a triangle. Run <code>cargo run --example three_way --features pbr</code>.</em></p>
+<p><em>Four states arranged in a square blended with <code>between_with</code>, <code>Interpolation::NaturalNeighbor</code>, and adjustable sharpness. Run <code>cargo run --example blend_square --features pbr</code>.</em></p>
 <h3 id="interpolation-modes"><a class="header" href="#interpolation-modes">Interpolation Modes</a></h3>
 <p><code>Interpolation</code> controls how weight is spread over the targets:</p>
 <div class="table-wrapper">
@@ -409,6 +410,7 @@ substate(
 <li><strong><code>dag</code></strong> – an arrowhead’s target is isolated via <code>substate</code>, snapping to nodes that keep the graph acyclic.</li>
 <li><strong><code>scheduler</code></strong> – one meeting’s <code>(lane, start, end)</code> is isolated from the full schedule. While dragging one meeting, others remain interactive.</li>
 </ul>
+<p><em>A starfield using <code>substate</code>: each star isolates its own position while connecting lines stretch and sibling stars stay draggable. Run <code>cargo run --example constellation --features gradmesh</code>.</em></p>
 <h3 id="when-not-to-use-it"><a class="header" href="#when-not-to-use-it">When Not to Use It</a></h3>
 <p>If your state IS the value you’re dragging (a single scalar, a toggle, a slider), <code>substate</code> adds unnecessary indirection. Use it when your state is a collection and you’re dragging one element.</p>
 <h2 id="drop_target--define-a-drop-zone"><a class="header" href="#drop_target--define-a-drop-zone"><code>drop_target</code> – Define a Drop Zone</a></h2>
@@ -480,6 +482,7 @@ switch_to_state_and_follow(
     || closest_states(tile_positions),
 )
 <span class="boring">}</span></code></pre>
+<p><em>Tile grid with <code>drop_target</code> trash bin and toolbar items that spawn and follow a new tile via <code>switch_to_state_and_follow</code>. Run <code>cargo run --example tessellations --features pbr</code>.</em></p>
 <h2 id="follow--make-a-node-follow-the-pointer"><a class="header" href="#follow--make-a-node-follow-the-pointer"><code>follow</code> – Make a Node Follow the Pointer</a></h2>
 <p>A simple operator that makes the dragged node follow the pointer position directly, with no snapping or targets.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -562,6 +565,7 @@ let spec: DragSpec&lt;MyState&gt; = tracked.into();
 let spec = tracked.snap(Snap::step(0.5)).into();
 <span class="boring">}</span></code></pre>
 <p>Value operators are used by gizmos and curve handles for precise editing with snapping.</p>
+<p><em>Value operators (<code>along_axis</code>, <code>around_axis</code>, <code>Snap::step</code>), click <code>button</code> chips, live Shift/toggle <code>react_to</code>, and a <code>.during()</code> / <code>.on_drop_with()</code> drag aura. Run <code>cargo run --example operators_advanced --features gradmesh</code>.</em></p>
 <h2 id="spec-modifiers"><a class="header" href="#spec-modifiers">Spec Modifiers</a></h2>
 <p>Every <code>DragSpec</code> supports modifier methods:</p>
 <div class="table-wrapper">
@@ -590,6 +594,7 @@ let spec = tracked.snap(Snap::step(0.5)).into();
 ViewNode::circle("item", 0.3)
     .draggable(|| closest_states(states).with_chaining())
 <span class="boring">}</span></code></pre>
+<p><em>Dragging across a chain of cells with <code>.with_chaining()</code>, an overlay underline, and drop transitions. Run <code>cargo run --example chain_of_cells --features pbr</code>.</em></p>
 <h2 id="next-steps"><a class="header" href="#next-steps">Next Steps</a></h2>
 <ul>
 <li>Control where drags happen with <a href="./spaces.html">Drag Spaces</a></li>

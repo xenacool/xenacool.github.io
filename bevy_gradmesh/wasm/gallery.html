@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-40eec9a6.js";
+            window.path_to_searchindex_js = "searchindex-dd36dece.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-cbf67a2d.js"></script>
@@ -190,28 +190,35 @@
 <tr><th>Example</th><th>Description</th></tr>
 </thead>
 <tbody>
+<tr><td><code>hello_sphere</code></td><td>Minimal getting-started sphere with a dual-directional gradient matching the book’s starter snippet</td></tr>
 <tr><td><code>shapes</code></td><td>Procedural primitives at every detail level, shaded by dual-directional gradients</td></tr>
 <tr><td><code>character_creator</code></td><td>Character parts built from gradient-shaded primitives</td></tr>
 <tr><td><code>styles</code></td><td>Colour modes, blend modes (opaque, transparent, additive, multiplicative, screen, dither), dash patterns and style presets</td></tr>
+<tr><td><code>style_lerp</code></td><td>Animated <code>Style::lerp</code> transitions between matte and metallic gradients, noise and stripes, and directional and radial rim styles</td></tr>
 <tr><td><code>mix_spaces</code></td><td>The same gradient in each <code>MixSpace</code> (OKLAB, OKLCH, linear RGB, sRGB)</td></tr>
 <tr><td><code>pbr_effects</code></td><td>Transparency, emissive glow, metallic surfaces, and combined effects</td></tr>
 <tr><td><code>gradient_2d</code></td><td><code>Camera2d</code> and <code>Mesh2d</code> with gradient cards, a radial disc, a pulsing star, a dashed ring and a polygon with a hole</td></tr>
 <tr><td><code>sdf_2d</code></td><td>One shared unit quad mesh: filled discs, ellipses, rounded rectangles, rims, animated partial arcs, radial and angular gradients</td></tr>
 <tr><td><code>sdf_dash_gallery</code></td><td>Dashed rim outlines comparing <code>Off</code>, <code>Tiling</code>, <code>EndToEnd</code> and count-based snap modes</td></tr>
+<tr><td><code>sdf_lerp</code></td><td><code>FlatShape::sdf_2d()</code> conversion and <code>SdfMaterial2d::lerp</code> morphing discs, rounded rectangles, dashed rims, stars and polygons</td></tr>
 <tr><td><code>immediate</code></td><td>Per-frame animated particles, push/pop state stacking, billboarding, and line drawing</td></tr>
 <tr><td><code>retained</code></td><td>Persistent shapes updated each frame via handles without recreating entities</td></tr>
-<tr><td><code>instanced</code></td><td>500 spheres rendered in a single GPU batch via <code>BatchRecorder</code></td></tr>
+<tr><td><code>instanced</code></td><td>210 spheres rendered in a single GPU batch via <code>BatchRecorder</code></td></tr>
+<tr><td><code>lod_and_culling</code></td><td>Distance-based <code>LodConfig</code> Bayer dither cross-fades, frustum culling, and live <code>InstancedStats</code> HUD</td></tr>
 <tr><td><code>standalone</code></td><td>Gradient shapes drawn without any PBR material or lights: one shader pipeline, one bind group</td></tr>
 <tr><td><code>curves</code></td><td>Bezier curves of every degree and a 3D helix rendered as smooth tubes by the standalone pipeline</td></tr>
+<tr><td><code>animated_curves_3d</code></td><td>Animated 3D <code>bezier_curve</code> and <code>catmull_rom_3d</code> tubes rebuilt per frame alongside open and closed <code>polyline3d</code> tubes</td></tr>
 <tr><td><code>polyline</code></td><td>Flat 2D polylines (open, closed, thick and thin) with gradient colors, drawn as <code>Mesh2d</code> without PBR</td></tr>
 <tr><td><code>sweep</code></td><td>Profiles swept along 3D paths: a wall with an arched gate and windows, a kerbed road, and a tapering pipe on a helix</td></tr>
 <tr><td><code>road</code></td><td>Banked road using <code>Shape::sweep_frames</code> with width and roll channels</td></tr>
-<tr><td><code>composed_shapes</code></td><td>Compound tower, wall with arched opening, extruded cobbles, torch, gem and heightfield terrain, drawn unlit by the standalone pipeline</td></tr>
+<tr><td><code>spline_relax_and_twist</code></td><td><code>CatmullRomSpline::relaxed</code>, arc-length <code>sample_at_distance</code> tracking, and <code>SweepOptions::with_twist</code> + <code>with_caps</code></td></tr>
+<tr><td><code>composed_shapes</code></td><td>Compound tower, wall with arched opening, extruded cobbles, emissive torch, metallic rim gem, ghost preview and heightfield terrain</td></tr>
 <tr><td><code>terrain</code></td><td>Heightfield chunks with shared edge normals, relative height bands, and hole edges</td></tr>
 <tr><td><code>deformation</code></td><td>Vertex shader animations: wobble, pulse, and morph effects</td></tr>
 <tr><td><code>appearance</code></td><td>Per-instance colour animation: static, pulse, cycle, and gradient shift</td></tr>
 <tr><td><code>arbitrary_shapes</code></td><td>Custom polygons with per-vertex colors, star shapes, annular rings, pie-slice wedges, and the side profiles of tapered cylinders</td></tr>
 <tr><td><code>lerp</code></td><td>Six animated shape morphs: disc↔star, rectangle↔ring, polygon↔disc rim, ring↔disc, disc rim↔rectangle, wedge↔disc</td></tr>
+<tr><td><code>lerp_2d</code></td><td>2D flat shape morphing via <code>Shape::lerp</code> and <code>Mesh2d</code> without PBR</td></tr>
 </tbody>
 </table>
 </div>

@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fab83442.js";
+            window.path_to_searchindex_js = "searchindex-8c4c385b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-fb5d9845.js"></script>
+        <script src="toc-036caadf.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -218,8 +218,8 @@ let preview = lerp_views(&amp;start_view, &amp;target_view, t);
 // Fade in/out with opacity
 Presence::Fade
 
-// Emerge from the dragged node's position
-Presence::Emerge
+// Emerge from another node's position (or use `.emerge_from("source-id")`)
+Presence::Emerge { from: "morph-shape".into() }
 
 // Appear instantly
 Presence::Pop
@@ -238,6 +238,7 @@ let blended = blend_views(&amp;[&amp;a, &amp;b, &amp;c], &amp;[0.5, 0.3, 0.2]);
 // Interpolate a single transform
 let t = lerp_transform(&amp;t1, &amp;t2, 0.5);
 <span class="boring">}</span></code></pre>
+<p><em>Natural neighbor blending across four control points with <code>between_with</code> and sharpness. Run <code>cargo run --example blend_square --features pbr</code>.</em></p>
 <h2 id="overshoot"><a class="header" href="#overshoot">Overshoot</a></h2>
 <p><code>ViewNode::with_overshoot</code> makes a node’s transform run past its target by a fraction of the distance and settle back, creating a spring-like animation:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -248,7 +249,7 @@ let t = lerp_transform(&amp;t1, &amp;t2, 0.5);
 <p>The HUD uses 12% overshoot for all its elements.</p>
 <h2 id="geometry-morphing"><a class="header" href="#geometry-morphing">Geometry Morphing</a></h2>
 <p>When two views use different geometries for the same node, the engine morphs between them. With <code>bevy_gradmesh</code>, shapes are quantized to 32 morph steps, bounding the number of distinct meshes.</p>
-<p><em>Natural neighbor blending across four control points. Run <code>cargo run --example blend_square --features pbr</code>.</em></p>
+<p><em>Geometry morphing across Disc, Star, Hexagon, and Square alongside <code>Fade</code>, <code>Emerge</code>, and <code>Pop</code> presence transitions with overshoot. Run <code>cargo run --example morph_and_presence --features shapes-3d</code>.</em></p>
 <h2 id="next-steps"><a class="header" href="#next-steps">Next Steps</a></h2>
 <ul>
 <li>Transform gizmos with <a href="./gizmos.html">Gizmos</a></li>

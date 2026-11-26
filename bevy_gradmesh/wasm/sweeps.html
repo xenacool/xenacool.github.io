@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-40eec9a6.js";
+            window.path_to_searchindex_js = "searchindex-dd36dece.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-cbf67a2d.js"></script>
@@ -418,6 +418,7 @@ keeps at least half the length of the control polygon.
 <code>relaxed_within(min_radius, keep)</code> lets you choose the share and returns
 <code>Err(Relaxed { best, radius })</code> when no curve that keeps enough length is gentle
 enough, so you can reject the design.</p>
+<p><em>A pinched closed loop relaxed with <code>CatmullRomSpline::relaxed</code>, a marker following <code>BakedSpline::sample_at_distance</code>, and open capped and closed sweeps using <code>SweepOptions::with_twist</code>. Run <code>cargo run --example spline_relax_and_twist</code> to reproduce it.</em></p>
 <h2 id="height-bands"><a class="header" href="#height-bands">Height bands</a></h2>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
 </span><span class="boring">use bevy_gradmesh::Style;
@@ -461,6 +462,7 @@ their shared edge with the absolute form, because each chunk has its own range.<
 ellipse, regular polygon, star and arbitrary polygon) as outlines, and
 <code>SdfMaterial2d::lerp</code> blends two SDF shapes (a circle becomes a rectangle through
 its corner radius).</p>
+<p><em>Morphing flat SDF shapes via <code>SdfMaterial2d::lerp</code> and <code>FlatShape::sdf_2d()</code>. Run <code>cargo run --example sdf_lerp --no-default-features</code> to reproduce it.</em></p>
 <h2 id="materials-and-animated-colours"><a class="header" href="#materials-and-animated-colours">Materials and animated colours</a></h2>
 <p><code>GradMeshMaterialPool</code> does not keep its materials alive: it remembers their ids
 and hands out strong handles. A material that nothing refers to any more is freed

@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fab83442.js";
+            window.path_to_searchindex_js = "searchindex-8c4c385b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-fb5d9845.js"></script>
+        <script src="toc-036caadf.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -216,7 +216,8 @@ node.with_color(Color::hsl(200.0, 0.7, 0.55))
 <h2 id="blending"><a class="header" href="#blending">Blending</a></h2>
 <p>When a drag previews several states, the engine blends the nodes that exist in both. Styles blend with <code>Style::lerp</code> and shapes with <code>Shape::lerp</code>, so a gradient shifts and a shape morphs as the pointer travels between states. A node with a style blends with a node without one by taking the gradient derived from its color.</p>
 <p>Shape morphs are quantized to 32 steps, which bounds the number of distinct meshes a blend builds.</p>
-<p>The <code>gradient_hanoi_3d</code> example styles each disk by the peg it rests on, and <code>gradient_kanban_2d</code> does the same for cards in columns.</p>
+<p><em>Towers of Hanoi in 3D where each gradmesh disk blends its gradient style as you drag it between pegs. Run <code>cargo run --example gradient_hanoi_3d --features shapes-3d</code>.</em></p>
+<p><em>A 2D Kanban board using flat gradmesh cards whose gradient styles blend across columns. Run <code>cargo run --example gradient_kanban_2d --features shapes-2d</code>.</em></p>
 
                     </main>
 

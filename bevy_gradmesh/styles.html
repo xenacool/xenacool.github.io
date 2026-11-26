@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-40eec9a6.js";
+            window.path_to_searchindex_js = "searchindex-dd36dece.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-cbf67a2d.js"></script>
@@ -219,7 +219,8 @@ RGB interpolation produces. Pick another space with <code>with_mix_space</code>:
 </div>
 <p><code>Style</code> takes the same setting (<code>Style::with_mix_space</code>), and
 <code>MixSpace::mix</code> / <code>Style::lerp</code> blend on the CPU in the same space, so an
-animated blend matches the shader gradient. See <code>examples/mix_spaces.rs</code>.</p>
+animated blend matches the shader gradient.</p>
+<p><em>The same gradient compared across OKLAB, OKLCH, linear RGB and sRGB mix spaces. Run <code>cargo run --example mix_spaces</code> to reproduce it.</em></p>
 <h2 id="blending-styles-and-shapes"><a class="header" href="#blending-styles-and-shapes">Blending Styles and Shapes</a></h2>
 <p><code>Style::lerp(&amp;other, t)</code> mixes colors in the style’s space, interpolates
 continuous values and snaps discrete ones (blend mode, dash count) to the
@@ -232,6 +233,7 @@ count by splitting their longest edges, the second is flipped to the first’s
 winding and rotated to the start that moves points the least, and per-vertex
 colours blend along (a missing list counts as white). Open point lists such as
 polylines and curves of different lengths still snap to the nearer shape.</p>
+<p><em>Animated <code>Style::lerp</code> transitions between matte and metallic gradients, noise and stripes, and directional and radial rim styles. Run <code>cargo run --example style_lerp</code> to reproduce it.</em></p>
 <h2 id="reading-shape-bounds"><a class="header" href="#reading-shape-bounds">Reading Shape Bounds</a></h2>
 <p><code>Shape::bounds()</code> returns a <code>ShapeBounds</code> (<code>min</code>, <code>max</code>, <code>center()</code>, <code>size()</code>,
 <code>half_extents()</code>, <code>rect_xy()</code>) measured from the generated vertices, so it is

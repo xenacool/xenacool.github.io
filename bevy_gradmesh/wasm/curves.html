@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-40eec9a6.js";
+            window.path_to_searchindex_js = "searchindex-dd36dece.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-cbf67a2d.js"></script>
@@ -203,6 +203,7 @@
 <li><strong>Quadratic</strong> (3 control points): Single curve</li>
 <li><strong>Cubic</strong> (4+ control points): Complex S-curves</li>
 </ul>
+<p><em>Bezier curves of every degree and a 3D helix, drawn as tubes by the standalone pipeline without PBR. The standalone gradient is measured from each tube’s own origin along the world axis, so every tube shows its full blend wherever it sits. Run <code>cargo run --example curves</code> to reproduce it.</em></p>
 <h3 id="animated-curves"><a class="header" href="#animated-curves">Animated Curves</a></h3>
 <p>Update control points each frame for animated paths:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
@@ -229,7 +230,6 @@ fn animate_curve(
         *mesh = rebuilt;
     }
 }</code></pre>
-<p><em>Bezier curves of every degree and a 3D helix, drawn as tubes by the standalone pipeline without PBR. The standalone gradient is measured from each tube’s own origin along the world axis, so every tube shows its full blend wherever it sits. Run <code>cargo run --example curves</code> to reproduce it.</em></p>
 <h2 id="3d-polylines"><a class="header" href="#3d-polylines">3D Polylines</a></h2>
 <p>Connect points with tube geometry:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
@@ -257,7 +257,8 @@ fn animate_curve(
     ];
     Shape::polyline3d(points, 0.05, true, 8, ShapeDetail::Medium).build()
 }</code></pre>
-<p><em>Flat 2D polylines drawn as <code>Mesh2d</code> without PBR: open, closed, thick and thin, with a gradient along each line. The example is 2D only; <code>Shape::polyline3d</code> (above) builds tubes for a 3D camera. Run <code>cargo run --example polyline</code> to reproduce it.</em></p>
+<p><em>Animated 3D <code>bezier_curve</code> and <code>catmull_rom_3d</code> tubes rebuilt in place each frame alongside open and closed <code>polyline3d</code> tubes. Run <code>cargo run --example animated_curves_3d</code> to reproduce it.</em></p>
+<p><em>Flat 2D polylines drawn as <code>Mesh2d</code> without PBR: open, closed, thick and thin, with a gradient along each line. Run <code>cargo run --example polyline</code> to reproduce it.</em></p>
 <h2 id="use-cases"><a class="header" href="#use-cases">Use Cases</a></h2>
 <ul>
 <li><strong>Track paths</strong>: Define racing tracks with Bézier curves</li>

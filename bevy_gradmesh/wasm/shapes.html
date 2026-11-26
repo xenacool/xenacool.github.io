@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-40eec9a6.js";
+            window.path_to_searchindex_js = "searchindex-dd36dece.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-cbf67a2d.js"></script>
@@ -266,7 +266,7 @@
     Shape::tapered_cylinder(top_radius, bottom_radius, 2.0, ShapeDetail::Medium)
 }</code></pre>
 <p>A cone-frustum with flat top and bottom. When radii are equal, equivalent to a regular cylinder.</p>
-<p><em>Every primitive at several detail levels, shaded by dual-directional gradients instead of lights. Solids go through the standalone pipeline and flat shapes are <code>Mesh2d</code> meshes, so it runs without PBR. Run <code>cargo run --example shapes</code> to reproduce it.</em></p>
+<p><em>Every 3D procedural primitive at multiple detail levels, shaded with dual-directional <code>GradMeshMaterial</code> gradients. Run <code>cargo run --example shapes</code> to reproduce it.</em></p>
 <h2 id="2d-primitives"><a class="header" href="#2d-primitives">2D Primitives</a></h2>
 <p>Rectangles, discs, ellipses, rings, wedges, polygons, stars and arbitrary polygons use the SDF
 backend (<code>SdfMaterial2d</code>). Each one is a material drawn on the shared <code>unit_quad()</code> mesh. Sizes are
@@ -378,7 +378,6 @@ of its bounding box.</p>
 rim is drawn inside the outline, so thin features of a concave shape can disappear under a wide
 rim. Dashes are not supported on these kinds: a dashed rim draws solid.</p>
 <p><em>Discs, ellipses, rounded rectangles, rims, arcs, polygons and stars on one shared quad. Run <code>cargo run --example sdf_2d</code> to reproduce it.</em></p>
-<p><em>Custom polygons with per-vertex colours, stars, rings, wedges and the side profiles of tapered cylinders (<code>Shape::as_flat</code> refuses the solid itself). Run <code>cargo run --example arbitrary_shapes</code> to reproduce it.</em></p>
 <h3 id="arbitrary-polygon-on-the-mesh-backend"><a class="header" href="#arbitrary-polygon-on-the-mesh-backend">Arbitrary Polygon on the mesh backend</a></h3>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
 </span><span class="boring">use bevy_gradmesh::{Shape, ShapeDetail};
@@ -412,6 +411,7 @@ knobs and blanks, can be one single polygon instead of several simpler ones. Out
 empty mesh, and outlines that cross themselves have no well-defined fill. Supports optional per-vertex RGBA
 colors, which stay with their vertices.
 Use this form for outlines of more than 16 vertices, polygons with holes and per-vertex colours.</p>
+<p><em>Custom polygons with per-vertex colours, stars, rings, wedges and the side profiles of tapered cylinders (<code>Shape::as_flat</code> refuses the solid itself). Run <code>cargo run --example arbitrary_shapes</code> to reproduce it.</em></p>
 <h2 id="advanced-geometry"><a class="header" href="#advanced-geometry">Advanced Geometry</a></h2>
 <h3 id="3d-polyline"><a class="header" href="#3d-polyline">3D Polyline</a></h3>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;

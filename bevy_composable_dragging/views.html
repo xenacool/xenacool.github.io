@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fab83442.js";
+            window.path_to_searchindex_js = "searchindex-8c4c385b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-fb5d9845.js"></script>
+        <script src="toc-036caadf.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -264,9 +264,10 @@ ViewNode::sphere("fade", 1.0)
 <p>Presence options:</p>
 <ul>
 <li><code>Presence::Fade</code> – node fades in and out</li>
-<li><code>Presence::Emerge</code> – node emerges from the dragged node</li>
+<li><code>Presence::Emerge { from }</code> (shorthand <code>.emerge_from(id)</code>) – node emerges from another node’s position</li>
 <li><code>Presence::Pop</code> – node appears instantly</li>
 </ul>
+<p><em>Geometry morphing and all three <code>Presence</code> modes (<code>Fade</code>, <code>Emerge</code>, and <code>Pop</code>) with overshoot. Run <code>cargo run --example morph_and_presence --features shapes-3d</code>.</em></p>
 <h2 id="rendering-modes"><a class="header" href="#rendering-modes">Rendering Modes</a></h2>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {

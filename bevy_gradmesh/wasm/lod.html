@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-40eec9a6.js";
+            window.path_to_searchindex_js = "searchindex-dd36dece.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-cbf67a2d.js"></script>
@@ -228,6 +228,7 @@
     info!("LOD distribution: {:?}", stats.lod_distribution);
     // Output: "LOD distribution: [12, 45, 230, 88, 125]"
 }</code></pre>
+<p><em>A receding field of batched spheres and capsules with <code>LodConfig</code> Bayer dither cross-fades, frustum culling, and live <code>InstancedStats</code> telemetry. Run <code>cargo run --example lod_and_culling</code> to reproduce it.</em></p>
 <h2 id="performance"><a class="header" href="#performance">Performance</a></h2>
 <p>LOD reduces GPU workload for distant objects automatically. The dither cross-fade adds minimal overhead during transitions, and hysteresis prevents rapid LOD switching.</p>
 

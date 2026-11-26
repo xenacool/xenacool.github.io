@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fab83442.js";
+            window.path_to_searchindex_js = "searchindex-8c4c385b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-fb5d9845.js"></script>
+        <script src="toc-036caadf.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -182,7 +182,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="heightmaps"><a class="header" href="#heightmaps">Heightmaps</a></h1>
-<p>The <code>heightmap</code> module provides an editable terrain grid that a brush raises, lowers, and cuts holes in. It needs no rendering feature – the heightmap is plain data, and a renderer builds meshes from the chunks it marks as dirty.</p>
+<p>The <code>heightmap</code> module (behind the <code>basic-terrain</code> feature) provides an editable terrain grid that a brush raises, lowers, and cuts holes in. It needs no rendering feature – the heightmap is plain data, and a renderer builds meshes from the chunks it marks as dirty.</p>
 <h2 id="creating-a-heightmap"><a class="header" href="#creating-a-heightmap">Creating a Heightmap</a></h2>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -264,7 +264,8 @@ ViewNode::sphere("brush", 0.3)
         }),
     )
 <span class="boring">}</span></code></pre>
-<p><em>Raising hills with a heightmap, picked from a radial menu. Run <code>cargo run --example kart_racer_editor --features shapes-3d</code>.</em></p>
+<p><em>Interactive 3x3-chunk <code>Heightmap</code> sculpted with <code>Brush</code>, <code>raised</code> (Raise/Lower), and <code>with_holes</code> (Cut/Fill with <code>HoleEdge::Smooth</code>). Run <code>cargo run --example heightmap_brush --features shapes-3d,basic-terrain</code>.</em></p>
+<p>For a full editor combining heightmaps, curve handles, and radial menus, see <code>kart_racer_editor</code> (<code>cargo run --example kart_racer_editor --features shapes-3d,basic-terrain</code>).</p>
 <h2 id="next-steps"><a class="header" href="#next-steps">Next Steps</a></h2>
 <ul>
 <li>Build UI with <a href="./huds.html">HUDs</a></li>

@@ -38,10 +38,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fab83442.js";
+            window.path_to_searchindex_js = "searchindex-8c4c385b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-fb5d9845.js"></script>
+        <script src="toc-036caadf.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -371,9 +371,10 @@ ViewNode::sphere("fade", 1.0)
 <p>Presence options:</p>
 <ul>
 <li><code>Presence::Fade</code> – node fades in and out</li>
-<li><code>Presence::Emerge</code> – node emerges from the dragged node</li>
+<li><code>Presence::Emerge { from }</code> (shorthand <code>.emerge_from(id)</code>) – node emerges from another node’s position</li>
 <li><code>Presence::Pop</code> – node appears instantly</li>
 </ul>
+<p><em>Geometry morphing and all three <code>Presence</code> modes (<code>Fade</code>, <code>Emerge</code>, and <code>Pop</code>) with overshoot. Run <code>cargo run --example morph_and_presence --features shapes-3d</code>.</em></p>
 <h2 id="rendering-modes"><a class="header" href="#rendering-modes">Rendering Modes</a></h2>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -430,6 +431,7 @@ ViewNode::circle("button", 0.3)
 ViewNode::circle("knob", 0.5)
     .draggable(|| between([false, true]))
 <span class="boring">}</span></code></pre>
+<p><em>Three color states along a rail using <code>between</code>. Run <code>cargo run --example three_way --features pbr</code>.</em></p>
 <p>With custom interpolation and drop rules:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -441,7 +443,7 @@ between_with([a, b, c, d], BetweenOptions::new()
     .with_sharpness(2.0)
 )
 <span class="boring">}</span></code></pre>
-<p><em>Three states arranged in a triangle. Run <code>cargo run --example three_way --features pbr</code>.</em></p>
+<p><em>Four states arranged in a square blended with <code>between_with</code>, <code>Interpolation::NaturalNeighbor</code>, and adjustable sharpness. Run <code>cargo run --example blend_square --features pbr</code>.</em></p>
 <h3 id="interpolation-modes"><a class="header" href="#interpolation-modes">Interpolation Modes</a></h3>
 <p><code>Interpolation</code> controls how weight is spread over the targets:</p>
 <div class="table-wrapper">
@@ -637,6 +639,7 @@ substate(
 <li><strong><code>dag</code></strong> – an arrowhead’s target is isolated via <code>substate</code>, snapping to nodes that keep the graph acyclic.</li>
 <li><strong><code>scheduler</code></strong> – one meeting’s <code>(lane, start, end)</code> is isolated from the full schedule. While dragging one meeting, others remain interactive.</li>
 </ul>
+<p><em>A starfield using <code>substate</code>: each star isolates its own position while connecting lines stretch and sibling stars stay draggable. Run <code>cargo run --example constellation --features gradmesh</code>.</em></p>
 <h3 id="when-not-to-use-it"><a class="header" href="#when-not-to-use-it">When Not to Use It</a></h3>
 <p>If your state IS the value you’re dragging (a single scalar, a toggle, a slider), <code>substate</code> adds unnecessary indirection. Use it when your state is a collection and you’re dragging one element.</p>
 <h2 id="drop_target--define-a-drop-zone"><a class="header" href="#drop_target--define-a-drop-zone"><code>drop_target</code> – Define a Drop Zone</a></h2>
@@ -708,6 +711,7 @@ switch_to_state_and_follow(
     || closest_states(tile_positions),
 )
 <span class="boring">}</span></code></pre>
+<p><em>Tile grid with <code>drop_target</code> trash bin and toolbar items that spawn and follow a new tile via <code>switch_to_state_and_follow</code>. Run <code>cargo run --example tessellations --features pbr</code>.</em></p>
 <h2 id="follow--make-a-node-follow-the-pointer"><a class="header" href="#follow--make-a-node-follow-the-pointer"><code>follow</code> – Make a Node Follow the Pointer</a></h2>
 <p>A simple operator that makes the dragged node follow the pointer position directly, with no snapping or targets.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -790,6 +794,7 @@ let spec: DragSpec&lt;MyState&gt; = tracked.into();
 let spec = tracked.snap(Snap::step(0.5)).into();
 <span class="boring">}</span></code></pre>
 <p>Value operators are used by gizmos and curve handles for precise editing with snapping.</p>
+<p><em>Value operators (<code>along_axis</code>, <code>around_axis</code>, <code>Snap::step</code>), click <code>button</code> chips, live Shift/toggle <code>react_to</code>, and a <code>.during()</code> / <code>.on_drop_with()</code> drag aura. Run <code>cargo run --example operators_advanced --features gradmesh</code>.</em></p>
 <h2 id="spec-modifiers"><a class="header" href="#spec-modifiers">Spec Modifiers</a></h2>
 <p>Every <code>DragSpec</code> supports modifier methods:</p>
 <div class="table-wrapper">
@@ -818,6 +823,7 @@ let spec = tracked.snap(Snap::step(0.5)).into();
 ViewNode::circle("item", 0.3)
     .draggable(|| closest_states(states).with_chaining())
 <span class="boring">}</span></code></pre>
+<p><em>Dragging across a chain of cells with <code>.with_chaining()</code>, an overlay underline, and drop transitions. Run <code>cargo run --example chain_of_cells --features pbr</code>.</em></p>
 <h2 id="next-steps-2"><a class="header" href="#next-steps-2">Next Steps</a></h2>
 <ul>
 <li>Control where drags happen with <a href="#drag-spaces">Drag Spaces</a></li>
@@ -884,6 +890,7 @@ ViewNode::sphere("ground", 1.0)
 <p>Operators like <code>closest</code>, <code>between</code>, and <code>with_floating</code> work unchanged in any space. Gaps are measured after projecting positions onto the space, and 2D weights use the local basis of the space.</p>
 <h2 id="picking"><a class="header" href="#picking">Picking</a></h2>
 <p>A press picks the node whose oriented bounds the pointer ray hits first (<code>View::hit_test</code>), then grabs its nearest draggable ancestor. Nodes on higher render layers are picked first – gizmo handles use layer 31 so they are always picked above scene geometry.</p>
+<p><em>Translate, rotate, and scale handles operating across <code>DragSpace::axis</code>, <code>DragSpace::plane</code>, and <code>DragSpace::screen()</code>. Run <code>cargo run --example gizmo_3d --features shapes-3d</code>.</em></p>
 <h2 id="next-steps-3"><a class="header" href="#next-steps-3">Next Steps</a></h2>
 <ul>
 <li>Smooth transitions with <a href="#blending">Blending</a></li>
@@ -926,8 +933,8 @@ let preview = lerp_views(&amp;start_view, &amp;target_view, t);
 // Fade in/out with opacity
 Presence::Fade
 
-// Emerge from the dragged node's position
-Presence::Emerge
+// Emerge from another node's position (or use `.emerge_from("source-id")`)
+Presence::Emerge { from: "morph-shape".into() }
 
 // Appear instantly
 Presence::Pop
@@ -946,6 +953,7 @@ let blended = blend_views(&amp;[&amp;a, &amp;b, &amp;c], &amp;[0.5, 0.3, 0.2]);
 // Interpolate a single transform
 let t = lerp_transform(&amp;t1, &amp;t2, 0.5);
 <span class="boring">}</span></code></pre>
+<p><em>Natural neighbor blending across four control points with <code>between_with</code> and sharpness. Run <code>cargo run --example blend_square --features pbr</code>.</em></p>
 <h2 id="overshoot"><a class="header" href="#overshoot">Overshoot</a></h2>
 <p><code>ViewNode::with_overshoot</code> makes a node’s transform run past its target by a fraction of the distance and settle back, creating a spring-like animation:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -956,7 +964,7 @@ let t = lerp_transform(&amp;t1, &amp;t2, 0.5);
 <p>The HUD uses 12% overshoot for all its elements.</p>
 <h2 id="geometry-morphing"><a class="header" href="#geometry-morphing">Geometry Morphing</a></h2>
 <p>When two views use different geometries for the same node, the engine morphs between them. With <code>bevy_gradmesh</code>, shapes are quantized to 32 morph steps, bounding the number of distinct meshes.</p>
-<p><em>Natural neighbor blending across four control points. Run <code>cargo run --example blend_square --features pbr</code>.</em></p>
+<p><em>Geometry morphing across Disc, Star, Hexagon, and Square alongside <code>Fade</code>, <code>Emerge</code>, and <code>Pop</code> presence transitions with overshoot. Run <code>cargo run --example morph_and_presence --features shapes-3d</code>.</em></p>
 <h2 id="next-steps-4"><a class="header" href="#next-steps-4">Next Steps</a></h2>
 <ul>
 <li>Transform gizmos with <a href="#gizmos">Gizmos</a></li>
@@ -998,7 +1006,8 @@ node.with_color(Color::hsl(200.0, 0.7, 0.55))
 <h2 id="blending-1"><a class="header" href="#blending-1">Blending</a></h2>
 <p>When a drag previews several states, the engine blends the nodes that exist in both. Styles blend with <code>Style::lerp</code> and shapes with <code>Shape::lerp</code>, so a gradient shifts and a shape morphs as the pointer travels between states. A node with a style blends with a node without one by taking the gradient derived from its color.</p>
 <p>Shape morphs are quantized to 32 steps, which bounds the number of distinct meshes a blend builds.</p>
-<p>The <code>gradient_hanoi_3d</code> example styles each disk by the peg it rests on, and <code>gradient_kanban_2d</code> does the same for cards in columns.</p>
+<p><em>Towers of Hanoi in 3D where each gradmesh disk blends its gradient style as you drag it between pegs. Run <code>cargo run --example gradient_hanoi_3d --features shapes-3d</code>.</em></p>
+<p><em>A 2D Kanban board using flat gradmesh cards whose gradient styles blend across columns. Run <code>cargo run --example gradient_kanban_2d --features shapes-2d</code>.</em></p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="gizmos"><a class="header" href="#gizmos">Gizmos</a></h1>
 <p>The <code>gizmo</code> module (behind the <code>gradmesh</code> feature) adds translate, rotate, and scale handles around a node as ordinary draggable nodes. Each handle uses value operators (<code>along_axis</code>, <code>around_axis</code>, <code>across_plane</code>) with snapping.</p>
@@ -1186,19 +1195,20 @@ fn view(road: &amp;Road) -&gt; View&lt;Road&gt; {
     .raise_point(Snap::step(0.1), raise_fn)
     
     // Insert new points between existing ones
-    .insert_point(insert_fn)
+    .insert_point(Snap::step(0.1), insert_fn)
     
     // Adjust width at selected point
     .width(&amp;lateral, Snap::step(0.1), width_fn)
     
     // Roll cross-section at selected point
-    .roll(Snap::step(0.05), roll_fn)
+    .roll(&amp;twist, Snap::step(0.05), roll_fn)
 <span class="boring">}</span></code></pre>
 <h2 id="closures"><a class="header" href="#closures">Closures</a></h2>
 <p>Each handle takes a closure that receives the original state, the point index, and the measured value, and returns the new state. Pressing a handle also selects its point, so the closure can use this for selection.</p>
 <h2 id="footprint-1"><a class="header" href="#footprint-1">Footprint</a></h2>
 <p><code>CurveHandles::footprint(index)</code> returns the 2D bounds of the handles for a specific control point, useful for HUD layout to avoid overlapping elements.</p>
-<p><em>Curve handles editing a race track. Run <code>cargo run --example kart_racer_editor --features shapes-3d</code>.</em></p>
+<p><em>All five <code>CurveHandles</code> tools (<code>move_point</code>, <code>raise_point</code>, <code>insert_point</code>, <code>width</code>, and <code>roll</code>) shaping a swept 3D spline ribbon. Run <code>cargo run --example curve_handles_demo --features shapes-3d</code>.</em></p>
+<p>For a full multi-module editor combining curve handles, terrain heightmaps, and radial menus, see <code>kart_racer_editor</code> (<code>cargo run --example kart_racer_editor --features shapes-3d,basic-terrain</code>).</p>
 <h2 id="next-steps-6"><a class="header" href="#next-steps-6">Next Steps</a></h2>
 <ul>
 <li>Edit terrain with <a href="#heightmaps">Heightmaps</a></li>
@@ -1206,7 +1216,7 @@ fn view(road: &amp;Road) -&gt; View&lt;Road&gt; {
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="heightmaps"><a class="header" href="#heightmaps">Heightmaps</a></h1>
-<p>The <code>heightmap</code> module provides an editable terrain grid that a brush raises, lowers, and cuts holes in. It needs no rendering feature – the heightmap is plain data, and a renderer builds meshes from the chunks it marks as dirty.</p>
+<p>The <code>heightmap</code> module (behind the <code>basic-terrain</code> feature) provides an editable terrain grid that a brush raises, lowers, and cuts holes in. It needs no rendering feature – the heightmap is plain data, and a renderer builds meshes from the chunks it marks as dirty.</p>
 <h2 id="creating-a-heightmap"><a class="header" href="#creating-a-heightmap">Creating a Heightmap</a></h2>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -1288,7 +1298,8 @@ ViewNode::sphere("brush", 0.3)
         }),
     )
 <span class="boring">}</span></code></pre>
-<p><em>Raising hills with a heightmap, picked from a radial menu. Run <code>cargo run --example kart_racer_editor --features shapes-3d</code>.</em></p>
+<p><em>Interactive 3x3-chunk <code>Heightmap</code> sculpted with <code>Brush</code>, <code>raised</code> (Raise/Lower), and <code>with_holes</code> (Cut/Fill with <code>HoleEdge::Smooth</code>). Run <code>cargo run --example heightmap_brush --features shapes-3d,basic-terrain</code>.</em></p>
+<p>For a full editor combining heightmaps, curve handles, and radial menus, see <code>kart_racer_editor</code> (<code>cargo run --example kart_racer_editor --features shapes-3d,basic-terrain</code>).</p>
 <h2 id="next-steps-7"><a class="header" href="#next-steps-7">Next Steps</a></h2>
 <ul>
 <li>Build UI with <a href="#huds">HUDs</a></li>
@@ -1379,11 +1390,87 @@ ViewNode::sdf("panel", SdfShape::rect(Vec2::new(200.0, 100.0)).with_corner_radiu
 <p>All HUD elements use 12% overshoot for spring-like animations when the view changes.</p>
 <h2 id="render-layer-1"><a class="header" href="#render-layer-1">Render Layer</a></h2>
 <p>The default HUD layer is 2, leaving layer 0 for the scene and layer 1 for overlays. Gizmo handles use layer 31.</p>
+<p><em>Standalone <code>HudPlugin</code> and <code>RadialMenuPlugin</code> controlling a 3D gradmesh sculpture across shape and palette rings. Run <code>cargo run --example hud_and_radial --features shapes-3d</code>.</em></p>
 <h2 id="next-steps-8"><a class="header" href="#next-steps-8">Next Steps</a></h2>
 <ul>
 <li>Add menus with <a href="#radial-menus">Radial Menus</a></li>
 <li>Advanced patterns in <a href="#advanced-topics">Advanced Topics</a></li>
 </ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="text-labels"><a class="header" href="#text-labels">Text Labels</a></h1>
+<p>Text labels provide a way to add readable names to draggable nodes. The <a href="label/struct.LabelPlugin.html"><code>LabelPlugin</code></a> keeps <code>Text2d</code> entities in sync with <code>ViewNode</code> positions, so labels follow their nodes when dragged.</p>
+<h2 id="setup"><a class="header" href="#setup">Setup</a></h2>
+<p>Add the plugin after inserting a <code>LabelsResource</code> that describes the labels for each state:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::label::{Label, LabelPlugin, LabelsResource};
+
+#[derive(Clone)]
+struct Editor {
+    nodes: Vec&lt;(u32, String)&gt;,
+}
+
+fn labels(state: &amp;Editor, _view: &amp;View&lt;Editor&gt;) -&gt; Vec&lt;Label&gt; {
+    state.nodes.iter()
+        .map(|(id, name)| Label::new(format!("label-{id}"), name.clone(), format!("node-{id}")))
+        .collect()
+}
+
+app.insert_resource(LabelsResource::&lt;Editor&gt;::new(labels, 3))
+   .add_plugins(LabelPlugin::&lt;Editor&gt;::default());
+<span class="boring">}</span></code></pre>
+<p>The second argument to <code>LabelsResource::new</code> is the render layer for the labels. Choose a layer that no scene camera renders, otherwise the text would be drawn twice at the wrong size.</p>
+<h2 id="how-it-works-1"><a class="header" href="#how-it-works-1">How it works</a></h2>
+<p>Whenever the state or the scene camera changes, the plugin projects each label’s parent node through the scene camera to a screen pixel and moves the text there. A frame in which neither changed does no work, so a scene can hold tens of thousands of labels. For the same reason the labels function runs only when the state changes, and must depend on its two arguments alone. The label camera uses one world unit per logical pixel with the origin at the center of the window, so text has the exact pixel size requested regardless of window size or camera scaling mode.</p>
+<p>This projection works with flat, isometric, and perspective cameras. A label whose node is behind the camera or outside its depth range is automatically hidden.</p>
+<h2 id="label-api"><a class="header" href="#label-api">Label API</a></h2>
+<p>Each <code>Label</code> has:</p>
+<ul>
+<li><code>key</code>: a stable identifier so the plugin reuses the same entity across frames.</li>
+<li><code>text</code>: the string to display.</li>
+<li><code>parent</code>: the <code>ViewNode</code> id the label follows. When <code>None</code>, the label sits at a fixed world position given by <code>at</code>.</li>
+<li><code>offset</code>: pixel offset from the projected position, with Y pointing up. The default centers the text on the node.</li>
+<li><code>color</code>: text color, defaulting to white.</li>
+<li><code>font_size</code>: font size in pixels, defaulting to 14.</li>
+<li><code>layer</code>: render layer, defaulting to 0.</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>Label::new("label-1", "Start", "node-1")
+    .with_offset(Vec2::new(0.0, 20.0))
+    .with_color(Color::WHITE)
+    .with_font_size(16.0)
+<span class="boring">}</span></code></pre>
+<h3 id="fixed-position-labels"><a class="header" href="#fixed-position-labels">Fixed position labels</a></h3>
+<p>Labels without a parent sit at a fixed world position:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>Label::at("fps", "60 FPS", Vec3::new(-200.0, 200.0, 0.0))
+<span class="boring">}</span></code></pre>
+<h3 id="label-offsets"><a class="header" href="#label-offsets">Label offsets</a></h3>
+<p>The <code>offset</code> field moves the text in pixels from the projected node position. Positive Y moves the text up, positive X moves it right. Use this to place labels above, below, or beside nodes:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Label above the node
+Label::new("label-1", "Node A", "node-1")
+    .with_offset(Vec2::new(0.0, 20.0))
+
+// Label below the node
+Label::new("label-1", "Node A", "node-1")
+    .with_offset(Vec2::new(0.0, -20.0))
+<span class="boring">}</span></code></pre>
+<h2 id="helper-labels_from_view"><a class="header" href="#helper-labels_from_view">Helper: labels_from_view</a></h2>
+<p>The <code>labels_from_view</code> function builds labels for every node in a view:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::label::labels_from_view;
+
+let labels = labels_from_view(view, &amp;|id| {
+    Some(format!("Node {id}"))
+});
+<span class="boring">}</span></code></pre>
+<h2 id="example"><a class="header" href="#example">Example</a></h2>
+<p><em>A directed acyclic graph with <code>LabelPlugin</code> node labels (A-E) that track each node as it is dragged and rewired. Run <code>cargo run --example dag --features gradmesh</code>.</em></p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="radial-menus"><a class="header" href="#radial-menus">Radial Menus</a></h1>
 <p>The <code>radial</code> module (behind the <code>gradmesh</code> feature) builds a radial menu on the HUD: a hub, rings of petals, and a status panel. Every petal is an ordinary node that blooms out of the hub when its ring opens.</p>
@@ -1513,12 +1600,16 @@ App::add_plugins(RadialMenuPlugin::&lt;MyState&gt;::new(theme));
 // Dots pattern
 glyph::dots(5.0, &amp;[(0.0, 0.0)])
 
-// Arrow
-glyph::arrow(5.0, Dir2::ZERO)
+// Closed polygon outline
+glyph::outline(&amp;[(-5.0, -4.0), (5.0, -4.0), (0.0, 5.0)])
+
+// Default radial hub emblem
+glyph::hub()
 <span class="boring">}</span></code></pre>
 <h2 id="hub-behavior"><a class="header" href="#hub-behavior">Hub Behavior</a></h2>
 <p>The hub rests as a small button in a corner, or pops up over the element the menu edits. When a tool edits an element in place, the hub shrinks to a chip above it.</p>
-<p><em>A radial menu choosing the piece to place. Run <code>cargo run --example cozy_castle_3d --features shapes-3d</code>.</em></p>
+<p><em>Minimal standalone <code>HudPlugin</code> + <code>RadialMenuPlugin</code> menu with shape and palette rings driving a 3D gradmesh sculpture. Run <code>cargo run --example hud_and_radial --features shapes-3d</code>.</em></p>
+<p>For a larger scene using radial menus to place rooms and carve arches, see <code>cozy_castle</code> (<code>cargo run --example cozy_castle --features shapes-3d</code>).</p>
 <h2 id="next-steps-9"><a class="header" href="#next-steps-9">Next Steps</a></h2>
 <ul>
 <li>Advanced patterns in <a href="#advanced-topics">Advanced Topics</a></li>
@@ -1774,13 +1865,19 @@ ViewNode::sdf("panel", SdfShape::rect(Vec2::new(200.0, 100.0)).with_corner_radiu
 <tr><td><code>gradient_kanban_2d</code></td><td><code>shapes-2d</code></td></tr>
 <tr><td><code>chain_of_cells</code></td><td><code>with_chaining</code>, overlay underline, drop transition</td></tr>
 <tr><td><code>blend_square</code></td><td><code>between_with</code> natural neighbor and sharpness</td></tr>
+<tr><td><code>morph_and_presence</code></td><td>geometry morphing (<code>Shape::lerp</code>) + <code>Presence::Fade</code>, <code>Emerge</code>, and <code>Pop</code> with overshoot</td></tr>
+<tr><td><code>operators_advanced</code></td><td><code>along_axis</code>, <code>around_axis</code>, <code>Snap::step</code>, <code>button</code>, <code>react_to</code>, and <code>.during()</code> / <code>.on_drop_with()</code></td></tr>
 <tr><td><code>tactile_tessellations</code></td><td>edge-to-edge snaps with rotation</td></tr>
 <tr><td><code>gizmo_3d</code></td><td>translate, rotate and scale gizmos in 3D drag spaces</td></tr>
+<tr><td><code>curve_handles_demo</code></td><td>all five <code>CurveHandles</code> tools (<code>move_point</code>, <code>raise_point</code>, <code>insert_point</code>, <code>width</code>, <code>roll</code>) on a 3D spline ribbon</td></tr>
+<tr><td><code>heightmap_brush</code></td><td>3x3-chunk <code>Heightmap</code> terrain sculpted with <code>Brush</code>, <code>raised</code>, and <code>with_holes</code> (<code>HoleEdge::Smooth</code>)</td></tr>
+<tr><td><code>hud_and_radial</code></td><td>minimal standalone <code>HudPlugin</code> and <code>RadialMenuPlugin</code> controlling a 3D gradmesh sculpture</td></tr>
 <tr><td><code>physics_lab</code></td><td>3D physics shapes dragged onto a grid, simulated with avian</td></tr>
 <tr><td><code>graspable_math</code></td><td>equation manipulation by dragging terms across the equals sign</td></tr>
 <tr><td><code>tactile_tessellations_3d</code></td><td>3D polyhedra that snap face-to-face</td></tr>
 <tr><td><code>cozy_castle</code></td><td>radial menu, stacking rooms speculatively, an arch carved into a swept wall</td></tr>
 <tr><td><code>kart_racer_editor</code></td><td>a pulled curve, a scaled sweep road, hills and a radial menu</td></tr>
+<tr><td><code>gradmesh_studio</code></td><td>interactive 3D <code>bevy_gradmesh</code> shape and PBR gradient material workbench with radial menu, turntable, light handle and live sliders</td></tr>
 </tbody>
 </table>
 </div>
