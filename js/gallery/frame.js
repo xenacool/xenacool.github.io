@@ -15,9 +15,7 @@ function handleResize() {
   }
   // Trigger a resize event on the canvas so Bevy's winit adapter picks it up.
   // This works because fit_canvas_to_parent is true and the camera uses AutoMin.
-  const event = new Event('resize');
-  canvas.dispatchEvent(event);
-  window.dispatchEvent(event);
+  canvas.dispatchEvent(new Event('resize'));
 }
 
 function closeDemo() {
