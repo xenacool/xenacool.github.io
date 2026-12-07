@@ -38,7 +38,7 @@ strip = true
 [dependencies]
 bevy = { version = "0.20", default-features = false, features = [
     "bevy_render", "bevy_pbr", "bevy_sprite", "bevy_sprite_render",
-    "bevy_text", "bevy_ui", "bevy_log", "bevy_asset", "bevy_winit",
+    "bevy_text", "bevy_ui", "bevy_ui_render", "bevy_log", "bevy_asset", "bevy_winit",
     "bevy_core_pipeline", "bevy_gizmos", "default_font", "mesh_picking",
     "tonemapping_luts", "png", "webgl2", "ktx2", "zstd_rust"
 ] }

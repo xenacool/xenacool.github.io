@@ -110,7 +110,18 @@ fn main() {
         eprintln!("cargo:warning=Failed to write gallery manifest: {}", e);
     });
 
-    // Tell Cargo to re-run build.rs if any example file changes
+    // Tell Cargo to re-run build.rs if any example or shared common/ file changes
+    for lib in ["bevy_gradmesh", "bevy_composable_dragging"] {
+        let common_dir = libs.join(format!("{}/examples/common", lib));
+        println!("cargo:rerun-if-changed={}", common_dir.display());
+        if let Ok(entries) = fs::read_dir(&common_dir) {
+            for entry in entries.flatten() {
+                if entry.path().extension().is_some_and(|e| e == "rs") {
+                    println!("cargo:rerun-if-changed={}", entry.path().display());
+                }
+            }
+        }
+    }
     for name in gradmesh {
         println!(
             "cargo:rerun-if-changed={}/bevy_gradmesh/examples/{}.rs",
