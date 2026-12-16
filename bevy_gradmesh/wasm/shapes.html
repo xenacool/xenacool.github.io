@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-0dbc25ae.js";
+            window.path_to_searchindex_js = "searchindex-9d6b2558.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-cbf67a2d.js"></script>
@@ -198,15 +198,48 @@
 </span>fn ellipsoid() -&gt; Shape {
     Shape::ellipsoid(Vec3::new(2.0, 1.0, 1.5), ShapeDetail::Medium)
 }</code></pre>
-<h3 id="cuboid"><a class="header" href="#cuboid">Cuboid</a></h3>
+<h3 id="cuboid--chamfered-cuboid"><a class="header" href="#cuboid--chamfered-cuboid">Cuboid &amp; Chamfered Cuboid</a></h3>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
 </span><span class="boring">use bevy_gradmesh::{Shape, ShapeDetail};
 </span><span class="boring">fn main() {}
 </span>fn cuboid() -&gt; Shape {
     let roundness = 0.2;
     Shape::cuboid(Vec3::new(1.0, 2.0, 1.0), roundness, ShapeDetail::Medium)
+}
+
+fn chamfered_cuboid() -&gt; Shape {
+    let radius = 0.08;
+    Shape::chamfered_cuboid(Vec3::new(2.0, 0.4, 1.0), radius, ShapeDetail::Medium)
 }</code></pre>
-<p>The <code>roundness</code> parameter (0.0 to 1.0) creates rounded edges. At 0.0, produces a sharp box.</p>
+<p>The <code>roundness</code> parameter (0.0 to 1.0) creates uniform physical-radius rounded edges across all axes (capped at <code>0.25 * size.min_element()</code>). At 0.0, produces a sharp box. Use <code>Shape::chamfered_cuboid</code> when you want to specify the physical bevel radius directly.</p>
+<h3 id="box-frame"><a class="header" href="#box-frame">Box Frame</a></h3>
+<pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
+</span><span class="boring">use bevy_gradmesh::Shape;
+</span><span class="boring">fn main() {}
+</span>fn box_frame() -&gt; Shape {
+    Shape::box_frame(Vec3::new(2.0, 1.2, 1.0), 0.08)
+}</code></pre>
+<p>A watertight, outward-wound 12-edge 3D wireframe cuboid with physical bar <code>thickness</code>. Useful for bounding-box cages, selection frames, and architectural outlines.</p>
+<h3 id="architectural-presets-staircase-beveled_ramp-wall_with_openings"><a class="header" href="#architectural-presets-staircase-beveled_ramp-wall_with_openings">Architectural Presets (<code>staircase</code>, <code>beveled_ramp</code>, <code>wall_with_openings</code>)</a></h3>
+<pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
+</span><span class="boring">use bevy_gradmesh::{Shape, WallOpening};
+</span><span class="boring">fn main() {}
+</span>fn arch_pieces() -&gt; (Shape, Shape, Shape) {
+    let stairs = Shape::staircase(2.0, 1.5, 3.0, 6);
+    let ramp = Shape::beveled_ramp(2.0, 1.2, 2.5, 0.08);
+    let wall = Shape::wall_with_openings(
+        4.0,
+        2.5,
+        0.3,
+        &amp;[WallOpening::Arch {
+            center: Vec2::new(0.0, -0.35),
+            width: 1.0,
+            height: 1.6,
+            segments: 12,
+        }],
+    );
+    (stairs, ramp, wall)
+}</code></pre>
 <h3 id="cylinder"><a class="header" href="#cylinder">Cylinder</a></h3>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy_gradmesh::{Shape, ShapeDetail};
 </span><span class="boring">fn main() {}
@@ -445,6 +478,18 @@ Use this form for outlines of more than 16 vertices, polygons with holes and per
     Shape::bezier_curve(control_points, thickness, segments, ShapeDetail::Medium)
 }</code></pre>
 <p>Supports linear (2 points), quadratic (3 points), and cubic (4+ points) Bézier curves rendered as tubes.</p>
+<h3 id="metric-box-projected-uvs--analytic-tangents"><a class="header" href="#metric-box-projected-uvs--analytic-tangents">Metric Box-Projected UVs &amp; Analytic Tangents</a></h3>
+<pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
+</span><span class="boring">use bevy_gradmesh::{Shape, ShapeDetail, apply_box_projected_uvs, compute_analytic_tangents};
+</span><span class="boring">fn main() {}
+</span>fn textured_slab() -&gt; Mesh {
+    let mut mesh = Shape::cuboid(Vec3::new(2.0, 0.04, 0.5), 0.0, ShapeDetail::Minimal).build();
+    apply_box_projected_uvs(&amp;mut mesh, 0.5, Vec3::ONE);
+    compute_analytic_tangents(&amp;mut mesh, Vec3::ONE);
+    mesh
+}</code></pre>
+<p><code>apply_box_projected_uvs</code> replaces <code>ATTRIBUTE_UV_0</code> with triplanar UVs at uniform physical texel density (<code>1.0</code> UV unit per <code>tile_size</code>, with optional non-uniform <code>scale</code>). <code>compute_analytic_tangents</code> populates finite, unit-length orthonormal <code>ATTRIBUTE_TANGENT</code> vectors (with smooth fallbacks at spherical poles) without requiring <code>bevy_mesh/mikktspace</code>.</p>
+<p>Use <code>subdivide_mesh(&amp;mut mesh, max_edge_len, max_triangles)</code> (or <code>Shape::build_subdivided</code>) to subdivide large flat faces before vertex displacement or deformation. For variable-width 2D strokes with miter clamping and arc-length UVs, use <code>Shape::ribbon_2d</code> (and <code>PolylineConfig::with_radii</code> for 3D tapered tubes). On <code>SdfMaterial2d</code>, use <code>with_border(width, color)</code> for single-pass fill + border, <code>segment</code> / <code>quadratic_bezier</code> for analytic strokes, and <code>csg</code> for smooth-boolean compositions.</p>
 <h2 id="shape-morphing"><a class="header" href="#shape-morphing">Shape Morphing</a></h2>
 <p><code>Shape::lerp</code> blends two shapes by interpolating their parameters. When the shapes share the same
 kind, every continuous parameter (radius, height, size, roundness) is interpolated. Integer counts

@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d9e83bd2.js";
+            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-036caadf.js"></script>
+        <script src="toc-d5fdb305.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -298,6 +298,36 @@ ViewNode::sphere("interactive", 1.0)
 </span>ViewNode::sphere("hud", 1.0).on_layer(2)
 <span class="boring">}</span></code></pre>
 <p>Gizmo handles use layer 31 (<code>GIZMO_LAYER</code>) so they are always picked first.</p>
+<h2 id="visibility-entity-lookup-and-pooling"><a class="header" href="#visibility-entity-lookup-and-pooling">Visibility, Entity Lookup, and Pooling</a></h2>
+<p>Toggle node visibility declaratively without despawning <code>with_scene</code> components:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>ViewNode::sphere("gizmo-tip", 0.3).visible(show_tip)
+<span class="boring">}</span></code></pre>
+<p>Setting <code>.visible(false)</code> sets <code>Visibility::Hidden</code> and <code>Pickable::IGNORE</code> while keeping the node’s entity, mesh, material, and <code>with_scene</code> state intact; hidden nodes and their descendants are excluded from <code>View::hit_test</code> and <code>View::world_bounds()</code>.</p>
+<p>When dynamic views add and remove many scene-free nodes across frames (timeline ticks, search lists, grid cells), <code>sync_nodes</code> automatically recycles departing scene-free entities from a bounded internal pool (stripping <code>DragNode&lt;S&gt;</code>, <code>Name</code>, <code>ChildOf</code>, meshes, and materials while parked so active ECS queries never see parked entities and weak-<code>AssetId</code> materials still free cleanly). Nodes with <code>with_scene</code> components are always despawned normally so custom components never leak.</p>
+<p>Downstream ECS systems can inspect managed entities directly without scanning <code>Name</code> components:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::{DragNode, NodeEntities};
+
+fn highlight_nodes(
+    entities: Res&lt;NodeEntities&lt;MyState&gt;&gt;,
+    nodes: Query&lt;&amp;DragNode&lt;MyState&gt;&gt;,
+) {
+    if let Some(entity) = entities.get("panel") {
+        let _ = entity;
+    }
+    for node in &amp;nodes {
+        let _id: &amp;str = node.id();
+    }
+}
+<span class="boring">}</span></code></pre>
+<p>For camera framing and touch ergonomics, <code>View</code> also provides:</p>
+<ul>
+<li><code>View::world_bounds(&amp;self) -&gt; Option&lt;(Vec3, Vec3)&gt;</code> – axis-aligned bounding box over all visible finite nodes (accounting for parent hierarchies, rotations, scales, and <code>Geometry::bounds()</code>).</li>
+<li><code>View::hit_test_in_slop(&amp;self, ray, visible, slop)</code> – inflates pickable bounds by <code>slop</code> world units (exact hits always beat slop hits; slop ties break by smallest ray-to-center perpendicular distance).</li>
+</ul>
 <h2 id="next-steps"><a class="header" href="#next-steps">Next Steps</a></h2>
 <ul>
 <li>Learn how to make nodes draggable with <a href="./operators.html">Operators</a></li>

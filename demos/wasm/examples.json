@@ -2,6 +2,7 @@
   {"name":"animated_curves_3d","lib":"bevy_gradmesh","title":"Animated Curves 3d","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/animated_curves_3d.rs"},
   {"name":"appearance","lib":"bevy_gradmesh","title":"Appearance","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/appearance.rs"},
   {"name":"arbitrary_shapes","lib":"bevy_gradmesh","title":"Arbitrary Shapes","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/arbitrary_shapes.rs"},
+  {"name":"architecture","lib":"bevy_gradmesh","title":"Architecture","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/architecture.rs"},
   {"name":"character_creator","lib":"bevy_gradmesh","title":"Character Creator","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/character_creator.rs"},
   {"name":"composed_shapes","lib":"bevy_gradmesh","title":"Composed Shapes","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/composed_shapes.rs"},
   {"name":"curves","lib":"bevy_gradmesh","title":"Curves","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/curves.rs"},
@@ -16,9 +17,11 @@
   {"name":"mix_spaces","lib":"bevy_gradmesh","title":"Mix Spaces","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/mix_spaces.rs"},
   {"name":"pbr_effects","lib":"bevy_gradmesh","title":"Pbr Effects","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/pbr_effects.rs"},
   {"name":"polyline","lib":"bevy_gradmesh","title":"Polyline","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/polyline.rs"},
+  {"name":"ramps_and_relief","lib":"bevy_gradmesh","title":"Ramps And Relief","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/ramps_and_relief.rs"},
   {"name":"retained","lib":"bevy_gradmesh","title":"Retained","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/retained.rs"},
   {"name":"road","lib":"bevy_gradmesh","title":"Road","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/road.rs"},
   {"name":"sdf_2d","lib":"bevy_gradmesh","title":"Sdf 2d","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/sdf_2d.rs"},
+  {"name":"sdf_csg","lib":"bevy_gradmesh","title":"Sdf Csg","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/sdf_csg.rs"},
   {"name":"sdf_dash_gallery","lib":"bevy_gradmesh","title":"Sdf Dash Gallery","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/sdf_dash_gallery.rs"},
   {"name":"sdf_lerp","lib":"bevy_gradmesh","title":"Sdf Lerp","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/sdf_lerp.rs"},
   {"name":"shapes","lib":"bevy_gradmesh","title":"Shapes","source":"https://github.com/xenacool/bevy_gradmesh/tree/main/examples/shapes.rs"},
@@ -54,9 +57,11 @@
   {"name":"scheduler","lib":"bevy_composable_dragging","title":"Scheduler","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/scheduler.rs"},
   {"name":"slider","lib":"bevy_composable_dragging","title":"Slider","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/slider.rs"},
   {"name":"stickiness","lib":"bevy_composable_dragging","title":"Stickiness","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/stickiness.rs"},
+  {"name":"surface_globe","lib":"bevy_composable_dragging","title":"Surface Globe","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/surface_globe.rs"},
   {"name":"tactile_tessellations","lib":"bevy_composable_dragging","title":"Tactile Tessellations","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/tactile_tessellations.rs"},
   {"name":"tactile_tessellations_3d","lib":"bevy_composable_dragging","title":"Tactile Tessellations 3d","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/tactile_tessellations_3d.rs"},
   {"name":"tessellations","lib":"bevy_composable_dragging","title":"Tessellations","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/tessellations.rs"},
   {"name":"three_way","lib":"bevy_composable_dragging","title":"Three Way","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/three_way.rs"},
-  {"name":"toggle","lib":"bevy_composable_dragging","title":"Toggle","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/toggle.rs"}
+  {"name":"toggle","lib":"bevy_composable_dragging","title":"Toggle","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/toggle.rs"},
+  {"name":"widgets_and_selection","lib":"bevy_composable_dragging","title":"Widgets And Selection","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/widgets_and_selection.rs"}
 ]

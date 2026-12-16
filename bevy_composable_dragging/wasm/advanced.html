@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d9e83bd2.js";
+            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-036caadf.js"></script>
+        <script src="toc-d5fdb305.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -342,10 +342,69 @@ ViewNode::sdf("panel", SdfShape::rect(Vec2::new(200.0, 100.0)).with_corner_radiu
 <span class="boring">}</span></code></pre>
 <h2 id="physics-integration"><a class="header" href="#physics-integration">Physics Integration</a></h2>
 <p>Combine dragging with physics engines like <code>avian3d</code>. The <code>physics_lab</code> example demonstrates dragging shapes onto a grid, simulating them with rigid bodies, and grabbing bodies during simulation.</p>
+<h2 id="undo--redo-history-draghistory"><a class="header" href="#undo--redo-history-draghistory">Undo / Redo History (<code>DragHistory</code>)</a></h2>
+<p>Add <code>DragHistoryPlugin&lt;S&gt;</code> to record one undoable transaction per committed non-noop drag (<code>before != after</code>) while automatically excluding speculative preview frames, cancelled drags, and no-op clicks:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use std::time::Duration;
+use bevy_composable_dragging::{DragHistory, DragHistoryPlugin, DragModel};
+
+app.add_plugins(
+    DragHistoryPlugin::&lt;MyState&gt;::new(128)
+        .with_coalesce_window(Duration::from_millis(400)),
+);
+
+fn handle_undo(
+    keys: Res&lt;ButtonInput&lt;KeyCode&gt;&gt;,
+    mut model: ResMut&lt;DragModel&lt;MyState&gt;&gt;,
+    mut history: ResMut&lt;DragHistory&lt;MyState&gt;&gt;,
+) {
+    if keys.just_pressed(KeyCode::KeyZ) {
+        history.undo(&amp;mut model);
+    } else if keys.just_pressed(KeyCode::KeyY) {
+        history.redo(&amp;mut model);
+    }
+}
+<span class="boring">}</span></code></pre>
+<p>Use <code>history.checkpoint(&amp;mut model, next_state)</code> (or <code>history.record_transition(before, after)</code>) to record non-drag mutations onto the same stack.</p>
+<h2 id="touch-ergonomics--multi-touch-handoff-touchconfig"><a class="header" href="#touch-ergonomics--multi-touch-handoff-touchconfig">Touch Ergonomics &amp; Multi-Touch Handoff (<code>TouchConfig</code>)</a></h2>
+<p>Configure touch hit-slop inflation (world units and/or logical pixels — leaving mouse precision untouched) and automatic cancellation when a second finger lands for camera pinch/pan gestures:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::{DraggablePlugin, TouchConfig};
+
+DraggablePlugin::new(initial, view).with_touch_config(
+    TouchConfig::new()
+        .with_hit_slop_px(18.0)
+        .with_cancel_on_multi_touch(true),
+)
+<span class="boring">}</span></code></pre>
+<h2 id="plugin-activation-layered-escape-and-click-lock"><a class="header" href="#plugin-activation-layered-escape-and-click-lock">Plugin Activation, Layered Escape, and Click-Lock</a></h2>
+<ul>
+<li><strong>Pause / resume a plugin without <code>bevy_state</code>:</strong> configure <code>.with_active(false)</code> on <code>DraggablePlugin</code> or toggle <code>ResMut&lt;DraggableActive&lt;S&gt;&gt;::set_active(bool)</code> at runtime. Deactivating mid-drag cancels any active session cleanly.</li>
+<li><strong>Layered <code>Escape</code> handling:</strong> check <code>model.consumed_escape()</code> (or <code>model.cancelled_this_frame()</code>) in <code>Update</code> systems so pressing <code>Escape</code> during a drag cancels only the drag without also closing an overlay or clearing selection on the same frame. Both flags clear automatically in <code>Last</code> without waking <code>DragModel</code> change detection.</li>
+<li><strong>Click-lock mode:</strong> enable click-to-grab / click-to-drop globally with <code>DraggablePlugin::with_click_lock(true)</code>, per-node with <code>ViewNode::with_click_lock(bool)</code>, or at runtime via <code>DragModel::set_click_lock(bool)</code> / <code>DragModel::click_lock()</code>. Click-lock drop detection consults Bevy’s <code>HoverMap</code>, so clicking a pickable non-<code>DragNode&lt;S&gt;</code> widget or overlay button does not accidentally drop the drag onto the scene behind it.</li>
+</ul>
+<h2 id="programmatic--headless-model-api"><a class="header" href="#programmatic--headless-model-api">Programmatic &amp; Headless Model API</a></h2>
+<p>Drive or inspect <code>DragModel&lt;S&gt;</code> directly from Bevy systems or headless tests without a window or GPU:</p>
+<ul>
+<li><strong>Lifecycle events (<code>DragLifecycleEvent&lt;S&gt;</code>):</strong> peek pending <code>Started</code>, <code>Committed</code>, and <code>Cancelled</code> events with <code>model.events()</code> (used by <code>DragHistoryPlugin</code>) or drain them with <code>model.take_events()</code>.</li>
+<li><strong>Non-drag mutations (<code>patch_state</code>):</strong> mutate external fields in-place via <code>model.patch_state(|s| ...)</code> without cancelling an active drag or triggering a full transition tween.</li>
+<li><strong>Headless gestures:</strong> <code>model.begin_drag(id, point)</code>, <code>model.update_drag(point)</code>, <code>model.commit_drag()</code>, and <code>model.cancel_drag()</code> exercise the exact same drag state machine used by pointer input.</li>
+</ul>
+<h2 id="render-quantization-renderconfig"><a class="header" href="#render-quantization-renderconfig">Render Quantization (<code>RenderConfig</code>)</a></h2>
+<p>When using <code>gradmesh</code>, insert or configure the <code>RenderConfig</code> resource to tune mesh/material quantization:</p>
+<ul>
+<li><code>morph_steps</code> (default <code>32.0</code>): quantization buckets for <code>Shape::lerp</code> morphing — higher values give smoother morphs at the cost of more distinct cached meshes.</li>
+<li><code>alpha_steps</code> (default <code>16.0</code>): quantization buckets for opacity fades on gradient materials.</li>
+<li><code>gradient_shade</code> (default <code>0.35</code>): bottom shade factor for nodes that specify a flat color without an explicit <code>Style</code>.</li>
+</ul>
 <h2 id="performance"><a class="header" href="#performance">Performance</a></h2>
 <ul>
 <li>Views are plain data – no ECS overhead for speculative evaluation</li>
 <li>Geometry morphing is quantized to 32 steps</li>
+<li><code>Looks</code> pools <code>StandardMaterial</code>, <code>ColorMaterial</code>, <code>GradMeshMaterial2d</code>, and <code>SdfMaterial2d</code> with weak <code>AssetId</code> caches alongside <code>GradMeshMaterialPool</code>, deduplicating identical materials while still letting Bevy free unused assets cleanly on despawn</li>
+<li><code>sync_nodes</code> pools scene-free entities internally to avoid spawn/despawn churn in dynamic views</li>
 <li>A heightmap is two flat buffers, so a copy is two memory copies and an edit names only the chunks it reaches</li>
 <li>Gizmo handles use a dedicated render layer for fast picking</li>
 </ul>
@@ -365,6 +424,7 @@ ViewNode::sdf("panel", SdfShape::rect(Vec2::new(200.0, 100.0)).with_corner_radiu
 </ul>
 <p>The test cases of Dragology’s <code>closest.test.tsx</code>, <code>userOps.test.tsx</code>, <code>math/delaunay.test.ts</code>, <code>math/natural-neighbor.test.ts</code> and <code>math/optimization.test.ts</code> are ported into the unit tests of <code>closest</code>, <code>custom</code>, <code>weights</code> and the solver.</p>
 <h2 id="gallery"><a class="header" href="#gallery">Gallery</a></h2>
+<p>See the complete <a href="./examples.html">Examples Index</a> for all 37 runnable examples and their Cargo feature flags, including <code>surface_globe</code>, <code>orbiting_planet</code>, <code>gears</code>, <code>carousel</code>, <code>scene_3d</code>, and <code>gradmesh_showcase</code>.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -393,7 +453,9 @@ ViewNode::sdf("panel", SdfShape::rect(Vec2::new(200.0, 100.0)).with_corner_radiu
 <tr><td><code>tactile_tessellations</code></td><td>edge-to-edge snaps with rotation</td></tr>
 <tr><td><code>gizmo_3d</code></td><td>translate, rotate and scale gizmos in 3D drag spaces</td></tr>
 <tr><td><code>curve_handles_demo</code></td><td>all five <code>CurveHandles</code> tools (<code>move_point</code>, <code>raise_point</code>, <code>insert_point</code>, <code>width</code>, <code>roll</code>) on a 3D spline ribbon</td></tr>
-<tr><td><code>heightmap_brush</code></td><td>3x3-chunk <code>Heightmap</code> terrain sculpted with <code>Brush</code>, <code>raised</code>, and <code>with_holes</code> (<code>HoleEdge::Smooth</code>)</td></tr>
+<tr><td><code>heightmap_brush</code></td><td>3x3-chunk <code>Heightmap</code> terrain sculpted with <code>DragSpace::heightfield</code>, <code>ops::paint_stroke</code>, <code>raised_segment</code>, <code>with_holes_segment</code> (<code>HoleEdge::Smooth</code>), and <code>DragHistory</code></td></tr>
+<tr><td><code>widgets_and_selection</code></td><td>2D SDF widgets (<code>slider</code>, <code>range_slider</code>, <code>xy_pad</code>, <code>pill_button</code>, curved <code>wire</code>), <code>HudPlugin::with_overlay_camera</code>, <code>LabelSpace::HudLayer</code>, <code>marquee_select</code>, <code>group_translate</code>, typed <code>wire_port</code>, and <code>DragHistory</code></td></tr>
+<tr><td><code>surface_globe</code></td><td>custom <code>DragSpace::surface_space</code> + <code>SurfaceSpace::normal_at</code> on a 3D sphere, mid-drag <code>set_active_space</code>, and click-lock toggle</td></tr>
 <tr><td><code>hud_and_radial</code></td><td>minimal standalone <code>HudPlugin</code> and <code>RadialMenuPlugin</code> controlling a 3D gradmesh sculpture</td></tr>
 <tr><td><code>physics_lab</code></td><td>3D physics shapes dragged onto a grid, simulated with avian</td></tr>
 <tr><td><code>graspable_math</code></td><td>equation manipulation by dragging terms across the equals sign</td></tr>
@@ -416,7 +478,7 @@ ViewNode::sdf("panel", SdfShape::rect(Vec2::new(200.0, 100.0)).with_corner_radiu
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="app-content.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="examples.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -430,7 +492,7 @@ ViewNode::sdf("panel", SdfShape::rect(Vec2::new(200.0, 100.0)).with_corner_radiu
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="app-content.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="examples.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 

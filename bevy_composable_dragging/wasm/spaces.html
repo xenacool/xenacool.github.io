@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d9e83bd2.js";
+            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-036caadf.js"></script>
+        <script src="toc-d5fdb305.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -199,7 +199,7 @@ DragSpace::world_plane(0.0)
 DragSpace::plane(Vec3::ZERO, Dir3::Y)
 <span class="boring">}</span></code></pre>
 <h3 id="axis"><a class="header" href="#axis">Axis</a></h3>
-<p>Drag along a line. The pointer position is the nearest point on the line to the pointer ray. Used for gizmo translate and scale handles, and for any control that should move in one dimension.</p>
+<p>Drag along a line. The pointer position is the nearest point on the line to the pointer ray. Rays whose closest point lies behind the ray origin (<code>t_ray &lt; 0</code>, such as diverging past the horizon) resolve to <code>None</code> so the drag holds its previous valid frame cleanly instead of jumping. Used for gizmo translate and scale handles, and for any control that should move in one dimension.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>// Drag along the Y axis
@@ -215,6 +215,35 @@ DragSpace::axis(Vec3::new(1.0, 0.0, 0.0), Dir3::X)
 </span>DragSpace::screen()
 <span class="boring">}</span></code></pre>
 <p>The screen space is recalculated only when the drag starts. If the camera moves during a drag, the plane stays fixed at its original orientation.</p>
+<h3 id="surface-and-heightfield"><a class="header" href="#surface-and-heightfield">Surface and Heightfield</a></h3>
+<p>Drag across an arbitrary curved surface, multi-story floor deck, collider, or terrain heightfield while keeping <code>along_axis</code>, <code>across_plane</code>, <code>paint_stroke</code>, <code>Snap</code>, and grab-offset preservation intact:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::{DragSpace, SurfaceSpace};
+
+// Minimal custom raycast surface:
+let simple = DragSpace::surface(|ray| intersect_my_surface(ray));
+
+// Full surface with point projection and per-point outward normals:
+let globe = DragSpace::surface_space(
+    SurfaceSpace::new(|ray| intersect_sphere(ray, 2.0))
+        .with_project(|p| p.normalize_or(Vec3::Y) * 2.0)
+        .with_normal_fn(|p| Dir3::new(p).unwrap_or(Dir3::Y)),
+);
+
+// Or wrap a `Heightmap` directly (requires `basic-terrain`):
+let terrain_space = DragSpace::heightfield(heightmap.clone());
+<span class="boring">}</span></code></pre>
+<p>Query the surface normal at any world point with <code>DragSpace::normal_at(world)</code> (or <code>SurfaceSpace::normal_at(world)</code>). Run <code>cargo run --example surface_globe --features shapes-3d</code> to see pins gliding across a sphere with normal-aligned orientations and mid-drag axis switching.</p>
+<h2 id="switching-spaces-mid-drag"><a class="header" href="#switching-spaces-mid-drag">Switching Spaces Mid-Drag</a></h2>
+<p>Change the active constraint space during a live drag (for example, holding <code>Shift</code> or pressing <code>X</code>/<code>Y</code>/<code>Z</code> to lock a planar drag onto an axis, then releasing back to the plane) via <code>DragModel::set_active_space</code> and <code>DragModel::active_space</code>:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>if model.is_dragging() {
+    model.set_active_space(DragSpace::axis(anchor, Dir3::X));
+}
+<span class="boring">}</span></code></pre>
+<p><code>set_active_space</code> re-projects the grab offset smoothly so the dragged node never jumps or drops the session.</p>
 <h2 id="setting-a-drag-space"><a class="header" href="#setting-a-drag-space">Setting a Drag Space</a></h2>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -236,8 +265,9 @@ ViewNode::sphere("ground", 1.0)
 <p>When you press a node, the engine resolves the pointer ray against the node’s drag space:</p>
 <ol>
 <li><strong>Plane</strong>: intersect the ray with the plane</li>
-<li><strong>Axis</strong>: find the nearest point on the axis line to the ray</li>
+<li><strong>Axis</strong>: find the nearest point on the axis line to the ray (rejecting behind-camera intersections)</li>
 <li><strong>Screen</strong>: create a plane through the node facing the camera, then intersect</li>
+<li><strong>Surface</strong>: invoke the custom surface raycast (or <code>Heightmap::hit</code>) and preserve grab offsets via surface projection</li>
 </ol>
 <p>Operators like <code>closest</code>, <code>between</code>, and <code>with_floating</code> work unchanged in any space. Gaps are measured after projecting positions onto the space, and 2D weights use the local basis of the space.</p>
 <h2 id="picking"><a class="header" href="#picking">Picking</a></h2>

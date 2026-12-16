@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-0dbc25ae.js";
+            window.path_to_searchindex_js = "searchindex-9d6b2558.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-cbf67a2d.js"></script>
@@ -232,9 +232,7 @@ curve, <code>v</code> across it).</li>
 per vertex and multiply the gradient), <code>arbitrary_polygon_with_holes</code> builds the flat version. Either
 winding is accepted; extrusion is centred on <code>z = 0</code>.</p>
 <h2 id="compound-shapes-and-lathe"><a class="header" href="#compound-shapes-and-lathe">Compound shapes and lathe</a></h2>
-<p><code>Shape::compound</code> merges parts into one mesh (one draw call). Each <code>ShapePart</code> has a transform and an
-optional tint that multiplies the gradient through vertex colours, so parts keep their own gradients.
-Compounds are <code>Hash + Eq</code> and work with <code>MeshCache</code>.</p>
+<p><code>Shape::compound</code> merges parts into one mesh (one draw call). Each <code>ShapePart</code> has a transform, an optional tint that multiplies the gradient through vertex colours, and an optional <code>Anchor</code> (<code>Original</code>, <code>Center</code>, or <code>Base</code>) applied before the transform. Compounds are <code>Hash + Eq</code> and work with <code>MeshCache</code>. Use <code>Shape::build_compound_with_parts(&amp;parts, coplanar_epsilon)</code> when you also need per-part <code>PartSpan</code> vertex/index ranges, transformed bounds, or optional coplanar z-fighting separation.</p>
 <p><code>Shape::lathe(profile, segments, detail)</code> revolves <code>(radius, height)</code> points around Y. Crisp corners stay
 crisp, gentle ones are smoothed, and open ends away from the axis get caps.</p>
 <p><em>A compound tower, a wall with an arched opening, extruded cobbles, an emissive torch, a metallic gem with rim glow, a translucent ghost preview with <code>NotShadowCaster</code>, and heightfield terrain. Run <code>cargo run --example composed_shapes</code> to reproduce it.</em></p>

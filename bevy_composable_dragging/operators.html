@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d9e83bd2.js";
+            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-036caadf.js"></script>
+        <script src="toc-d5fdb305.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -545,26 +545,95 @@ Snap::step(0.1)
 // Snap with a custom pull radius
 Snap::step(0.5).within(0.3)
 <span class="boring">}</span></code></pre>
-<h3 id="tracked--deferred-snapping"><a class="header" href="#tracked--deferred-snapping"><code>Tracked</code> – Deferred Snapping</a></h3>
-<p>Value operators return a <code>Tracked&lt;S&gt;</code> that can be converted to a <code>DragSpec</code> via <code>into()</code>, or further configured with <code>.snap()</code> before conversion:</p>
+<h3 id="tracked--deferred-snapping-clamping-and-fallible-value-drags"><a class="header" href="#tracked--deferred-snapping-clamping-and-fallible-value-drags"><code>Tracked</code> – Deferred Snapping, Clamping, and Fallible Value Drags</a></h3>
+<p>Value operators return a <code>Tracked&lt;S&gt;</code> that can be converted to a <code>DragSpec</code> via <code>into()</code>, or further configured before conversion:</p>
+<ul>
+<li><code>.snap(Snap::step(0.5))</code> – pulls previews toward discrete steps; pair with <code>.snap_origin(origin)</code> / <code>.snap_origin_2d(origin)</code> (or <code>Snap::apply_from</code>) to snap onto a fixed world grid instead of relative drag deltas.</li>
+<li><code>.clamp(min, max)</code> – clamps 1D axis/angle drag deltas and reports overshoot beyond <code>[min, max]</code> as <code>frame.gap</code>, allowing bounded sliders/handles to compose cleanly with <code>closest</code> and <code>.when_far(...)</code>.</li>
+<li><code>.with_measured_gap()</code> – measures <code>frame.gap</code> from the actual rendered node position to the pointer (useful when <code>apply</code> enforces custom domain bounds).</li>
+<li><code>try_along_axis</code>, <code>try_around_axis</code>, <code>try_across_plane</code> – fallible variants accepting <code>Fn(&amp;S, V) -&gt; Option&lt;S&gt;</code> that retain the last valid state when <code>None</code> is returned and report the pointer distance as <code>gap</code>.</li>
+</ul>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy_composable_dragging::ops::{along_axis, Snap};
 
-let tracked = along_axis(|state, distance| {
+let spec = along_axis(|state: &amp;MyState, distance| {
     let mut s = state.clone();
     s.position.x += distance;
     s
-});
-
-// Convert directly (no snapping)
-let spec: DragSpec&lt;MyState&gt; = tracked.into();
-
-// Or add snapping first
-let spec = tracked.snap(Snap::step(0.5)).into();
+})
+.snap(Snap::step(0.5))
+.snap_origin(state.position.x)
+.clamp(-2.0, 2.0)
+.into();
 <span class="boring">}</span></code></pre>
-<p>Value operators are used by gizmos and curve handles for precise editing with snapping.</p>
+<p>Value operators are used by gizmos, curve handles, and 2D widgets for precise editing with snapping.</p>
 <p><em>Value operators (<code>along_axis</code>, <code>around_axis</code>, <code>Snap::step</code>), click <code>button</code> chips, live Shift/toggle <code>react_to</code>, and a <code>.during()</code> / <code>.on_drop_with()</code> drag aura. Run <code>cargo run --example operators_advanced --features gradmesh</code>.</em></p>
+<h2 id="paint_stroke--paint_polyline--continuous-brush-strokes"><a class="header" href="#paint_stroke--paint_polyline--continuous-brush-strokes"><code>paint_stroke</code> &amp; <code>paint_polyline</code> – Continuous Brush Strokes</a></h2>
+<p>Accumulate world-space pointer samples from drag start to release as a single atomic transaction:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::ops::{paint_stroke, paint_stroke_with, StrokeOptions};
+
+// Fold consecutive `(from, to)` segments onto the running stroke state:
+let spec = paint_stroke(|state: &amp;Canvas, from, to| state.apply_segment(from, to));
+
+// Subdivide fast pointer jumps into steps &lt;= 0.25 world units:
+let smooth = paint_stroke_with(
+    StrokeOptions::new().with_max_step(0.25),
+    |state: &amp;Canvas, from, to| state.stamp(from, to),
+);
+<span class="boring">}</span></code></pre>
+<p>Speculative preview frames show the full accumulated stroke while leaving <code>DragModel::state()</code> untouched until release; dropping commits once (recording one entry in <code>DragHistory</code>), and pressing <code>Escape</code> rolls back the entire stroke cleanly. Use <code>paint_polyline</code> when your stroke function computes globally from <code>(&amp;start_state, &amp;[Vec3])</code>.</p>
+<h2 id="wire_port--would_create_cycle--typed-port-dag-wiring"><a class="header" href="#wire_port--would_create_cycle--typed-port-dag-wiring"><code>wire_port</code> &amp; <code>would_create_cycle</code> – Typed-Port DAG Wiring</a></h2>
+<p>Build node-graph port wiring with type filtering, acyclicity checks, magnetic snapping, live valid-target highlighting, and click-lock tap-to-wire support:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::ops::{WireTarget, wire_port, would_create_cycle};
+
+let spec = wire_port(
+    source_id,
+    source_kind,
+    targets, // Vec&lt;WireTarget&lt;PortId, PortKind&gt;&gt;
+    |state, &amp;from, &amp;to| state.with_edge(from, to),
+)
+.with_snap_radius(32.0)
+.with_compatible(|src, dst| src == dst)
+.reject_if(move |&amp;from, &amp;to| {
+    would_create_cycle(from, to, |&amp;n| outgoing_edges(n))
+})
+.with_overlay(|preview| render_rubber_band_and_valid_halos(preview))
+.into();
+<span class="boring">}</span></code></pre>
+<p>When the <code>shared-graph</code> feature is enabled, <code>Graph::can_reach</code> and <code>Graph::would_create_cycle</code> provide the same check directly on hash-consed <code>Graph&lt;N&gt;</code> documents.</p>
+<h2 id="multi-selection--group-transforms"><a class="header" href="#multi-selection--group-transforms">Multi-Selection &amp; Group Transforms</a></h2>
+<p>Manage multi-selection sets declaratively with <code>Selection&lt;Id&gt;</code>, box-select with <code>marquee_select</code>, toggle items with Shift-click via <code>toggle_or_drag</code>, and transform selected groups together around a shared <code>centroid</code>:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::ops::{
+    Selection, centroid, group_rotate, group_scale, group_translate, marquee_select,
+    toggle_or_drag,
+};
+
+// On the background canvas: corner-order invariant marquee box + translucent overlay
+let marquee = marquee_select(|state: &amp;Board, hits| state.with_selected_ids(hits))
+    .with_filter(|id| id.starts_with("node-"))
+    .into();
+
+// On each selectable node: Shift-click toggles selection, normal drag translates the group
+let active_ids = state.selected.ensure_selected(idx).to_vec();
+let drag = group_translate(
+    active_ids,
+    |b: &amp;Board, &amp;i| b.nodes.get(i).map(|n| n.pos),
+    |b: &amp;mut Board, &amp;i, pos| b.nodes[i].pos = pos,
+);
+let node_spec = toggle_or_drag(
+    state.shift_held,
+    move |b: &amp;Board| b.with_toggled(idx),
+    drag.into(),
+);
+<span class="boring">}</span></code></pre>
+<p><code>group_translate</code>, <code>group_translate_axis</code>, <code>group_rotate</code>, and <code>group_scale</code> all return <code>Tracked&lt;S&gt;</code>, so <code>.snap(...)</code>, <code>.clamp(...)</code>, and <code>.with_measured_gap()</code> compose on top of group drags. Run <code>cargo run --example widgets_and_selection --features shapes-2d</code> to see marquee selection, group translation, typed port wiring, and 2D SDF widgets together.</p>
 <h2 id="spec-modifiers"><a class="header" href="#spec-modifiers">Spec Modifiers</a></h2>
 <p>Every <code>DragSpec</code> supports modifier methods:</p>
 <div class="table-wrapper">

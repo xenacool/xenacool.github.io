@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-0dbc25ae.js";
+            window.path_to_searchindex_js = "searchindex-9d6b2558.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-cbf67a2d.js"></script>
@@ -215,13 +215,15 @@ RGB interpolation produces. Pick another space with <code>with_mix_space</code>:
 <tr><td><code>Oklch</code></td><td>Sweeps hue along the shortest arc; stays vivid.</td></tr>
 <tr><td><code>LinearRgb</code></td><td>Physically correct light mixing.</td></tr>
 <tr><td><code>Srgb</code></td><td>Mixes the picker values directly; cheapest, greyest midpoints.</td></tr>
+<tr><td><code>KubelkaMunk</code></td><td>Subtractive pigment mixing (e.g. yellow + blue produces natural green).</td></tr>
 </tbody>
 </table>
 </div>
+<p>Multi-stop directional and radial color ramps (up to 4 <code>(position, Color)</code> stops) are supported via <code>Style::directional_ramp</code>, <code>Style::radial_ramp</code>, and <code>SdfMaterial2d::with_color_ramp</code>, all evaluated in the active <code>MixSpace</code>.</p>
 <p><code>Style</code> takes the same setting (<code>Style::with_mix_space</code>), and
 <code>MixSpace::mix</code> / <code>Style::lerp</code> blend on the CPU in the same space, so an
 animated blend matches the shader gradient.</p>
-<p><em>The same gradient compared across OKLAB, OKLCH, linear RGB and sRGB mix spaces. Run <code>cargo run --example mix_spaces</code> to reproduce it.</em></p>
+<p><em>The same gradient compared across OKLAB, OKLCH, linear RGB, sRGB and Kubelka-Munk mix spaces. Run <code>cargo run --example mix_spaces</code> to reproduce it.</em></p>
 <h2 id="blending-styles-and-shapes"><a class="header" href="#blending-styles-and-shapes">Blending Styles and Shapes</a></h2>
 <p><code>Style::lerp(&amp;other, t)</code> mixes colors in the style’s space, interpolates
 continuous values and snaps discrete ones (blend mode, dash count) to the
@@ -305,18 +307,39 @@ read it every frame.</p>
 </span>fn custom_style(my_shader_handle: Handle&lt;Shader&gt;) -&gt; Style {
     Style::custom(my_shader_handle, Color::srgb(1.0, 0.0, 0.0))
 }</code></pre>
-<h2 id="pbr-properties"><a class="header" href="#pbr-properties">PBR Properties</a></h2>
-<p>Materials built with <code>Style::build_material</code> (the <code>pbr</code> feature) extend Bevy’s <code>StandardMaterial</code>, so they support its PBR properties. The instanced, standalone, <code>Mesh2d</code> and SDF 2D backends have no lighting model and ignore them:</p>
+<h2 id="pbr-properties-unlit-mode-and-face-culling"><a class="header" href="#pbr-properties-unlit-mode-and-face-culling">PBR Properties, Unlit Mode, and Face Culling</a></h2>
+<p>Materials built with <code>Style::build</code> / <code>Style::build_material</code> (the <code>pbr</code> feature) extend Bevy’s <code>StandardMaterial</code>, so they support PBR roughness, metallic, emissive, unlit rendering, and face culling. The instanced, standalone, <code>Mesh2d</code> and SDF 2D backends have no lighting model and ignore PBR lighting fields:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
-</span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, dual_directional};
+</span><span class="boring">use bevy::render::render_resource::Face;
+</span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, Style};
 </span><span class="boring">fn main() {}
-</span>fn pbr_material() -&gt; GradMeshMaterial {
-    let mut mat = dual_directional([0.2, 0.2, 0.8], [0.8, 0.2, 0.2], [0.0, 1.0, 0.0]);
-    mat.base.perceptual_roughness = 0.1; // Polished surface
-    mat.base.metallic = 1.0; // Metallic
-    mat.base.emissive = Color::srgb(1.0, 0.0, 0.0).to_linear(); // Glow
-    mat
+</span>fn pbr_and_unlit_materials() -&gt; (GradMeshMaterial, GradMeshMaterial) {
+    let lit = Style::dual_directional(
+        Color::srgb(0.2, 0.2, 0.8),
+        Color::srgb(0.8, 0.2, 0.2),
+        Vec3::Y,
+    )
+    .with_perceptual_roughness(0.1)
+    .with_metallic(1.0)
+    .with_emissive(Color::srgb(1.0, 0.0, 0.0).to_linear())
+    .with_cull_mode(Some(Face::Back))
+    .build();
+
+    // Procedural micro-relief perturbs PBR normals from active Noise/Stripes without normal maps.
+    let _tactile = lit.clone().with_noise(6.0, 0.2).with_relief_strength(0.6);
+
+    // Unlit bypasses PBR lighting while preserving gradients, patterns, dashes, and blend modes.
+    let unlit = Style::dual_directional(
+        Color::srgb(0.1, 0.6, 0.9),
+        Color::srgb(0.95, 0.85, 0.2),
+        Vec3::new(1.0, -1.0, 0.0),
+    )
+    .with_unlit(true)
+    .build();
+
+    (lit, unlit)
 }</code></pre>
+<p>Pooled 3D gradients automatically derive per-instance bounds from each entity’s <code>Transform</code> (including non-uniform scales and diagonal directions), so multiple entities at different positions can share a single <code>GradMeshMaterialPool</code> handle. Call <code>with_gradient_bounds</code> only when you want an explicit world-space override.</p>
 <p><em>Transparency, emissive glow, metallic surfaces and combinations. Run <code>cargo run --example pbr_effects</code> to reproduce it.</em></p>
 
                     </main>

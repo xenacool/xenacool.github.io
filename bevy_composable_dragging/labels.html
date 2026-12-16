@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d9e83bd2.js";
+            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-036caadf.js"></script>
+        <script src="toc-d5fdb305.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -204,6 +204,24 @@ app.insert_resource(LabelsResource::&lt;Editor&gt;::new(labels, 3))
    .add_plugins(LabelPlugin::&lt;Editor&gt;::default());
 <span class="boring">}</span></code></pre>
 <p>The second argument to <code>LabelsResource::new</code> is the render layer for the labels. Choose a layer that no scene camera renders, otherwise the text would be drawn twice at the wrong size.</p>
+<p>If your scene camera renders a non-zero layer, tell <code>LabelsResource</code> with <code>.with_scene_layer(layer)</code>. Spawned <code>Text2d</code> entities automatically carry <code>Pickable::IGNORE</code> so they never block pointer hits, and <code>labels_fn</code> receives <code>model.preview_drop_state().unwrap_or_else(|| model.state())</code> so label text stays live during active drags.</p>
+<h2 id="2d-hud-layer-labels-and-viewport-clamping"><a class="header" href="#2d-hud-layer-labels-and-viewport-clamping">2D HUD-Layer Labels and Viewport Clamping</a></h2>
+<p>Labels can follow 2D HUD nodes (such as <code>HudPlugin</code> panels or <code>widgets</code> controls) without needing a 3D layer-0 scene camera by selecting <code>LabelSpace::HudLayer(hud_layer)</code> per label or as the resource default:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::hud::DEFAULT_LAYER as HUD_LAYER;
+use bevy_composable_dragging::label::{Label, LabelsResource};
+
+// Mix 3D scene labels and 2D HUD labels in one LabelPlugin:
+let hud_label = Label::new("btn", "Save", "save-button").in_hud_layer(HUD_LAYER);
+
+// Or default every label to a 2D HUD layer (works with zero 3D cameras):
+let res = LabelsResource::&lt;Editor&gt;::new(labels, 3).with_hud_layer(HUD_LAYER);
+
+// Clamp callout labels to stay at least 24px inside the viewport:
+let clamped = Label::new("callout", "Target", "node-0").clamped(Vec2::splat(24.0));
+<span class="boring">}</span></code></pre>
+<p>When an active camera renders <code>hud_layer</code> (such as <code>HudOverlayCamera</code>), HUD labels project through that camera so they stay aligned across every window resize and aspect ratio while still rendering at crisp 1:1 logical pixel font sizes. When no camera renders <code>hud_layer</code>, HUD labels position directly from the node’s 2D <code>(x, y)</code> coordinates.</p>
 <h2 id="how-it-works"><a class="header" href="#how-it-works">How it works</a></h2>
 <p>Whenever the state or the scene camera changes, the plugin projects each label’s parent node through the scene camera to a screen pixel and moves the text there. A frame in which neither changed does no work, so a scene can hold tens of thousands of labels. For the same reason the labels function runs only when the state changes, and must depend on its two arguments alone. The label camera uses one world unit per logical pixel with the origin at the center of the window, so text has the exact pixel size requested regardless of window size or camera scaling mode.</p>
 <p>This projection works with flat, isometric, and perspective cameras. A label whose node is behind the camera or outside its depth range is automatically hidden.</p>
@@ -217,6 +235,8 @@ app.insert_resource(LabelsResource::&lt;Editor&gt;::new(labels, 3))
 <li><code>color</code>: text color, defaulting to white.</li>
 <li><code>font_size</code>: font size in pixels, defaulting to 14.</li>
 <li><code>layer</code>: render layer, defaulting to 0.</li>
+<li><code>space</code>: optional <code>LabelSpace</code> override (<code>SceneProjected</code> or <code>HudLayer(usize)</code>).</li>
+<li><code>clamp_margin</code>: optional viewport edge margin in logical pixels (<code>.clamped(margin)</code>).</li>
 </ul>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -260,7 +280,7 @@ let labels = labels_from_view(view, &amp;|id| {
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="huds.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="widgets.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -274,7 +294,7 @@ let labels = labels_from_view(view, &amp;|id| {
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="huds.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="widgets.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 

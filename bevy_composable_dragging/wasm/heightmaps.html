@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d9e83bd2.js";
+            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-036caadf.js"></script>
+        <script src="toc-d5fdb305.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -247,25 +247,44 @@ let with_hole = terrain.with_holes(Vec2::new(2.0, 2.0), 1.0, true);
 // Fill it back -- the original height returns
 let filled = with_hole.with_holes(Vec2::new(2.0, 2.0), 1.0, false);
 <span class="boring">}</span></code></pre>
-<h2 id="integration-with-views"><a class="header" href="#integration-with-views">Integration with Views</a></h2>
-<p>Drag a brush across the terrain using <code>across_plane</code>:</p>
+<h2 id="continuous-segment-sweeps"><a class="header" href="#continuous-segment-sweeps">Continuous Segment Sweeps</a></h2>
+<p>Single-disc stamps leave beaded gaps when the cursor moves quickly. Sweep a brush or hole cut smoothly along any segment <code>[from, to]</code> using analytic distance-to-segment (and exact cell-slab coverage for holes):</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>use bevy_composable_dragging::ops::across_plane;
-use bevy_composable_dragging::DragSpace;
+</span>// Gap-free raised ridge along [from, to]
+let sculpted = terrain.raised_segment(from, to, &amp;Brush {
+    center: to,
+    radius: 1.5,
+    amount: 0.4,
+    falloff: 0.9,
+});
 
-ViewNode::sphere("brush", 0.3)
-    .draggable_in(
-        DragSpace::plane(Vec3::ZERO, Dir3::Y),
-        || across_plane(brush_param, |state, delta| {
-            let mut s = state.clone();
-            s.brush.center += delta;
-            s.terrain = s.terrain.raised(&amp;s.brush);
-            s
-        }),
-    )
+// In-place variant returning touched chunk indices
+let mut map = terrain.clone();
+let dirty_chunks = map.apply_segment(from, to, &amp;brush);
+
+// Gap-free hole trench (even when radius &lt; pitch / 2)
+let trench = terrain.with_holes_segment(from, to, 0.6, true);
 <span class="boring">}</span></code></pre>
-<p><em>Interactive 3x3-chunk <code>Heightmap</code> sculpted with <code>Brush</code>, <code>raised</code> (Raise/Lower), and <code>with_holes</code> (Cut/Fill with <code>HoleEdge::Smooth</code>). Run <code>cargo run --example heightmap_brush --features shapes-3d,basic-terrain</code>.</em></p>
+<h2 id="integration-with-views"><a class="header" href="#integration-with-views">Integration with Views</a></h2>
+<p>Pair <code>DragSpace::heightfield</code> with <code>ops::paint_stroke</code> so rays hit the contoured 3D terrain directly, strokes accumulate continuously across fast drags, commit once on drop (one undo step in <code>DragHistory</code>), and revert completely on <code>Escape</code>:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy::math::Vec3Swizzles;
+use bevy_composable_dragging::ops::paint_stroke;
+use bevy_composable_dragging::{DragSpace, ViewNode};
+
+let space = DragSpace::heightfield(state.terrain.clone());
+ViewNode::group("terrain-root")
+    .draggable_in(space, || {
+        paint_stroke(|state: &amp;World, from, to| {
+            let mut next = state.clone();
+            next.terrain = next.terrain.raised_segment(from.xz(), to.xz(), &amp;next.brush);
+            next
+        })
+    })
+<span class="boring">}</span></code></pre>
+<p><em>Interactive 3x3-chunk <code>Heightmap</code> sculpted with <code>DragSpace::heightfield</code>, <code>ops::paint_stroke</code>, <code>raised_segment</code>, <code>with_holes_segment</code> (<code>HoleEdge::Smooth</code>), and <code>DragHistoryPlugin</code> undo/redo. Run <code>cargo run --example heightmap_brush --features shapes-3d,basic-terrain</code>.</em></p>
 <p>For a full editor combining heightmaps, curve handles, and radial menus, see <code>kart_racer_editor</code> (<code>cargo run --example kart_racer_editor --features shapes-3d,basic-terrain</code>).</p>
 <h2 id="next-steps"><a class="header" href="#next-steps">Next Steps</a></h2>
 <ul>
