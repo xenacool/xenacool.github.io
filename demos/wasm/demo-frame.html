@@ -33,9 +33,7 @@
   <div id="loading">Loading...</div>
   <canvas id="bevy-canvas"></canvas>
   <script type="module">
-    import { installMaliShaderFix } from '/js/webgl_mali_fix.js';
     import init from './wasm_runner.js';
-    installMaliShaderFix();
     async function main() {
       await init();
       document.getElementById('loading').remove();
