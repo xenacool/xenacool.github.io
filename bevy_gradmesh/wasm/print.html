@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-9d6b2558.js";
+            window.path_to_searchindex_js = "searchindex-36fc9825.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-cbf67a2d.js"></script>
@@ -607,7 +607,7 @@ Use this form for outlines of more than 16 vertices, polygons with holes and per
     compute_analytic_tangents(&amp;mut mesh, Vec3::ONE);
     mesh
 }</code></pre>
-<p><code>apply_box_projected_uvs</code> replaces <code>ATTRIBUTE_UV_0</code> with triplanar UVs at uniform physical texel density (<code>1.0</code> UV unit per <code>tile_size</code>, with optional non-uniform <code>scale</code>). <code>compute_analytic_tangents</code> populates finite, unit-length orthonormal <code>ATTRIBUTE_TANGENT</code> vectors (with smooth fallbacks at spherical poles) without requiring <code>bevy_mesh/mikktspace</code>.</p>
+<p><code>apply_box_projected_uvs</code> replaces <code>ATTRIBUTE_UV_0</code> with upright triplanar UVs (<code>+Y</code> maps to <code>-V</code> for Bevy’s top-left UV origin) at uniform physical texel density (<code>1.0</code> UV unit per <code>tile_size</code>, with optional non-uniform <code>scale</code>), keeping beveled single-face islands unsplit while splitting shared corners on welded multi-axis solids. <code>compute_analytic_tangents</code> populates finite, unit-length orthonormal <code>ATTRIBUTE_TANGENT</code> vectors matching Bevy’s MikkTSpace / PBR handedness (with smooth fallbacks at spherical poles) without requiring <code>bevy_mesh/mikktspace</code>.</p>
 <p>Use <code>subdivide_mesh(&amp;mut mesh, max_edge_len, max_triangles)</code> (or <code>Shape::build_subdivided</code>) to subdivide large flat faces before vertex displacement or deformation. For variable-width 2D strokes with miter clamping and arc-length UVs, use <code>Shape::ribbon_2d</code> (and <code>PolylineConfig::with_radii</code> for 3D tapered tubes). On <code>SdfMaterial2d</code>, use <code>with_border(width, color)</code> for single-pass fill + border, <code>segment</code> / <code>quadratic_bezier</code> for analytic strokes, and <code>csg</code> for smooth-boolean compositions.</p>
 <h2 id="shape-morphing"><a class="header" href="#shape-morphing">Shape Morphing</a></h2>
 <p><code>Shape::lerp</code> blends two shapes by interpolating their parameters. When the shapes share the same
