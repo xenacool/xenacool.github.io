@@ -1,7 +1,4 @@
-import { installMaliShaderFix } from '../webgl_mali_fix.js';
 import { showcaseFromSearch, scriptUrl } from './showcases.js';
-
-installMaliShaderFix();
 
 const STATUS_SELECTOR = '.showcase-frame__status';
 
