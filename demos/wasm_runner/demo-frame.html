@@ -6,12 +6,17 @@
   <title>Bevy Demo</title>
   <style>
     html, body {
+      position: relative;
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
       background: #1a1a2e;
+    }
+    iframe.standalone-frame {
+      border: 0;
+      display: block;
     }
     canvas#bevy-canvas {
       width: 100%;
@@ -33,15 +38,33 @@
   <div id="loading">Loading...</div>
   <canvas id="bevy-canvas"></canvas>
   <script type="module">
-    import init from './wasm_runner.js';
-    async function main() {
-      await init();
+    import { bindScaledFrame } from '/js/scaled_stage.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const isEmbedded = window.self !== window.top || params.get('embed') === '1';
+
+    if (!isEmbedded) {
       document.getElementById('loading').remove();
+      document.getElementById('bevy-canvas').remove();
+      params.set('embed', '1');
+      const frame = document.createElement('iframe');
+      frame.className = 'standalone-frame';
+      frame.title = document.title;
+      frame.allow = 'fullscreen';
+      frame.src = `${window.location.pathname}?${params.toString()}`;
+      document.body.append(frame);
+      bindScaledFrame(document.body, frame);
+    } else {
+      import('./wasm_runner.js')
+        .then(({ default: init }) => init())
+        .then(() => {
+          document.getElementById('loading').remove();
+        })
+        .catch(err => {
+          document.getElementById('loading').textContent = 'Error: ' + err.message;
+          console.error(err);
+        });
     }
-    main().catch(err => {
-      document.getElementById('loading').textContent = 'Error: ' + err.message;
-      console.error(err);
-    });
   </script>
 </body>
 </html>
