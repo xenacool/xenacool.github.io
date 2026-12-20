@@ -16,10 +16,16 @@ body {
 }
 
 .showcase-frame {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
   height: 100%;
+}
+
+.showcase-frame__iframe {
+  border: 0;
+  display: block;
 }
 
 .showcase-frame canvas {
