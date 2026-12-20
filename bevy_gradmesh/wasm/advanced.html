@@ -29,7 +29,7 @@
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="variant_switch-2015b158.css">
-        <link rel="stylesheet" href="book_demos-fdd94c68.css">
+        <link rel="stylesheet" href="book_demos-318dbaf1.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-36fc9825.js";
+            window.path_to_searchindex_js = "searchindex-3dc053a2.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-cbf67a2d.js"></script>
@@ -240,6 +240,30 @@ hull constructor:</p>
     let triangles = indices.chunks_exact(3).map(|t| [t[0], t[1], t[2]]).collect();
     Some((vertices, triangles))
 }</code></pre>
+<h2 id="headless--idempotent-plugins"><a class="header" href="#headless--idempotent-plugins">Headless &amp; Idempotent Plugins</a></h2>
+<p>All public plugins (<code>GradMeshPlugin</code>, <code>GradMeshMobilePlugin</code>, <code>GradMesh2dPlugin</code>,
+<code>SdfMaterial2dPlugin</code>, <code>StandaloneRenderPlugin</code>, and <code>InstancedRenderPlugin</code>)
+are safe to register in headless apps and safe to register more than once:</p>
+<ul>
+<li><strong>Bare <code>App::new()</code> and <code>MinimalPlugins</code>:</strong> When no <code>RenderApp</code> is present,
+GPU shader embedding, material render pipelines, and render-world extractors
+are skipped while <code>Assets&lt;Mesh&gt;</code>, <code>Assets&lt;GradMeshMaterial2d&gt;</code>,
+<code>Assets&lt;SdfMaterial2d&gt;</code>, <code>Assets&lt;GradMeshMaterial&gt;</code> (with <code>feature = "pbr"</code>),
+<code>MeshCache</code>, <code>InstancedStats</code>, <code>Deformation</code>, and <code>GradMeshMaterialPool</code> are
+still initialized with zero threads or disk I/O.</li>
+<li><strong>Asset preservation:</strong> Pre-populated <code>Assets&lt;T&gt;</code> resources are kept intact
+rather than overwritten during plugin registration.</li>
+<li><strong>Idempotent registration:</strong> Adding a plugin twice (for example from a library
+crate and an application crate) is a no-op on the second registration.</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
+</span><span class="boring">use bevy_gradmesh::GradMeshPlugin;
+</span><span class="boring">fn main() {
+</span>let mut app = App::new();
+app.add_plugins(GradMeshPlugin);
+app.add_plugins(GradMeshPlugin); // safe duplicate registration
+app.update();
+<span class="boring">}</span></code></pre>
 <h2 id="performance-tuning"><a class="header" href="#performance-tuning">Performance Tuning</a></h2>
 <ol>
 <li><strong>Use batched mode</strong> for large numbers of similar shapes</li>
