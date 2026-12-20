@@ -1,3 +1,5 @@
+import { bindScaledFrame } from '../scaled_stage.js';
+
 function createButton(label, onClick) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -32,15 +34,27 @@ export function createDemoWidget({ title, onRun, onStop }) {
   bar.append(status);
   element.append(stage, bar);
 
+  let detachResize = null;
+
   function showPlaceholder() {
+    if (detachResize) {
+      detachResize();
+      detachResize = null;
+    }
     stage.replaceChildren(createButton(`Run ${title}`, onRun));
     bar.replaceChildren(status);
     status.textContent = '';
   }
 
   function showFrame(src) {
+    if (detachResize) {
+      detachResize();
+      detachResize = null;
+    }
     const onLoad = () => { status.textContent = `${title} is running.`; };
-    stage.replaceChildren(createFrame(src, `${title} live demo`, onLoad));
+    const frame = createFrame(src, `${title} live demo`, onLoad);
+    stage.replaceChildren(frame);
+    detachResize = bindScaledFrame(stage, frame);
     bar.replaceChildren(createButton('Stop', onStop), status);
     status.textContent = `Loading ${title}...`;
   }

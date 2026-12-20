@@ -9,6 +9,7 @@ import {
   parseExamplesManifest,
 } from './examples_browser.js';
 import { createSingleRunner } from '../book_demos/single_runner.js';
+import { bindScaledFrame } from '../scaled_stage.js';
 
 const SHOWCASE_SELECTOR = '[data-showcase]';
 const STAGE_SELECTOR = '.showcase__stage';
@@ -109,8 +110,14 @@ async function initExamplesBrowser() {
     }
   }
 
+  let detachResize = null;
+
   const playerWidget = {
     showFrame(src) {
+      if (detachResize) {
+        detachResize();
+        detachResize = null;
+      }
       const frame = document.createElement('iframe');
       frame.className = 'examples-player__frame';
       frame.src = src;
@@ -121,8 +128,13 @@ async function initExamplesBrowser() {
       });
       playerStage.replaceChildren(frame);
       player.hidden = false;
+      detachResize = bindScaledFrame(playerStage, frame);
     },
     showPlaceholder() {
+      if (detachResize) {
+        detachResize();
+        detachResize = null;
+      }
       playerStage.replaceChildren();
       playerStatus.textContent = '';
       player.hidden = true;

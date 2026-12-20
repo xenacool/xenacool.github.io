@@ -1,4 +1,5 @@
 import { showcaseFromSearch, scriptUrl } from './showcases.js';
+import { bindScaledFrame } from '../scaled_stage.js';
 
 const STATUS_SELECTOR = '.showcase-frame__status';
 
@@ -6,16 +7,6 @@ async function startShowcase() {
   const name = showcaseFromSearch(window.location.search);
   const showcase = await import(scriptUrl(name));
   await showcase.default();
-}
-
-function handleResize() {
-  const canvas = document.querySelector('canvas');
-  if (!canvas) {
-    return;
-  }
-  // Trigger a resize event on the canvas so Bevy's winit adapter picks it up.
-  // This works because fit_canvas_to_parent is true and the camera uses AutoMin.
-  canvas.dispatchEvent(new Event('resize'));
 }
 
 function closeDemo() {
@@ -32,7 +23,7 @@ function setupCloseHandler() {
     closeBtn.addEventListener('click', closeDemo);
   }
 
-  // Click on the background (not the canvas) to close.
+  // Click on the background (not the canvas/frame) to close.
   document.body.addEventListener('click', (event) => {
     if (event.target === document.body || event.target.classList.contains('showcase-frame')) {
       closeDemo();
@@ -40,17 +31,48 @@ function setupCloseHandler() {
   });
 }
 
+function mountScaledShowcaseHost(status) {
+  const params = new URLSearchParams(window.location.search);
+  // Validate showcase parameter before creating the inner frame.
+  const name = showcaseFromSearch(window.location.search);
+  params.set('embed', '1');
+
+  const frame = document.createElement('iframe');
+  frame.className = 'showcase-frame__iframe';
+  frame.title = `${name} showcase`;
+  frame.allow = 'fullscreen';
+  frame.src = `${window.location.pathname}?${params.toString()}`;
+  frame.addEventListener('load', () => {
+    status.remove();
+  });
+
+  document.body.append(frame);
+  bindScaledFrame(document.body, frame);
+  setupCloseHandler();
+}
+
 async function main() {
   const status = document.querySelector(STATUS_SELECTOR);
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get('embed') !== '1') {
+    try {
+      mountScaledShowcaseHost(status);
+    } catch (error) {
+      status.textContent = `Error: ${error.message}`;
+      throw error;
+    }
+    return;
+  }
+
+  const closeBtn = document.querySelector('.showcase-frame__close');
+  if (closeBtn) {
+    closeBtn.remove();
+  }
+
   try {
     await startShowcase();
     status.remove();
-    setupCloseHandler();
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('orientationchange', () => {
-      // Orientation change fires before resize on some browsers; wait a tick.
-      setTimeout(handleResize, 100);
-    });
   } catch (error) {
     status.textContent = `Error: ${error.message}`;
     throw error;
