@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Comprehensive guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
+        <meta name="description" content="Guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
+            window.path_to_searchindex_js = "searchindex-8337ebe3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d5fdb305.js"></script>
+        <script src="toc-ef794689.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -248,7 +248,7 @@ Snap::step(0.1)
 // Snap to multiples with an offset
 Snap::step_with_offset(0.1, 0.05)
 <span class="boring">}</span></code></pre>
-<h2 id="revealing-gizmos"><a class="header" href="#revealing-gizmos">Revealing Gizmos</a></h2>
+<h2 id="conditional-gizmos"><a class="header" href="#conditional-gizmos">Conditional Gizmos</a></h2>
 <p>An editor typically shows the gizmo only for the selected object and only when the active tool transforms it. Implement <code>GizmoReveal</code> on your state:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -279,14 +279,20 @@ impl GizmoReveal for Editor {
 <span class="boring">}</span></code></pre>
 <h2 id="render-layer"><a class="header" href="#render-layer">Render Layer</a></h2>
 <p>Gizmo handles live on render layer 31 (<code>GIZMO_LAYER</code>) so they are always picked first, even when scene geometry covers them.</p>
-<h2 id="camera-helpers"><a class="header" href="#camera-helpers">Camera Helpers</a></h2>
-<p>The example helpers in <code>examples/common</code> include the gizmo layer automatically:</p>
+<h2 id="camera-layers"><a class="header" href="#camera-layers">Camera Layers</a></h2>
+<p>Include <code>GIZMO_LAYER</code> in your scene camera’s <code>RenderLayers</code> so it draws and picks gizmo handles alongside scene geometry:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>use bevy_composable_dragging::examples::common::spawn_perspective_scene;
+</span>use bevy::camera::visibility::RenderLayers;
+use bevy::prelude::*;
+use bevy_composable_dragging::GIZMO_LAYER;
 
 fn setup(mut commands: Commands) {
-    spawn_perspective_scene(&amp;mut commands, Vec3::new(5.0, 5.0, 5.0), Vec3::ZERO);
+    commands.spawn((
+        Camera3d::default(),
+        RenderLayers::from_layers(&amp;[0, GIZMO_LAYER]),
+        Transform::from_xyz(5.0, 5.0, 5.0).looking_at(Vec3::ZERO, Vec3::Y),
+    ));
 }
 <span class="boring">}</span></code></pre>
 <h2 id="footprint"><a class="header" href="#footprint">Footprint</a></h2>

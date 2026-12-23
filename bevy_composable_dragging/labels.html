@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Comprehensive guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
+        <meta name="description" content="Guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
+            window.path_to_searchindex_js = "searchindex-8337ebe3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d5fdb305.js"></script>
+        <script src="toc-ef794689.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -206,7 +206,7 @@ app.insert_resource(LabelsResource::&lt;Editor&gt;::new(labels, 3))
 <p>The second argument to <code>LabelsResource::new</code> is the render layer for the labels. Choose a layer that no scene camera renders, otherwise the text would be drawn twice at the wrong size.</p>
 <p>If your scene camera renders a non-zero layer, tell <code>LabelsResource</code> with <code>.with_scene_layer(layer)</code>. Spawned <code>Text2d</code> entities automatically carry <code>Pickable::IGNORE</code> so they never block pointer hits, and <code>labels_fn</code> receives <code>model.preview_drop_state().unwrap_or_else(|| model.state())</code> so label text stays live during active drags.</p>
 <h2 id="2d-hud-layer-labels-and-viewport-clamping"><a class="header" href="#2d-hud-layer-labels-and-viewport-clamping">2D HUD-Layer Labels and Viewport Clamping</a></h2>
-<p>Labels can follow 2D HUD nodes (such as <code>HudPlugin</code> panels or <code>widgets</code> controls) without needing a 3D layer-0 scene camera by selecting <code>LabelSpace::HudLayer(hud_layer)</code> per label or as the resource default:</p>
+<p>Labels can follow 2D HUD nodes (like <code>HudPlugin</code> panels or <code>widgets</code> controls) without needing a 3D layer-0 scene camera by selecting <code>LabelSpace::HudLayer(hud_layer)</code> per label or as the resource default:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy_composable_dragging::hud::DEFAULT_LAYER as HUD_LAYER;
@@ -221,7 +221,7 @@ let res = LabelsResource::&lt;Editor&gt;::new(labels, 3).with_hud_layer(HUD_LAYE
 // Clamp callout labels to stay at least 24px inside the viewport:
 let clamped = Label::new("callout", "Target", "node-0").clamped(Vec2::splat(24.0));
 <span class="boring">}</span></code></pre>
-<p>When an active camera renders <code>hud_layer</code> (such as <code>HudOverlayCamera</code>), HUD labels project through that camera so they stay aligned across every window resize and aspect ratio while still rendering at crisp 1:1 logical pixel font sizes. When no camera renders <code>hud_layer</code>, HUD labels position directly from the node’s 2D <code>(x, y)</code> coordinates.</p>
+<p>When an active camera renders <code>hud_layer</code> (like <code>HudOverlayCamera</code>), HUD labels project through that camera so they stay aligned across every window resize while still rendering at crisp 1:1 logical pixel font sizes. When no camera renders <code>hud_layer</code>, HUD labels position directly from the node’s 2D <code>(x, y)</code> coordinates.</p>
 <h2 id="how-it-works"><a class="header" href="#how-it-works">How it works</a></h2>
 <p>Whenever the state or the scene camera changes, the plugin projects each label’s parent node through the scene camera to a screen pixel and moves the text there. A frame in which neither changed does no work, so a scene can hold tens of thousands of labels. For the same reason the labels function runs only when the state changes, and must depend on its two arguments alone. The label camera uses one world unit per logical pixel with the origin at the center of the window, so text has the exact pixel size requested regardless of window size or camera scaling mode.</p>
 <p>This projection works with flat, isometric, and perspective cameras. A label whose node is behind the camera or outside its depth range is automatically hidden.</p>

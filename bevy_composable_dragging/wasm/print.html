@@ -9,7 +9,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Comprehensive guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
+        <meta name="description" content="Guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -38,10 +38,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
+            window.path_to_searchindex_js = "searchindex-8337ebe3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d5fdb305.js"></script>
+        <script src="toc-ef794689.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -185,23 +185,23 @@
 <h2 id="what-it-solves"><a class="header" href="#what-it-solves">What It Solves</a></h2>
 <p>Instead of writing hand-crafted drop zones, hit tests, and drag state machines, you describe your interface as a pure function from state to a <a href="https://docs.rs/bevy_composable_dragging/latest/bevy_composable_dragging/struct.View.html"><code>View</code></a>, and attach a <em>drag spec</em> to every node that can be dragged. The engine renders the target states speculatively, finds the dragged node by id in each of them, and synthesizes the preview while dragging and the new state on release.</p>
 <p><em>A single draggable circle toggling between two states. Run <code>cargo run --example toggle --features pbr</code> to reproduce it.</em></p>
-<h2 id="key-concepts"><a class="header" href="#key-concepts">Key Concepts</a></h2>
+<h2 id="core-concepts"><a class="header" href="#core-concepts">Core Concepts</a></h2>
 <ul>
-<li><strong>Views</strong>: Plain-data descriptions of scenes – flat lists of nodes with geometry, transforms, colors, and optional drag specs</li>
-<li><strong>Operators</strong>: Declarative drag behaviors (<code>between</code>, <code>closest</code>, <code>vary</code>, etc.) that compile into per-frame behavior</li>
-<li><strong>Drag Spaces</strong>: Planes, axes, and screen-facing planes that resolve pointer rays to world points</li>
-<li><strong>Blending</strong>: Smooth interpolation between views, with presence animations for emerging and disappearing nodes</li>
-<li><strong>Gizmos</strong>: Transform handles (translate, rotate, scale) built from ordinary draggable nodes</li>
-<li><strong>Editor Tools</strong>: Heightmaps, curve handles, HUDs, and radial menus for building complete editors</li>
+<li><strong>Views</strong>: Plain-data descriptions of scenes: flat lists of nodes with geometry, transforms, colors, and optional drag specs.</li>
+<li><strong>Operators</strong>: Declarative drag behaviors (<code>between</code>, <code>closest</code>, <code>vary</code>, and friends) that compile into per-frame behavior.</li>
+<li><strong>Drag Spaces</strong>: Planes, axes, surfaces, and screen-facing planes that resolve pointer rays to world points.</li>
+<li><strong>Blending</strong>: Smooth interpolation between views, with presence animations for emerging and disappearing nodes.</li>
+<li><strong>Gizmos</strong>: Transform handles (translate, rotate, scale) built from ordinary draggable nodes.</li>
+<li><strong>Editor Tools</strong>: Heightmaps, curve handles, HUDs, 2D widgets, and radial menus for building full editors.</li>
 </ul>
 <h2 id="design-philosophy"><a class="header" href="#design-philosophy">Design Philosophy</a></h2>
-<p>Bevy Composable Dragging follows these principles:</p>
+<p>Bevy Composable Dragging follows five principles:</p>
 <ol>
-<li><strong>Declarative</strong>: Describe what a drag does, not how it works frame by frame</li>
-<li><strong>Composable</strong>: Specs are plain data that combine freely – no state machines or enums</li>
-<li><strong>Pure views</strong>: The view function is pure; state holds everything, including HUD screen size</li>
-<li><strong>Bevy-native</strong>: Outputs standard <code>Mesh</code>, <code>Transform</code>, and <code>StandardMaterial</code> types</li>
-<li><strong>Feature-gated</strong>: The core library needs only <code>bevy_color</code>; PBR and gradient features are optional</li>
+<li><strong>Declarative</strong>: Describe the states a drag can reach, and let the engine synthesize frame-by-frame motion.</li>
+<li><strong>Composable</strong>: Specs are plain data that combine freely through operators and modifiers.</li>
+<li><strong>Pure views</strong>: The view function is pure; state holds everything, including HUD screen size.</li>
+<li><strong>Bevy-native</strong>: Outputs standard <code>Mesh</code>, <code>Transform</code>, and <code>StandardMaterial</code> types.</li>
+<li><strong>Feature-gated</strong>: The core library needs only <code>bevy_color</code> and <code>bevy_scene</code>; PBR and gradient features are optional.</li>
 </ol>
 <h2 id="compatibility"><a class="header" href="#compatibility">Compatibility</a></h2>
 <div class="table-wrapper">
@@ -210,6 +210,7 @@
 <tr><th>bevy_composable_dragging</th><th>Bevy</th><th>Rust</th></tr>
 </thead>
 <tbody>
+<tr><td>0.4.x</td><td>0.20</td><td>1.87+</td></tr>
 <tr><td>0.3.x</td><td>0.20</td><td>1.87+</td></tr>
 </tbody>
 </table>
@@ -220,10 +221,10 @@
 <p>Add <code>bevy_composable_dragging</code> to your <code>Cargo.toml</code>:</p>
 <pre><code class="language-toml">[dependencies]
 bevy = "0.20"
-bevy_composable_dragging = { version = "0.3", features = ["pbr"] }
+bevy_composable_dragging = { version = "0.4", features = ["pbr"] }
 </code></pre>
 <p>The <code>pbr</code> feature enables 3D scenes with PBR materials and mesh picking. For gradient shapes, add <code>shapes-3d</code> or <code>shapes-2d</code>:</p>
-<pre><code class="language-toml">bevy_composable_dragging = { version = "0.3", features = ["shapes-3d"] }
+<pre><code class="language-toml">bevy_composable_dragging = { version = "0.4", features = ["shapes-3d"] }
 </code></pre>
 <h2 id="your-first-draggable-interface"><a class="header" href="#your-first-draggable-interface">Your First Draggable Interface</a></h2>
 <pre class="playground"><code class="language-rust">use bevy::prelude::*;
@@ -246,15 +247,15 @@ fn main() {
         .run();
 }</code></pre>
 <p>This creates a circle that toggles between <code>x = -1</code> and <code>x = 1</code>. Dragging it smoothly animates between the two states, and releasing commits the nearest one.</p>
-<h2 id="understanding-the-api"><a class="header" href="#understanding-the-api">Understanding the API</a></h2>
-<p>The core API has three main types:</p>
+<h2 id="core-types"><a class="header" href="#core-types">Core Types</a></h2>
+<p>The core API centers on three types:</p>
 <ol>
-<li><strong><code>View&lt;S&gt;</code></strong> – A flat list of <code>ViewNode</code>s describing your scene. Build it as a pure function of your state type <code>S</code>.</li>
-<li><strong><code>ViewNode&lt;S&gt;</code></strong> – A single element with an id, geometry, transform, color, and optional drag spec.</li>
-<li><strong><code>DragSpec&lt;S&gt;</code></strong> – A declarative description of how a node can be dragged, built with operators from the <code>ops</code> module.</li>
+<li><strong><code>View&lt;S&gt;</code></strong>: A flat list of <code>ViewNode</code>s describing your scene. Build it as a pure function of your state type <code>S</code>.</li>
+<li><strong><code>ViewNode&lt;S&gt;</code></strong>: A single element with an id, geometry, transform, color, and optional drag spec.</li>
+<li><strong><code>DragSpec&lt;S&gt;</code></strong>: A declarative description of how a node can be dragged, built with operators from the <code>ops</code> module.</li>
 </ol>
 <h2 id="state-and-view-functions"><a class="header" href="#state-and-view-functions">State and View Functions</a></h2>
-<p>Your state type <code>S</code> holds everything your interface needs. The view function <code>fn(&amp;S) -&gt; View&lt;S&gt;</code> must be pure – no side effects, no external state. The engine calls it many times per frame with speculative states to compute drag previews.</p>
+<p>Your state type <code>S</code> holds everything your interface needs. The view function <code>fn(&amp;S) -&gt; View&lt;S&gt;</code> must be pure, computing a view solely from its argument with zero side effects. The engine calls it many times per frame with speculative states to compute drag previews.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>#[derive(Clone)]
@@ -283,13 +284,13 @@ fn view(state: &amp;Slider) -&gt; View&lt;Slider&gt; {
 </div>
 <h2 id="next-steps"><a class="header" href="#next-steps">Next Steps</a></h2>
 <ul>
-<li>Learn about <a href="#views-and-nodes">Views and Nodes</a> – building scenes with geometry, transforms, and hierarchy</li>
-<li>Explore <a href="#operators">Operators</a> – the declarative drag behaviors</li>
-<li>Try <a href="#drag-spaces">Drag Spaces</a> – planes, axes, and screen-facing dragging</li>
+<li>Learn about <a href="#views-and-nodes">Views and Nodes</a>: building scenes with geometry, transforms, and hierarchy.</li>
+<li>Read <a href="#operators">Operators</a>: the declarative drag behaviors.</li>
+<li>Try <a href="#drag-spaces">Drag Spaces</a>: planes, axes, surfaces, and screen-facing dragging.</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="views-and-nodes"><a class="header" href="#views-and-nodes">Views and Nodes</a></h1>
-<p>A <code>View&lt;S&gt;</code> is a flat list of <code>ViewNode</code>s, each identified by a <code>NodeId</code> (a string). Nothing in a view touches the ECS – it is plain data that the engine evaluates cheaply for many speculative states.</p>
+<p>A <code>View&lt;S&gt;</code> is a flat list of <code>ViewNode</code>s, each identified by a <code>NodeId</code> (a string). Nothing in a view touches the ECS; it is plain data that the engine evaluates cheaply for many speculative states.</p>
 <h2 id="building-a-view"><a class="header" href="#building-a-view">Building a View</a></h2>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -302,7 +303,7 @@ fn view(state: &amp;MyState) -&gt; View&lt;MyState&gt; {
 }
 <span class="boring">}</span></code></pre>
 <h2 id="node-geometry"><a class="header" href="#node-geometry">Node Geometry</a></h2>
-<p>Nodes support several geometry types:</p>
+<p>Nodes handle several geometry types:</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -326,7 +327,7 @@ fn view(state: &amp;MyState) -&gt; View&lt;MyState&gt; {
 </table>
 </div>
 <h2 id="transforms-and-hierarchy"><a class="header" href="#transforms-and-hierarchy">Transforms and Hierarchy</a></h2>
-<p>Nodes support full 3D transforms and parent-child hierarchy. A child node is positioned relative to its parent using <code>.with_parent()</code>:</p>
+<p>Nodes accept full 3D transforms and parent-child hierarchy. A child node is positioned relative to its parent using <code>.with_parent()</code>:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>View::new()
@@ -337,12 +338,12 @@ fn view(state: &amp;MyState) -&gt; View&lt;MyState&gt; {
 <span class="boring">}</span></code></pre>
 <p>Transform methods:</p>
 <ul>
-<li><code>at(Vec3)</code> – full 3D position</li>
-<li><code>at_xy(Vec2)</code> – 2D shorthand</li>
-<li><code>with_rotation(Quat)</code> – full rotation</li>
-<li><code>with_rotation_xy(f32)</code> – Z-axis rotation in radians</li>
-<li><code>scaled(Vec3)</code> – full scale</li>
-<li><code>scaled_xy(Vec2)</code> – uniform 2D scale</li>
+<li><code>at(Vec3)</code>: full 3D position</li>
+<li><code>at_xy(Vec2)</code>: 2D shorthand</li>
+<li><code>with_rotation(Quat)</code>: full rotation</li>
+<li><code>with_rotation_xy(f32)</code>: Z-axis rotation in radians</li>
+<li><code>scaled(Vec3)</code>: full scale</li>
+<li><code>scaled_xy(Vec2)</code>: uniform 2D scale</li>
 </ul>
 <h2 id="colors-and-styles"><a class="header" href="#colors-and-styles">Colors and Styles</a></h2>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -353,10 +354,15 @@ fn view(state: &amp;MyState) -&gt; View&lt;MyState&gt; {
 <p>With the <code>gradmesh</code> feature, nodes can carry a <code>Style</code> for gradient shading:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>use bevy_gradmesh::Style;
+</span>use bevy::prelude::{Color, Vec3};
+use bevy_gradmesh::Style;
 
 ViewNode::sphere("gradient", 1.0)
-    .with_style(Style::dual_directional([0.3, 0.2, 0.1], [0.9, 0.7, 0.5], [0.0, 1.0, 0.0]))
+    .with_style(Style::dual_directional(
+        Color::srgb(0.3, 0.2, 0.1),
+        Color::srgb(0.9, 0.7, 0.5),
+        Vec3::Y,
+    ))
 <span class="boring">}</span></code></pre>
 <h2 id="presence-and-opacity"><a class="header" href="#presence-and-opacity">Presence and Opacity</a></h2>
 <p>Control how nodes appear and disappear during blends:</p>
@@ -370,9 +376,9 @@ ViewNode::sphere("fade", 1.0)
 <span class="boring">}</span></code></pre>
 <p>Presence options:</p>
 <ul>
-<li><code>Presence::Fade</code> – node fades in and out</li>
-<li><code>Presence::Emerge { from }</code> (shorthand <code>.emerge_from(id)</code>) – node emerges from another node’s position</li>
-<li><code>Presence::Pop</code> – node appears instantly</li>
+<li><code>Presence::Fade</code>: node fades in and out</li>
+<li><code>Presence::Emerge { from }</code> (shorthand <code>.emerge_from(id)</code>): node emerges from another node’s position</li>
+<li><code>Presence::Pop</code>: node appears instantly</li>
 </ul>
 <p><em>Geometry morphing and all three <code>Presence</code> modes (<code>Fade</code>, <code>Emerge</code>, and <code>Pop</code>) with overshoot. Run <code>cargo run --example morph_and_presence --features shapes-3d</code>.</em></p>
 <h2 id="rendering-modes"><a class="header" href="#rendering-modes">Rendering Modes</a></h2>
@@ -397,7 +403,7 @@ ViewNode::sphere("interactive", 1.0)
         SomeCustomComponent,
     ))
 <span class="boring">}</span></code></pre>
-<p>The scene is applied only for nodes that are actually shown, never during speculative preview evaluation. The engine owns the transform, mesh, material, render layers, picking, and visibility – the scene cannot override those. The scene must not describe children, because the engine owns the node hierarchy.</p>
+<p>The scene runs only for nodes that are actually shown, never during speculative preview evaluation. The engine owns the transform, mesh, material, render layers, picking, and visibility, so the scene cannot override them. The scene must not describe children, because the engine owns the node hierarchy.</p>
 <h2 id="layers"><a class="header" href="#layers">Layers</a></h2>
 <p>Nodes live on render layers for picking and rendering isolation:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -412,7 +418,7 @@ ViewNode::sphere("interactive", 1.0)
 </span>ViewNode::sphere("gizmo-tip", 0.3).visible(show_tip)
 <span class="boring">}</span></code></pre>
 <p>Setting <code>.visible(false)</code> sets <code>Visibility::Hidden</code> and <code>Pickable::IGNORE</code> while keeping the node’s entity, mesh, material, and <code>with_scene</code> state intact; hidden nodes and their descendants are excluded from <code>View::hit_test</code> and <code>View::world_bounds()</code>.</p>
-<p>When dynamic views add and remove many scene-free nodes across frames (timeline ticks, search lists, grid cells), <code>sync_nodes</code> automatically recycles departing scene-free entities from a bounded internal pool (stripping <code>DragNode&lt;S&gt;</code>, <code>Name</code>, <code>ChildOf</code>, meshes, and materials while parked so active ECS queries never see parked entities and weak-<code>AssetId</code> materials still free cleanly). Nodes with <code>with_scene</code> components are always despawned normally so custom components never leak.</p>
+<p>When views add and remove many scene-free nodes across frames (timeline ticks, search lists, grid cells), <code>sync_nodes</code> recycles departing scene-free entities from a bounded internal pool. Parked entities have <code>DragNode&lt;S&gt;</code>, <code>Name</code>, <code>ChildOf</code>, meshes, and materials stripped so active ECS queries ignore them and weak-<code>AssetId</code> materials still free cleanly. Nodes with <code>with_scene</code> components are always despawned normally so custom components never leak.</p>
 <p>Downstream ECS systems can inspect managed entities directly without scanning <code>Name</code> components:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -430,10 +436,12 @@ fn highlight_nodes(
     }
 }
 <span class="boring">}</span></code></pre>
-<p>For camera framing and touch ergonomics, <code>View</code> also provides:</p>
+<p>For inspection, camera framing, and touch ergonomics, <code>View</code> and <code>ViewNode</code> also provide:</p>
 <ul>
-<li><code>View::world_bounds(&amp;self) -&gt; Option&lt;(Vec3, Vec3)&gt;</code> – axis-aligned bounding box over all visible finite nodes (accounting for parent hierarchies, rotations, scales, and <code>Geometry::bounds()</code>).</li>
-<li><code>View::hit_test_in_slop(&amp;self, ray, visible, slop)</code> – inflates pickable bounds by <code>slop</code> world units (exact hits always beat slop hits; slop ties break by smallest ray-to-center perpendicular distance).</li>
+<li><code>ViewNode::is_draggable(&amp;self)</code> and <code>ViewNode::without_drag(self)</code>: inspect or strip a node’s attached drag spec.</li>
+<li><code>View::effective_opacities(&amp;self)</code>: ancestor-multiplied opacity per node id, useful for keeping custom <code>with_scene</code> content (like <code>Text2d</code>) in sync during crossfades.</li>
+<li><code>View::world_bounds(&amp;self) -&gt; Option&lt;(Vec3, Vec3)&gt;</code>: axis-aligned bounding box over all visible finite nodes (accounting for parent hierarchies, rotations, scales, and <code>Geometry::bounds()</code>).</li>
+<li><code>View::hit_test_in_slop(&amp;self, ray, visible, slop)</code>: inflates pickable bounds by <code>slop</code> world units (exact hits beat slop hits; slop ties break by smallest ray-to-center perpendicular distance).</li>
 </ul>
 <h2 id="next-steps-1"><a class="header" href="#next-steps-1">Next Steps</a></h2>
 <ul>
@@ -442,8 +450,8 @@ fn highlight_nodes(
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="operators"><a class="header" href="#operators">Operators</a></h1>
-<p>Operators build <code>DragSpec</code>s declaratively. They follow Figure 4 of the Dragology paper and compose freely – specs are plain data that compile into per-frame behavior.</p>
-<h2 id="state--switch-to-a-fixed-state"><a class="header" href="#state--switch-to-a-fixed-state"><code>state</code> – Switch to a Fixed State</a></h2>
+<p>Operators build <code>DragSpec</code>s declaratively. They follow Figure 4 of the Dragology paper and compose freely, since specs are plain data that compile into per-frame behavior.</p>
+<h2 id="state-switch-to-a-fixed-state"><a class="header" href="#state-switch-to-a-fixed-state"><code>state</code>: Switch to a Fixed State</a></h2>
 <p>The simplest operator: dragging switches to the given state.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -452,7 +460,7 @@ fn highlight_nodes(
 ViewNode::circle("button", 0.3)
     .draggable(|| state(true))
 <span class="boring">}</span></code></pre>
-<h2 id="between--toggle-between-states"><a class="header" href="#between--toggle-between-states"><code>between</code> – Toggle Between States</a></h2>
+<h2 id="between-toggle-between-states"><a class="header" href="#between-toggle-between-states"><code>between</code>: Toggle Between States</a></h2>
 <p>Drag between a list of discrete states. The preview interpolates between them, and the nearest state wins on release.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -507,7 +515,7 @@ between_with([a, b, c, d], BetweenOptions::new()
 </span><span class="boring">fn main() {
 </span>BetweenOptions::new().with_sharpness(4.0)  // strong pull to nearest
 <span class="boring">}</span></code></pre>
-<h2 id="closest--pick-the-nearest-state"><a class="header" href="#closest--pick-the-nearest-state"><code>closest</code> – Pick the Nearest State</a></h2>
+<h2 id="closest-pick-the-nearest-state"><a class="header" href="#closest-pick-the-nearest-state"><code>closest</code>: Pick the Nearest State</a></h2>
 <p>Evaluate many drag specs and pick the one whose dragged node is closest to the pointer.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -534,7 +542,7 @@ closest_states_with_stickiness(
 <p>The current branch is kept until another branch is nearer to the pointer by more than the
 stickiness value. A value of zero behaves like plain <code>closest_states</code>.</p>
 <p><em>Three slots with a sticky dot. Run <code>cargo run --example stickiness --features pbr</code>.</em></p>
-<h2 id="vary--continuously-change-a-value"><a class="header" href="#vary--continuously-change-a-value"><code>vary</code> – Continuously Change a Value</a></h2>
+<h2 id="vary-continuously-change-a-value"><a class="header" href="#vary-continuously-change-a-value"><code>vary</code>: Continuously Change a Value</a></h2>
 <p>Continuously change a numeric parameter of your state as you drag.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -605,7 +613,7 @@ vary_constrained(
 )
 <span class="boring">}</span></code></pre>
 <p><em>Two knobs locked together. Run <code>cargo run --example equal_constraint --features pbr</code>.</em></p>
-<h2 id="substate--isolate-one-item-with-a-lens-the-zipper-pattern"><a class="header" href="#substate--isolate-one-item-with-a-lens-the-zipper-pattern"><code>substate</code> – Isolate One Item with a Lens (the Zipper Pattern)</a></h2>
+<h2 id="substate-isolate-one-item-with-a-lens-the-zipper-pattern"><a class="header" href="#substate-isolate-one-item-with-a-lens-the-zipper-pattern"><code>substate</code>: Isolate One Item with a Lens (the Zipper Pattern)</a></h2>
 <p><code>substate</code> is the most important operator for collections. When you drag one item in a list, grid, or graph, <code>substate</code> isolates that item’s state so the inner drag spec operates on a small value instead of the entire collection. This is called the <strong>zipper pattern</strong>: you zoom into one element, manipulate it, and zip back out.</p>
 <h3 id="why-use-substate"><a class="header" href="#why-use-substate">Why Use Substate</a></h3>
 <p><strong>1. Sibling drag factories are preserved.</strong> This is the primary benefit. Without <code>substate</code>, the preview frame strips drag factories from every node except the one being dragged. With <code>substate</code>, the library renders the full view (all nodes with their drag factories intact) and only merges the dragged node’s transform from the inner spec. The result: while dragging one item, every sibling remains fully interactive and draggable.</p>
@@ -632,7 +640,7 @@ substate(tile, closest(branches))
 <span class="boring">}</span></code></pre>
 <p>The <code>substate</code> operator’s <code>lift</code> function (the zipper) works like this:</p>
 <ol>
-<li>Render the full view via the view function – this includes all drag factories from all nodes.</li>
+<li>Render the full view via the view function, preserving drag factories on every node.</li>
 <li>Run the inner spec to get the dragged node’s new transform.</li>
 <li>Merge only that transform into the full view, leaving every other node untouched.</li>
 </ol>
@@ -663,16 +671,16 @@ substate(
 <p>The outer <code>substate</code> isolates the tile from the board. The inner <code>substate</code> unwraps the <code>Option</code> so <code>vary_constrained</code> operates on a concrete <code>TilePose</code>.</p>
 <h3 id="real-examples"><a class="header" href="#real-examples">Real Examples</a></h3>
 <ul>
-<li><strong><code>constellation</code></strong> – each star’s position is isolated via <code>substate</code>. While dragging one star, the others stay draggable and their connecting lines stretch naturally.</li>
-<li><strong><code>tactile_tessellations</code></strong> – one tile’s pose (position + rotation) is isolated. Snap branches are <code>Some(TilePose)</code> instead of full board clones. The <code>no_overlap</code> constraint scores only the dragged tile’s pose.</li>
-<li><strong><code>tactile_tessellations_3d</code></strong> – same pattern in 3D: one tile’s <code>Pose</code> isolates position and rotation on a face grid.</li>
-<li><strong><code>dag</code></strong> – an arrowhead’s target is isolated via <code>substate</code>, snapping to nodes that keep the graph acyclic.</li>
-<li><strong><code>scheduler</code></strong> – one meeting’s <code>(lane, start, end)</code> is isolated from the full schedule. While dragging one meeting, others remain interactive.</li>
+<li><strong><code>constellation</code></strong>: each star’s position is isolated via <code>substate</code>. While dragging one star, the others stay draggable and their connecting lines stretch naturally.</li>
+<li><strong><code>tactile_tessellations</code></strong>: one tile’s pose (position + rotation) is isolated. Snap branches are <code>Some(TilePose)</code> instead of full board clones. The <code>no_overlap</code> constraint scores only the dragged tile’s pose.</li>
+<li><strong><code>tactile_tessellations_3d</code></strong>: same pattern in 3D, where one tile’s <code>Pose</code> isolates position and rotation on a face grid.</li>
+<li><strong><code>dag</code></strong>: an arrowhead’s target is isolated via <code>substate</code>, snapping to nodes that keep the graph acyclic.</li>
+<li><strong><code>scheduler</code></strong>: one meeting’s <code>(lane, start, end)</code> is isolated from the full schedule. While dragging one meeting, others remain interactive.</li>
 </ul>
 <p><em>A starfield using <code>substate</code>: each star isolates its own position while connecting lines stretch and sibling stars stay draggable. Run <code>cargo run --example constellation --features gradmesh</code>.</em></p>
 <h3 id="when-not-to-use-it"><a class="header" href="#when-not-to-use-it">When Not to Use It</a></h3>
 <p>If your state IS the value you’re dragging (a single scalar, a toggle, a slider), <code>substate</code> adds unnecessary indirection. Use it when your state is a collection and you’re dragging one element.</p>
-<h2 id="drop_target--define-a-drop-zone"><a class="header" href="#drop_target--define-a-drop-zone"><code>drop_target</code> – Define a Drop Zone</a></h2>
+<h2 id="drop_target-define-a-drop-zone"><a class="header" href="#drop_target-define-a-drop-zone"><code>drop_target</code>: Define a Drop Zone</a></h2>
 <p>Mark a node as a drop target that accepts drops from other nodes.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -681,8 +689,8 @@ substate(
 ViewNode::rectangle("zone", Vec2::splat(2.0))
     .draggable(|| drop_target("dropper", dropped_state))
 <span class="boring">}</span></code></pre>
-<h2 id="react_to--react-to-external-values"><a class="header" href="#react_to--react-to-external-values"><code>react_to</code> – React to External Values</a></h2>
-<p>Rebuild the drag spec when an external value changes, such as a modifier key:</p>
+<h2 id="react_to-react-to-external-values"><a class="header" href="#react_to-react-to-external-values"><code>react_to</code>: React to External Values</a></h2>
+<p>Rebuild the drag spec when an external input changes, like a modifier key:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy_composable_dragging::ops::react_to;
@@ -693,7 +701,7 @@ ViewNode::circle("reactor", 0.3)
         |shift| if *shift { /* spec with shift */ } else { /* normal spec */ },
     ))
 <span class="boring">}</span></code></pre>
-<h2 id="button--click-without-dragging"><a class="header" href="#button--click-without-dragging"><code>button</code> – Click Without Dragging</a></h2>
+<h2 id="button-click-without-dragging"><a class="header" href="#button-click-without-dragging"><code>button</code>: Click Without Dragging</a></h2>
 <p>A node that activates on press-and-release without moving:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -702,7 +710,7 @@ ViewNode::circle("reactor", 0.3)
 ViewNode::circle("btn", 0.3)
     .draggable(|| button(clicked_state, 0.1))
 <span class="boring">}</span></code></pre>
-<h2 id="custom--full-control"><a class="header" href="#custom--full-control"><code>custom</code> – Full Control</a></h2>
+<h2 id="custom-full-control"><a class="header" href="#custom-full-control"><code>custom</code>: Full Control</a></h2>
 <p>Provide a custom compile function for complete control over drag behavior.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -714,7 +722,7 @@ ViewNode::circle("custom", 0.3)
         // ...
     }))
 <span class="boring">}</span></code></pre>
-<h2 id="during--transform-the-preview-state"><a class="header" href="#during--transform-the-preview-state"><code>during</code> – Transform the Preview State</a></h2>
+<h2 id="during-transform-the-preview-state"><a class="header" href="#during-transform-the-preview-state"><code>during</code>: Transform the Preview State</a></h2>
 <p><code>.during()</code> transforms the drop state on every frame and shows the transformed state as the preview. It is like <code>.on_drop_with()</code> but also changes what the user sees during the drag. The gap is measured from the dragged node of the transformed preview.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -728,7 +736,7 @@ closest_states(states)
         s
     })
 <span class="boring">}</span></code></pre>
-<h2 id="switch_to_state_and_follow--create-and-follow-a-new-node"><a class="header" href="#switch_to_state_and_follow--create-and-follow-a-new-node"><code>switch_to_state_and_follow</code> – Create and Follow a New Node</a></h2>
+<h2 id="switch_to_state_and_follow-create-and-follow-a-new-node"><a class="header" href="#switch_to_state_and_follow-create-and-follow-a-new-node"><code>switch_to_state_and_follow</code>: Create and Follow a New Node</a></h2>
 <p>Switch to a new state and immediately start dragging a different node in that state. Used for chaining where the dragged node changes identity.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -742,7 +750,7 @@ switch_to_state_and_follow(
 )
 <span class="boring">}</span></code></pre>
 <p><em>Tile grid with <code>drop_target</code> trash bin and toolbar items that spawn and follow a new tile via <code>switch_to_state_and_follow</code>. Run <code>cargo run --example tessellations --features pbr</code>.</em></p>
-<h2 id="follow--make-a-node-follow-the-pointer"><a class="header" href="#follow--make-a-node-follow-the-pointer"><code>follow</code> – Make a Node Follow the Pointer</a></h2>
+<h2 id="follow-make-a-node-follow-the-pointer"><a class="header" href="#follow-make-a-node-follow-the-pointer"><code>follow</code>: Make a Node Follow the Pointer</a></h2>
 <p>A simple operator that makes the dragged node follow the pointer position directly, with no snapping or targets.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -790,7 +798,7 @@ across_plane(|state, offset| {
     s
 })
 <span class="boring">}</span></code></pre>
-<h3 id="snap--step-snapping-for-value-operators"><a class="header" href="#snap--step-snapping-for-value-operators"><code>Snap</code> – Step Snapping for Value Operators</a></h3>
+<h3 id="snap-step-snapping-for-value-operators"><a class="header" href="#snap-step-snapping-for-value-operators"><code>Snap</code>: Step Snapping for Value Operators</a></h3>
 <p>A <code>Snap</code> pulls the preview onto discrete steps. The preview is pulled toward the nearest step once the value is within the snap radius, and a drop commits the exact step.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -805,13 +813,13 @@ Snap::step(0.1)
 // Snap with a custom pull radius
 Snap::step(0.5).within(0.3)
 <span class="boring">}</span></code></pre>
-<h3 id="tracked--deferred-snapping-clamping-and-fallible-value-drags"><a class="header" href="#tracked--deferred-snapping-clamping-and-fallible-value-drags"><code>Tracked</code> – Deferred Snapping, Clamping, and Fallible Value Drags</a></h3>
-<p>Value operators return a <code>Tracked&lt;S&gt;</code> that can be converted to a <code>DragSpec</code> via <code>into()</code>, or further configured before conversion:</p>
+<h3 id="tracked-deferred-snapping-clamping-and-fallible-value-drags"><a class="header" href="#tracked-deferred-snapping-clamping-and-fallible-value-drags"><code>Tracked</code>: Deferred Snapping, Clamping, and Fallible Value Drags</a></h3>
+<p>Value operators return a <code>Tracked&lt;S&gt;</code> that converts to a <code>DragSpec</code> via <code>into()</code>, or accepts further configuration first:</p>
 <ul>
-<li><code>.snap(Snap::step(0.5))</code> – pulls previews toward discrete steps; pair with <code>.snap_origin(origin)</code> / <code>.snap_origin_2d(origin)</code> (or <code>Snap::apply_from</code>) to snap onto a fixed world grid instead of relative drag deltas.</li>
-<li><code>.clamp(min, max)</code> – clamps 1D axis/angle drag deltas and reports overshoot beyond <code>[min, max]</code> as <code>frame.gap</code>, allowing bounded sliders/handles to compose cleanly with <code>closest</code> and <code>.when_far(...)</code>.</li>
-<li><code>.with_measured_gap()</code> – measures <code>frame.gap</code> from the actual rendered node position to the pointer (useful when <code>apply</code> enforces custom domain bounds).</li>
-<li><code>try_along_axis</code>, <code>try_around_axis</code>, <code>try_across_plane</code> – fallible variants accepting <code>Fn(&amp;S, V) -&gt; Option&lt;S&gt;</code> that retain the last valid state when <code>None</code> is returned and report the pointer distance as <code>gap</code>.</li>
+<li><code>.snap(Snap::step(0.5))</code>: pulls previews toward discrete steps; pair with <code>.snap_origin(origin)</code> / <code>.snap_origin_2d(origin)</code> (or <code>Snap::apply_from</code>) to snap onto a fixed world grid instead of relative drag deltas.</li>
+<li><code>.clamp(min, max)</code>: clamps 1D axis/angle drag deltas and reports overshoot beyond <code>[min, max]</code> as <code>frame.gap</code>, letting bounded sliders and handles compose with <code>closest</code> and <code>.when_far(...)</code>.</li>
+<li><code>.with_measured_gap()</code>: measures <code>frame.gap</code> from the actual rendered node position to the pointer (useful when <code>apply</code> enforces custom domain bounds).</li>
+<li><code>try_along_axis</code>, <code>try_around_axis</code>, <code>try_across_plane</code>: fallible variants accepting <code>Fn(&amp;S, V) -&gt; Option&lt;S&gt;</code> that retain the last valid state when <code>None</code> is returned and report the pointer distance as <code>gap</code>.</li>
 </ul>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -829,7 +837,7 @@ let spec = along_axis(|state: &amp;MyState, distance| {
 <span class="boring">}</span></code></pre>
 <p>Value operators are used by gizmos, curve handles, and 2D widgets for precise editing with snapping.</p>
 <p><em>Value operators (<code>along_axis</code>, <code>around_axis</code>, <code>Snap::step</code>), click <code>button</code> chips, live Shift/toggle <code>react_to</code>, and a <code>.during()</code> / <code>.on_drop_with()</code> drag aura. Run <code>cargo run --example operators_advanced --features gradmesh</code>.</em></p>
-<h2 id="paint_stroke--paint_polyline--continuous-brush-strokes"><a class="header" href="#paint_stroke--paint_polyline--continuous-brush-strokes"><code>paint_stroke</code> &amp; <code>paint_polyline</code> – Continuous Brush Strokes</a></h2>
+<h2 id="paint_stroke--paint_polyline-continuous-brush-strokes"><a class="header" href="#paint_stroke--paint_polyline-continuous-brush-strokes"><code>paint_stroke</code> &amp; <code>paint_polyline</code>: Continuous Brush Strokes</a></h2>
 <p>Accumulate world-space pointer samples from drag start to release as a single atomic transaction:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -845,8 +853,8 @@ let smooth = paint_stroke_with(
 );
 <span class="boring">}</span></code></pre>
 <p>Speculative preview frames show the full accumulated stroke while leaving <code>DragModel::state()</code> untouched until release; dropping commits once (recording one entry in <code>DragHistory</code>), and pressing <code>Escape</code> rolls back the entire stroke cleanly. Use <code>paint_polyline</code> when your stroke function computes globally from <code>(&amp;start_state, &amp;[Vec3])</code>.</p>
-<h2 id="wire_port--would_create_cycle--typed-port-dag-wiring"><a class="header" href="#wire_port--would_create_cycle--typed-port-dag-wiring"><code>wire_port</code> &amp; <code>would_create_cycle</code> – Typed-Port DAG Wiring</a></h2>
-<p>Build node-graph port wiring with type filtering, acyclicity checks, magnetic snapping, live valid-target highlighting, and click-lock tap-to-wire support:</p>
+<h2 id="wire_port--would_create_cycle-typed-port-dag-wiring"><a class="header" href="#wire_port--would_create_cycle-typed-port-dag-wiring"><code>wire_port</code> &amp; <code>would_create_cycle</code>: Typed-Port DAG Wiring</a></h2>
+<p>Build node-graph port wiring with type filtering, acyclicity checks, magnetic snapping, live valid-target overlays, and click-lock tap-to-wire:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy_composable_dragging::ops::{WireTarget, wire_port, would_create_cycle};
@@ -914,7 +922,7 @@ let node_spec = toggle_or_drag(
 </table>
 </div>
 <h2 id="chaining"><a class="header" href="#chaining">Chaining</a></h2>
-<p><code>.with_chaining()</code> lets a drag continue seamlessly after switching states:</p>
+<p><code>.with_chaining()</code> lets a drag continue directly after switching states:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy_composable_dragging::ops::closest_states;
@@ -946,7 +954,7 @@ DragSpace::world_plane(0.0)
 DragSpace::plane(Vec3::ZERO, Dir3::Y)
 <span class="boring">}</span></code></pre>
 <h3 id="axis"><a class="header" href="#axis">Axis</a></h3>
-<p>Drag along a line. The pointer position is the nearest point on the line to the pointer ray. Rays whose closest point lies behind the ray origin (<code>t_ray &lt; 0</code>, such as diverging past the horizon) resolve to <code>None</code> so the drag holds its previous valid frame cleanly instead of jumping. Used for gizmo translate and scale handles, and for any control that should move in one dimension.</p>
+<p>Drag along a line. The pointer position is the nearest point on the line to the pointer ray. Rays whose closest point lies behind the ray origin (<code>t_ray &lt; 0</code>, like diverging past the horizon) resolve to <code>None</code> so the drag holds its previous valid frame cleanly instead of jumping. Used for gizmo translate and scale handles, and for any control that should move in one dimension.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>// Drag along the Y axis
@@ -1018,7 +1026,7 @@ ViewNode::sphere("ground", 1.0)
 </ol>
 <p>Operators like <code>closest</code>, <code>between</code>, and <code>with_floating</code> work unchanged in any space. Gaps are measured after projecting positions onto the space, and 2D weights use the local basis of the space.</p>
 <h2 id="picking"><a class="header" href="#picking">Picking</a></h2>
-<p>A press picks the node whose oriented bounds the pointer ray hits first (<code>View::hit_test</code>), then grabs its nearest draggable ancestor. Nodes on higher render layers are picked first – gizmo handles use layer 31 so they are always picked above scene geometry.</p>
+<p>A press picks the node whose oriented bounds the pointer ray hits first (<code>View::hit_test</code>), then grabs its nearest draggable ancestor. Nodes on higher render layers are picked first; gizmo handles use layer 31 so they always win above scene geometry.</p>
 <p><em>Translate, rotate, and scale handles operating across <code>DragSpace::axis</code>, <code>DragSpace::plane</code>, and <code>DragSpace::screen()</code>. Run <code>cargo run --example gizmo_3d --features shapes-3d</code>.</em></p>
 <h2 id="next-steps-3"><a class="header" href="#next-steps-3">Next Steps</a></h2>
 <ul>
@@ -1102,7 +1110,7 @@ let t = lerp_transform(&amp;t1, &amp;t2, 0.5);
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="gradient-shapes-with-bevy_gradmesh"><a class="header" href="#gradient-shapes-with-bevy_gradmesh">Gradient Shapes with bevy_gradmesh</a></h1>
 <p>With the <code>gradmesh</code> feature (or <code>shapes-2d</code> and <code>shapes-3d</code>, which enable it) a node can be drawn with any shape of <a href="https://github.com/xenacool/bevy_gradmesh"><code>bevy_gradmesh</code></a>, and a gradient style of its own.</p>
-<pre><code class="language-toml">bevy_composable_dragging = { version = "0.3", features = ["shapes-3d"] }
+<pre><code class="language-toml">bevy_composable_dragging = { version = "0.4", features = ["shapes-3d"] }
 </code></pre>
 <h2 id="shapes-as-geometry"><a class="header" href="#shapes-as-geometry">Shapes as Geometry</a></h2>
 <p><code>Geometry::Grad(Shape)</code> draws a node with a gradmesh <code>Shape</code>. <code>ViewNode::grad</code> takes the shape directly, and the other constructors build common ones:</p>
@@ -1204,7 +1212,7 @@ Snap::step(0.1)
 // Snap to multiples with an offset
 Snap::step_with_offset(0.1, 0.05)
 <span class="boring">}</span></code></pre>
-<h2 id="revealing-gizmos"><a class="header" href="#revealing-gizmos">Revealing Gizmos</a></h2>
+<h2 id="conditional-gizmos"><a class="header" href="#conditional-gizmos">Conditional Gizmos</a></h2>
 <p>An editor typically shows the gizmo only for the selected object and only when the active tool transforms it. Implement <code>GizmoReveal</code> on your state:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -1235,14 +1243,20 @@ impl GizmoReveal for Editor {
 <span class="boring">}</span></code></pre>
 <h2 id="render-layer"><a class="header" href="#render-layer">Render Layer</a></h2>
 <p>Gizmo handles live on render layer 31 (<code>GIZMO_LAYER</code>) so they are always picked first, even when scene geometry covers them.</p>
-<h2 id="camera-helpers"><a class="header" href="#camera-helpers">Camera Helpers</a></h2>
-<p>The example helpers in <code>examples/common</code> include the gizmo layer automatically:</p>
+<h2 id="camera-layers"><a class="header" href="#camera-layers">Camera Layers</a></h2>
+<p>Include <code>GIZMO_LAYER</code> in your scene camera’s <code>RenderLayers</code> so it draws and picks gizmo handles alongside scene geometry:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>use bevy_composable_dragging::examples::common::spawn_perspective_scene;
+</span>use bevy::camera::visibility::RenderLayers;
+use bevy::prelude::*;
+use bevy_composable_dragging::GIZMO_LAYER;
 
 fn setup(mut commands: Commands) {
-    spawn_perspective_scene(&amp;mut commands, Vec3::new(5.0, 5.0, 5.0), Vec3::ZERO);
+    commands.spawn((
+        Camera3d::default(),
+        RenderLayers::from_layers(&amp;[0, GIZMO_LAYER]),
+        Transform::from_xyz(5.0, 5.0, 5.0).looking_at(Vec3::ZERO, Vec3::Y),
+    ));
 }
 <span class="boring">}</span></code></pre>
 <h2 id="footprint"><a class="header" href="#footprint">Footprint</a></h2>
@@ -1345,7 +1359,7 @@ fn view(road: &amp;Road) -&gt; View&lt;Road&gt; {
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="heightmaps"><a class="header" href="#heightmaps">Heightmaps</a></h1>
-<p>The <code>heightmap</code> module (behind the <code>basic-terrain</code> feature) provides an editable terrain grid that a brush raises, lowers, and cuts holes in. It needs no rendering feature – the heightmap is plain data, and a renderer builds meshes from the chunks it marks as dirty.</p>
+<p>The <code>heightmap</code> module (behind the <code>basic-terrain</code> feature) provides an editable terrain grid that a brush raises, lowers, and cuts holes in. It needs no rendering feature: the heightmap is plain data, and a renderer builds meshes from the chunks it marks as dirty.</p>
 <h2 id="creating-a-heightmap"><a class="header" href="#creating-a-heightmap">Creating a Heightmap</a></h2>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -1386,7 +1400,7 @@ if let Some(hit) = terrain.hit(ray) {
 }
 <span class="boring">}</span></code></pre>
 <h2 id="chunks-and-dirty-tracking"><a class="header" href="#chunks-and-dirty-tracking">Chunks and Dirty Tracking</a></h2>
-<p>The grid is divided into chunks. Copying a heightmap is cheap – only the edited chunks are copied. Each chunk has a key that changes when its heights or holes change:</p>
+<p>The grid is divided into chunks backed by two flat buffers (heights and holes), so cloning is two fast memory copies. Each chunk carries a dirty tag (<code>chunk_key</code>) that updates whenever its heights or holes are edited, letting your renderer rebuild only touched chunk meshes:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>// Check every chunk for changes
@@ -1455,7 +1469,7 @@ ViewNode::group("terrain-root")
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="huds"><a class="header" href="#huds">HUDs</a></h1>
-<p>The <code>hud</code> module (behind the <code>gradmesh</code> feature) provides a heads-up display built from ordinary nodes. Elements are rounded signed distance fields – fills and borders drawn per pixel so edges stay crisp at any size.</p>
+<p>The <code>hud</code> module (behind the <code>gradmesh</code> feature) provides a heads-up display built from ordinary nodes. Elements are rounded signed distance fields whose fills and borders are shaded per pixel, keeping edges crisp at any size.</p>
 <h2 id="screen-and-layout"><a class="header" href="#screen-and-layout">Screen and Layout</a></h2>
 <p>The <code>Screen</code> holds the HUD size and the projection of the scene camera. The <code>Layout</code> computes where corner anchors and radial menu petals go from the screen size.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -1477,7 +1491,7 @@ impl HudHost for Editor {
     }
 }
 <span class="boring">}</span></code></pre>
-<p>Register <code>HudPlugin</code> to keep the screen in sync with the window. Chain <code>.with_overlay_camera(layer, order)</code> to spawn the orthographic HUD <code>Camera2d</code> (<code>ClearColorConfig::None</code>, <code>ScalingMode::FixedVertical</code> matching <code>hud_height</code>) automatically — <code>HudPlugin</code> also keeps any <code>HudOverlayCamera</code>’s <code>Msaa</code> synchronized with the active scene camera sharing the same <code>RenderTarget</code>:</p>
+<p>Register <code>HudPlugin</code> to keep the screen in sync with the window. Chain <code>.with_overlay_camera(layer, order)</code> to spawn the orthographic HUD <code>Camera2d</code> (<code>ClearColorConfig::None</code>, <code>ScalingMode::FixedVertical</code> matching <code>hud_height</code>) automatically. <code>HudPlugin</code> also keeps any <code>HudOverlayCamera</code>’s <code>Msaa</code> synchronized with the active scene camera sharing the same <code>RenderTarget</code>:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy_composable_dragging::hud::{DEFAULT_LAYER, HudPlugin, HudProjectionCamera};
@@ -1544,8 +1558,8 @@ ViewNode::sdf("panel", SdfShape::rect(Vec2::new(200.0, 100.0)).with_corner_radiu
 <span class="boring">}</span></code></pre>
 <p>Available SDF shapes:</p>
 <ul>
-<li><code>rect(size).with_corner_radius(r)</code> – rounded rectangle</li>
-<li><code>ellipse(size)</code> – ellipse</li>
+<li><code>rect(size).with_corner_radius(r)</code>: rounded rectangle</li>
+<li><code>ellipse(size)</code>: ellipse</li>
 </ul>
 <h2 id="overshoot-1"><a class="header" href="#overshoot-1">Overshoot</a></h2>
 <p>All HUD elements use 12% overshoot for spring-like animations when the view changes.</p>
@@ -1677,7 +1691,7 @@ app.insert_resource(LabelsResource::&lt;Editor&gt;::new(labels, 3))
 <p>The second argument to <code>LabelsResource::new</code> is the render layer for the labels. Choose a layer that no scene camera renders, otherwise the text would be drawn twice at the wrong size.</p>
 <p>If your scene camera renders a non-zero layer, tell <code>LabelsResource</code> with <code>.with_scene_layer(layer)</code>. Spawned <code>Text2d</code> entities automatically carry <code>Pickable::IGNORE</code> so they never block pointer hits, and <code>labels_fn</code> receives <code>model.preview_drop_state().unwrap_or_else(|| model.state())</code> so label text stays live during active drags.</p>
 <h2 id="2d-hud-layer-labels-and-viewport-clamping"><a class="header" href="#2d-hud-layer-labels-and-viewport-clamping">2D HUD-Layer Labels and Viewport Clamping</a></h2>
-<p>Labels can follow 2D HUD nodes (such as <code>HudPlugin</code> panels or <code>widgets</code> controls) without needing a 3D layer-0 scene camera by selecting <code>LabelSpace::HudLayer(hud_layer)</code> per label or as the resource default:</p>
+<p>Labels can follow 2D HUD nodes (like <code>HudPlugin</code> panels or <code>widgets</code> controls) without needing a 3D layer-0 scene camera by selecting <code>LabelSpace::HudLayer(hud_layer)</code> per label or as the resource default:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy_composable_dragging::hud::DEFAULT_LAYER as HUD_LAYER;
@@ -1692,7 +1706,7 @@ let res = LabelsResource::&lt;Editor&gt;::new(labels, 3).with_hud_layer(HUD_LAYE
 // Clamp callout labels to stay at least 24px inside the viewport:
 let clamped = Label::new("callout", "Target", "node-0").clamped(Vec2::splat(24.0));
 <span class="boring">}</span></code></pre>
-<p>When an active camera renders <code>hud_layer</code> (such as <code>HudOverlayCamera</code>), HUD labels project through that camera so they stay aligned across every window resize and aspect ratio while still rendering at crisp 1:1 logical pixel font sizes. When no camera renders <code>hud_layer</code>, HUD labels position directly from the node’s 2D <code>(x, y)</code> coordinates.</p>
+<p>When an active camera renders <code>hud_layer</code> (like <code>HudOverlayCamera</code>), HUD labels project through that camera so they stay aligned across every window resize while still rendering at crisp 1:1 logical pixel font sizes. When no camera renders <code>hud_layer</code>, HUD labels position directly from the node’s 2D <code>(x, y)</code> coordinates.</p>
 <h2 id="how-it-works-1"><a class="header" href="#how-it-works-1">How it works</a></h2>
 <p>Whenever the state or the scene camera changes, the plugin projects each label’s parent node through the scene camera to a screen pixel and moves the text there. A frame in which neither changed does no work, so a scene can hold tens of thousands of labels. For the same reason the labels function runs only when the state changes, and must depend on its two arguments alone. The label camera uses one world unit per logical pixel with the origin at the center of the window, so text has the exact pixel size requested regardless of window size or camera scaling mode.</p>
 <p>This projection works with flat, isometric, and perspective cameras. A label whose node is behind the camera or outside its depth range is automatically hidden.</p>
@@ -1756,7 +1770,7 @@ let labels = labels_from_view(view, &amp;|id| {
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy_composable_dragging::radial::Petal;
-use bevy_gradmesh::Shape;
+use bevy_gradmesh::{Shape, ShapeDetail};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Tool { Pen, Eraser }
@@ -1776,7 +1790,7 @@ impl Petal&lt;MyState&gt; for Tool {
 
     fn glyph(&amp;self) -&gt; Shape {
         // Return a small shape for the petal icon
-        Shape::circle(0.5)
+        Shape::disc(0.5, ShapeDetail::Low)
     }
 
     fn is_active(&amp;self, state: &amp;MyState) -&gt; bool {
@@ -1859,7 +1873,7 @@ fn view(state: &amp;MyState) -&gt; View&lt;MyState&gt; {
     // ... scene nodes ...
     let layout = Layout::new(state.screen());
     let theme = /* your theme */;
-    push_menu(&amp;mut view, &amp;state_arc, &amp;layout, &amp;theme);
+    push_menu(&amp;mut view, state, &amp;layout, &amp;theme);
     view
 }
 
@@ -1884,15 +1898,15 @@ glyph::hub()
 <h2 id="hub-behavior"><a class="header" href="#hub-behavior">Hub Behavior</a></h2>
 <p>The hub rests as a small button in a corner, or pops up over the element the menu edits. When a tool edits an element in place, the hub shrinks to a chip above it.</p>
 <p><em>Minimal standalone <code>HudPlugin</code> + <code>RadialMenuPlugin</code> menu with shape and palette rings driving a 3D gradmesh sculpture. Run <code>cargo run --example hud_and_radial --features shapes-3d</code>.</em></p>
-<p>For a larger scene using radial menus to place rooms and carve arches, see <code>cozy_castle</code> (<code>cargo run --example cozy_castle --features shapes-3d</code>).</p>
+<p>For a larger scene using radial menus to place rooms and carve arches, see <code>cozy_castle_3d</code> (<code>cargo run --example cozy_castle_3d --features shapes-3d</code>).</p>
 <h2 id="next-steps-9"><a class="header" href="#next-steps-9">Next Steps</a></h2>
 <ul>
 <li>Advanced patterns in <a href="#advanced-topics">Advanced Topics</a></li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="shared-graphs-shared-graph"><a class="header" href="#shared-graphs-shared-graph">Shared Graphs (<code>shared-graph</code>)</a></h1>
-<p>Enable the <code>shared-graph</code> feature when your editable document contains values that are reused in multiple places—such as a shared material referenced by both terrain and particle emitters, or repeated sub-expressions in a syntax tree—and you want equal nodes to be stored and instantiated once.</p>
-<pre><code class="language-toml">bevy_composable_dragging = { version = "0.3", features = ["gradmesh", "shared-graph"] }
+<p>Enable the <code>shared-graph</code> feature when your editable document reuses data in multiple places (for example, a shared material referenced by terrain and particle emitters, or repeated sub-expressions in a syntax tree). Equal nodes are stored and instantiated once.</p>
+<pre><code class="language-toml">bevy_composable_dragging = { version = "0.4", features = ["gradmesh", "shared-graph"] }
 </code></pre>
 <h2 id="hash-consed-graphn"><a class="header" href="#hash-consed-graphn">Hash-Consed <code>Graph&lt;N&gt;</code></a></h2>
 <p>Implement [<code>Node</code>] on your node type so it reports its child [<code>Id</code>]s and can rebuild itself over rewritten children. Inserting with [<code>Graph::intern</code>] deduplicates structurally equal nodes to the same <code>Id</code>:</p>
@@ -1958,7 +1972,7 @@ fn resolve_material(
 <p>Run <code>cargo run --example graspable_math --features gradmesh,shared-graph</code> to see interactive drag rewrites over a shared expression graph.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="3d-face-snapping-snapping"><a class="header" href="#3d-face-snapping-snapping">3D Face Snapping (<code>snapping</code>)</a></h1>
-<p>The <code>snapping</code> module (available with the <code>gradmesh</code> / <code>shapes-3d</code> feature) computes flush face-to-face snap placements between convex 3D polyhedra in pure geometry—no physics solver required.</p>
+<p>The <code>snapping</code> module (available with the <code>gradmesh</code> / <code>shapes-3d</code> feature) computes flush face-to-face snap placements between convex 3D polyhedra in pure geometry, without a physics solver.</p>
 <h2 id="building-a-polyhedron"><a class="header" href="#building-a-polyhedron">Building a <code>Polyhedron</code></a></h2>
 <p>Call <code>build_polyhedron(&amp;shape)</code> once per distinct <code>bevy_gradmesh::Shape</code> to extract its mesh vertices and merge coplanar adjacent triangles into planar [<code>Face</code>] polygons (with outward unit normal, center, and area):</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -1990,10 +2004,7 @@ let snaps = compute_snaps_3d(&amp;dragged_poly, &amp;board_tiles, Some(dragged_i
 <p>Run <code>cargo run --example tactile_tessellations_3d --features shapes-3d</code> to drag cubes, pyramids, and prisms off a shelf and snap them face-to-face in 3D.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="app-content"><a class="header" href="#app-content">App Content</a></h1>
-<p>A view is plain data, but the entity of a node that is on screen is an ordinary Bevy entity, and
-an app often wants more on it than the engine knows about: a marker component, an observer for
-<code>Pointer&lt;Click&gt;</code>, a sound that plays when it is added. <code>ViewNode::with_scene</code> attaches a Bevy
-scene to a node for exactly that.</p>
+<p>A view is plain data, while the entity of a shown node is an ordinary Bevy entity. Apps often want extra state on that entity: a marker component, an observer for <code>Pointer&lt;Click&gt;</code>, or a sound that plays when it spawns. <code>ViewNode::with_scene</code> attaches a Bevy scene to a node for that purpose.</p>
 <pre><code class="language-rust ignore">ViewNode::sphere("door", 0.5).with_scene(|| {
     bsn! {
         Door
@@ -2030,11 +2041,11 @@ blend settles on.</p>
 <h2 id="view-functions-are-clone"><a class="header" href="#view-functions-are-clone">View functions are <code>Clone</code></a></h2>
 <p>The engine keeps one copy of the view function for the model and one for each drag, and never
 shares them. A closure that captures only <code>Copy</code> or <code>Clone</code> data, as most do, is <code>Clone</code> already.
-A view function that captures something that is not, such as a <code>Box&lt;dyn Fn&gt;</code>, needs that
+A view function that captures something that is not, like a <code>Box&lt;dyn Fn&gt;</code>, needs that
 captured value to be wrapped in something that is.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="examples-index"><a class="header" href="#examples-index">Examples Index</a></h1>
-<p>Every runnable example registered in <code>Cargo.toml</code> is listed below with its required Cargo features. Animated GIFs and still PNGs for the showcase set are packaged in <code>screenshots-v*.zip</code> on each <a href="https://github.com/xenacool/bevy_composable_dragging/releases">GitHub Release</a>, and interactive builds live in the <a href="https://xenacool.github.io/demos/gallery.html">WASM demo gallery</a>.</p>
+<p>Every runnable example registered in <code>Cargo.toml</code> is listed below with its required Cargo features. Animated GIFs and still PNGs for the demo set are packaged in <code>screenshots-v*.zip</code> on each <a href="https://github.com/xenacool/bevy_composable_dragging/releases">GitHub Release</a>, and interactive builds live in the <a href="https://xenacool.github.io/demos/gallery.html">WASM demo gallery</a>.</p>
 <h2 id="core-operators---features-pbr"><a class="header" href="#core-operators---features-pbr">Core Operators (<code>--features pbr</code>)</a></h2>
 <div class="table-wrapper">
 <table>
@@ -2216,7 +2227,7 @@ ViewNode::circle("item", 0.3).draggable(|| {
 <p>The <code>Chaining</code> struct controls which node and spec continue the drag:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>use bevy_composable_dragging::behavior::Chaining;
+</span>use bevy_composable_dragging::Chaining;
 
 Chaining::&lt;MyState&gt;::new()
     .dragging("new_node")
@@ -2289,7 +2300,7 @@ fn handle_undo(
 <span class="boring">}</span></code></pre>
 <p>Use <code>history.checkpoint(&amp;mut model, next_state)</code> (or <code>history.record_transition(before, after)</code>) to record non-drag mutations onto the same stack.</p>
 <h2 id="touch-ergonomics--multi-touch-handoff-touchconfig"><a class="header" href="#touch-ergonomics--multi-touch-handoff-touchconfig">Touch Ergonomics &amp; Multi-Touch Handoff (<code>TouchConfig</code>)</a></h2>
-<p>Configure touch hit-slop inflation (world units and/or logical pixels — leaving mouse precision untouched) and automatic cancellation when a second finger lands for camera pinch/pan gestures:</p>
+<p>Configure touch hit-slop inflation in world units or logical pixels (leaving mouse precision untouched), plus automatic cancellation when a second finger lands for camera pinch/pan gestures:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy_composable_dragging::{DraggablePlugin, TouchConfig};
@@ -2309,28 +2320,28 @@ DraggablePlugin::new(initial, view).with_touch_config(
 <h2 id="programmatic--headless-model-api"><a class="header" href="#programmatic--headless-model-api">Programmatic &amp; Headless Model API</a></h2>
 <p>Drive or inspect <code>DragModel&lt;S&gt;</code> directly from Bevy systems or headless tests without a window or GPU:</p>
 <ul>
-<li><strong>Lifecycle events (<code>DragLifecycleEvent&lt;S&gt;</code>):</strong> peek pending <code>Started</code>, <code>Committed</code>, and <code>Cancelled</code> events with <code>model.events()</code> (used by <code>DragHistoryPlugin</code>) or drain them with <code>model.take_events()</code>.</li>
+<li><strong>Lifecycle events (<code>DragLifecycleEvent&lt;S&gt;</code>):</strong> peek pending events with <code>model.events()</code> (used by <code>DragHistoryPlugin</code>) or drain them with <code>model.drain_events()</code>. Each event carries <code>{ node, before, kind }</code> where <code>kind</code> is <code>DragLifecycleKind::{Started, Committed { after, chained }, Cancelled}</code>.</li>
 <li><strong>Non-drag mutations (<code>patch_state</code>):</strong> mutate external fields in-place via <code>model.patch_state(|s| ...)</code> without cancelling an active drag or triggering a full transition tween.</li>
 <li><strong>Headless gestures:</strong> <code>model.begin_drag(id, point)</code>, <code>model.update_drag(point)</code>, <code>model.commit_drag()</code>, and <code>model.cancel_drag()</code> exercise the exact same drag state machine used by pointer input.</li>
 </ul>
 <h2 id="render-quantization-renderconfig"><a class="header" href="#render-quantization-renderconfig">Render Quantization (<code>RenderConfig</code>)</a></h2>
 <p>When using <code>gradmesh</code>, insert or configure the <code>RenderConfig</code> resource to tune mesh/material quantization:</p>
 <ul>
-<li><code>morph_steps</code> (default <code>32.0</code>): quantization buckets for <code>Shape::lerp</code> morphing — higher values give smoother morphs at the cost of more distinct cached meshes.</li>
+<li><code>morph_steps</code> (default <code>32.0</code>): quantization buckets for <code>Shape::lerp</code> morphing; higher counts give smoother morphs at the cost of more distinct cached meshes.</li>
 <li><code>alpha_steps</code> (default <code>16.0</code>): quantization buckets for opacity fades on gradient materials.</li>
 <li><code>gradient_shade</code> (default <code>0.35</code>): bottom shade factor for nodes that specify a flat color without an explicit <code>Style</code>.</li>
 </ul>
 <h2 id="performance"><a class="header" href="#performance">Performance</a></h2>
 <ul>
-<li>Views are plain data – no ECS overhead for speculative evaluation</li>
-<li>Geometry morphing is quantized to 32 steps</li>
-<li><code>Looks</code> pools <code>StandardMaterial</code>, <code>ColorMaterial</code>, <code>GradMeshMaterial2d</code>, and <code>SdfMaterial2d</code> with weak <code>AssetId</code> caches alongside <code>GradMeshMaterialPool</code>, deduplicating identical materials while still letting Bevy free unused assets cleanly on despawn</li>
-<li><code>sync_nodes</code> pools scene-free entities internally to avoid spawn/despawn churn in dynamic views</li>
-<li>A heightmap is two flat buffers, so a copy is two memory copies and an edit names only the chunks it reaches</li>
-<li>Gizmo handles use a dedicated render layer for fast picking</li>
+<li>Views are plain data, incurring zero ECS overhead for speculative evaluation.</li>
+<li>Geometry morphing is quantized to 32 steps.</li>
+<li><code>Looks</code> pools <code>StandardMaterial</code>, <code>ColorMaterial</code>, <code>GradMeshMaterial2d</code>, and <code>SdfMaterial2d</code> with weak <code>AssetId</code> caches alongside <code>GradMeshMaterialPool</code>, deduplicating identical materials while still letting Bevy free unused assets cleanly on despawn.</li>
+<li><code>sync_nodes</code> pools scene-free entities internally to avoid spawn/despawn churn in changing views.</li>
+<li>A heightmap is two flat buffers, so a copy is two memory copies and an edit names only the chunks it reaches.</li>
+<li>Gizmo handles use a dedicated render layer for fast picking.</li>
 </ul>
 <h2 id="differences-from-dragology"><a class="header" href="#differences-from-dragology">Differences from Dragology</a></h2>
-<p>The port aims to be faithful to the operators and behavior of Dragology. These differences are deliberate:</p>
+<p>This port stays faithful to the operators and behavior of Dragology. These differences are deliberate:</p>
 <ul>
 <li><strong>Solver.</strong> Dragology minimizes with COBYLA. The only COBYLA crate for Rust declares no license, so <code>vary</code> uses a Nelder-Mead search with a penalty stage instead (<code>src/solver.rs</code>). It reproduces the cases of Dragology’s <code>optimization.test.ts</code> that are ported into the unit tests, including equality lines and a pin on a fixed distance from a point. It is meant for the one to three parameters that drags vary; with many parameters or hard curved constraints COBYLA may do better.</li>
 <li><strong><code>between</code> drop rule.</strong> Dragology drops onto the target nearest the pointer. The default here drops onto the target with the largest blend weight; <code>DropRule::NearestTarget</code> selects Dragology’s rule.</li>
@@ -2338,9 +2349,9 @@ DraggablePlugin::new(initial, view).with_touch_config(
 <li><strong><code>with_overlay</code>.</strong> The overlay is a list of ordinary non-draggable nodes, in the <code>overlay-</code> namespace, instead of SVG. There is no tree view or overlay visualization of operators.</li>
 <li><strong><code>with_chaining</code></strong> and the chaining of <code>with_snap_radius_options</code> need a state that can be compared with <code>PartialEq</code>, because Dragology compares drop and start state with deep equality.</li>
 <li><strong><code>substate</code></strong> previews keep all nodes draggable. The inner spec focuses on one node (a zipper over the view), merging its transform into the full view while preserving every sibling’s drag factory.</li>
-<li><strong><code>tactile_tessellations</code>.</strong> A new tile starts at its palette item instead of the canvas origin, the dragged tile is raised by the spec instead of through a z-index from the dragged id, the center of the tile follows the pointer by resetting the grab offset (Dragology’s <code>withInitContext({ anchorPos })</code>), and the outline of a polygon is a larger polygon behind it. Snap candidates, the overlap test, rotation along the shortest arc, <code>when_far</code> and the trash bin behave as in the original.</li>
-<li><strong>3D drag spaces and gizmos are additions.</strong> Dragology drags in the plane of the page. Here a drag resolves the pointer in a <code>DragSpace</code> (plane, axis or camera-facing plane), operators work on world positions and <code>Transform</code>s, nodes are picked by oriented bounds, and the value operators and <code>Gizmo</code> build on that. <code>Geometry::Grad</code> takes any <code>bevy_gradmesh</code> shape where Dragology draws SVG elements; text, filters and drop shadows have no counterpart.</li>
-<li><strong>Blending of different point counts.</strong> Dragology morphs paths with different segment counts; <code>bevy_gradmesh</code> 0.3 resamples polygons of different lengths in <code>Shape::lerp</code>, so tiles that change their number of sides morph here too. Shapes of different kinds still come from the nearer state.</li>
+<li><strong><code>tactile_tessellations</code>.</strong> A new tile starts at its palette item instead of the canvas origin, and the spec lifts the dragged tile instead of using a z-index from the dragged id. Resetting the grab offset (Dragology’s <code>withInitContext({ anchorPos })</code>) keeps the tile center under the pointer, while polygon outlines draw as a larger polygon behind it. Snap candidates, the overlap test, rotation along the shortest arc, <code>when_far</code> and the trash bin behave as in the original.</li>
+<li><strong>3D drag spaces and gizmos are additions.</strong> Dragology drags in the plane of the page. Here a drag resolves the pointer in a <code>DragSpace</code> (plane, axis or camera-facing plane), operators work on world positions and <code>Transform</code>s, nodes are picked by oriented bounds, and the value operators and <code>Gizmo</code> build on that. <code>Geometry::Grad</code> takes any <code>bevy_gradmesh</code> shape where Dragology renders SVG elements; text, filters and drop shadows have no counterpart.</li>
+<li><strong>Blending of different point counts.</strong> Dragology morphs paths with different segment counts; <code>bevy_gradmesh</code> 0.4 resamples polygons of different lengths in <code>Shape::lerp</code>, so tiles that change their number of sides morph here too. Shapes of different kinds still come from the nearer state.</li>
 <li><strong>Not ported:</strong> the SVG and React layer, the tree and path utilities, the studio and benchmark pages, <code>amb</code> (a helper of the demos), and the studio demos nodes and noodles, sticky notes, twisted trees, animate algebra and the spec designer.</li>
 </ul>
 <p>The test cases of Dragology’s <code>closest.test.tsx</code>, <code>userOps.test.tsx</code>, <code>math/delaunay.test.ts</code>, <code>math/natural-neighbor.test.ts</code> and <code>math/optimization.test.ts</code> are ported into the unit tests of <code>closest</code>, <code>custom</code>, <code>weights</code> and the solver.</p>
@@ -2394,6 +2405,65 @@ DraggablePlugin::new(initial, view).with_touch_config(
 <li><strong><a href="https://github.com/xenacool/bevy_gradmesh">bevy_gradmesh</a></strong> provides the optional gradient shapes. <code>examples/common/screenshot.rs</code> is copied from it, from the same maintainer, and keeps its original header.</li>
 <li><strong><a href="https://bevyengine.org">Bevy</a></strong> is the engine this crate is built on.</li>
 </ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="migrating-from-03-to-04"><a class="header" href="#migrating-from-03-to-04">Migrating from 0.3 to 0.4</a></h1>
+<p>Version 0.4 adopts <code>bevy_gradmesh</code> 0.4, cleans up <code>DragLifecycleEvent</code>, and encapsulates <code>ViewNode</code>’s drag factory behind typed methods.</p>
+<h2 id="bevy_gradmesh-04"><a class="header" href="#bevy_gradmesh-04"><code>bevy_gradmesh</code> 0.4</a></h2>
+<p>The optional <code>gradmesh</code>, <code>shapes-2d</code>, and <code>shapes-3d</code> features now depend on <code>bevy_gradmesh</code> 0.4. If your app calls <code>bevy_gradmesh</code> directly alongside this crate, update removed free-function material presets (<code>opaque</code>, <code>dual_directional</code>, <code>imm_*</code>) to <code>Style::*(...).build()</code>, replace <code>From&lt;&amp;Style&gt;</code> conversions with <code>style.build()</code> / <code>style.build_uniforms()</code>, and use the unified <code>Shape</code>/<code>Style</code>/<code>Transform</code> methods on <code>BatchRecorder</code>, <code>RetainedWorld</code>, and <code>ImmediateRecorder</code>.</p>
+<p>Nodes built through <code>ViewNode::with_style(Style::...)</code> keep working with <code>Color::srgb</code> / <code>Color::srgba</code> and <code>Vec3</code> arguments:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy::prelude::{Color, Vec3};
+use bevy_composable_dragging::ViewNode;
+use bevy_gradmesh::Style;
+
+ViewNode::&lt;()&gt;::sphere("orb", 0.5).with_style(Style::dual_directional(
+    Color::srgb(0.3, 0.2, 0.1),
+    Color::srgb(0.9, 0.7, 0.5),
+    Vec3::Y,
+));
+<span class="boring">}</span></code></pre>
+<h2 id="draglifecycleevent-and-draglifecyclekind"><a class="header" href="#draglifecycleevent-and-draglifecyclekind"><code>DragLifecycleEvent</code> and <code>DragLifecycleKind</code></a></h2>
+<p>Previously, every variant of <code>DragLifecycleEvent&lt;S&gt;</code> repeated <code>node</code> and <code>before</code>. In 0.4, <code>DragLifecycleEvent&lt;S&gt;</code> is a struct carrying the shared gesture envelope (<code>node</code>, <code>before</code>, <code>kind</code>), and <code>DragLifecycleKind&lt;S&gt;</code> holds the per-transition payload (<code>Started</code>, <code>Committed { after, chained }</code>, <code>Cancelled</code>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>0.3</th><th>0.4</th></tr>
+</thead>
+<tbody>
+<tr><td><code>DragLifecycleEvent::Started { node, before }</code></td><td><code>DragLifecycleEvent { node, before, kind: DragLifecycleKind::Started }</code> (or <code>DragLifecycleEvent::started(node, before)</code>)</td></tr>
+<tr><td><code>DragLifecycleEvent::Committed { node, before, after, chained }</code></td><td><code>DragLifecycleEvent { node, before, kind: DragLifecycleKind::Committed { after, chained } }</code> (or <code>DragLifecycleEvent::committed(node, before, after, chained)</code>)</td></tr>
+<tr><td><code>DragLifecycleEvent::Cancelled { node, before }</code></td><td><code>DragLifecycleEvent { node, before, kind: DragLifecycleKind::Cancelled }</code> (or <code>DragLifecycleEvent::cancelled(node, before)</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Matching a committed event now reads <code>event.node</code> and <code>event.before</code> directly:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::{DragLifecycleEvent, DragLifecycleKind};
+
+fn inspect&lt;S&gt;(event: &amp;DragLifecycleEvent&lt;S&gt;) {
+    if let DragLifecycleKind::Committed { after, chained } = &amp;event.kind {
+        let _ = (&amp;event.node, &amp;event.before, after, chained);
+    }
+}
+<span class="boring">}</span></code></pre>
+<h2 id="viewnode-drag-encapsulation"><a class="header" href="#viewnode-drag-encapsulation"><code>ViewNode</code> drag encapsulation</a></h2>
+<p>The <code>pub type DragFactory&lt;S&gt;</code> alias has been removed, and <code>ViewNode::drag</code> is now crate-internal. Call the typed methods on <code>ViewNode</code> instead:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>0.3</th><th>0.4</th></tr>
+</thead>
+<tbody>
+<tr><td><code>node.drag.is_some()</code> / <code>node.drag.is_none()</code></td><td><code>node.is_draggable()</code> / <code>!node.is_draggable()</code></td></tr>
+<tr><td><code>node.drag = None;</code></td><td><code>node = node.without_drag();</code></td></tr>
+<tr><td><code>ViewNode::draggable(...)</code> / <code>draggable_by(...)</code> / <code>drag_spec(&amp;state)</code></td><td>Unchanged</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="new-vieweffective_opacities"><a class="header" href="#new-vieweffective_opacities">New: <code>View::effective_opacities</code></a></h2>
+<p><code>View::effective_opacities(&amp;self) -&gt; HashMap&lt;&amp;str, f32&gt;</code> is now public. Apps attaching custom components through <code>ViewNode::with_scene</code> (like <code>Text2d</code> + <code>TextColor</code> in <code>examples/graspable_math.rs</code>) can read ancestor-multiplied opacity directly without walking parent chains by hand.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="migrating-from-02-to-03"><a class="header" href="#migrating-from-02-to-03">Migrating from 0.2 to 0.3</a></h1>
 <p>Version 0.3 removes the last shared ownership from the library. Three things change for code

@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Comprehensive guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
+        <meta name="description" content="Guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
+            window.path_to_searchindex_js = "searchindex-8337ebe3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d5fdb305.js"></script>
+        <script src="toc-ef794689.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -186,23 +186,23 @@
 <h2 id="what-it-solves"><a class="header" href="#what-it-solves">What It Solves</a></h2>
 <p>Instead of writing hand-crafted drop zones, hit tests, and drag state machines, you describe your interface as a pure function from state to a <a href="https://docs.rs/bevy_composable_dragging/latest/bevy_composable_dragging/struct.View.html"><code>View</code></a>, and attach a <em>drag spec</em> to every node that can be dragged. The engine renders the target states speculatively, finds the dragged node by id in each of them, and synthesizes the preview while dragging and the new state on release.</p>
 <p><em>A single draggable circle toggling between two states. Run <code>cargo run --example toggle --features pbr</code> to reproduce it.</em></p>
-<h2 id="key-concepts"><a class="header" href="#key-concepts">Key Concepts</a></h2>
+<h2 id="core-concepts"><a class="header" href="#core-concepts">Core Concepts</a></h2>
 <ul>
-<li><strong>Views</strong>: Plain-data descriptions of scenes – flat lists of nodes with geometry, transforms, colors, and optional drag specs</li>
-<li><strong>Operators</strong>: Declarative drag behaviors (<code>between</code>, <code>closest</code>, <code>vary</code>, etc.) that compile into per-frame behavior</li>
-<li><strong>Drag Spaces</strong>: Planes, axes, and screen-facing planes that resolve pointer rays to world points</li>
-<li><strong>Blending</strong>: Smooth interpolation between views, with presence animations for emerging and disappearing nodes</li>
-<li><strong>Gizmos</strong>: Transform handles (translate, rotate, scale) built from ordinary draggable nodes</li>
-<li><strong>Editor Tools</strong>: Heightmaps, curve handles, HUDs, and radial menus for building complete editors</li>
+<li><strong>Views</strong>: Plain-data descriptions of scenes: flat lists of nodes with geometry, transforms, colors, and optional drag specs.</li>
+<li><strong>Operators</strong>: Declarative drag behaviors (<code>between</code>, <code>closest</code>, <code>vary</code>, and friends) that compile into per-frame behavior.</li>
+<li><strong>Drag Spaces</strong>: Planes, axes, surfaces, and screen-facing planes that resolve pointer rays to world points.</li>
+<li><strong>Blending</strong>: Smooth interpolation between views, with presence animations for emerging and disappearing nodes.</li>
+<li><strong>Gizmos</strong>: Transform handles (translate, rotate, scale) built from ordinary draggable nodes.</li>
+<li><strong>Editor Tools</strong>: Heightmaps, curve handles, HUDs, 2D widgets, and radial menus for building full editors.</li>
 </ul>
 <h2 id="design-philosophy"><a class="header" href="#design-philosophy">Design Philosophy</a></h2>
-<p>Bevy Composable Dragging follows these principles:</p>
+<p>Bevy Composable Dragging follows five principles:</p>
 <ol>
-<li><strong>Declarative</strong>: Describe what a drag does, not how it works frame by frame</li>
-<li><strong>Composable</strong>: Specs are plain data that combine freely – no state machines or enums</li>
-<li><strong>Pure views</strong>: The view function is pure; state holds everything, including HUD screen size</li>
-<li><strong>Bevy-native</strong>: Outputs standard <code>Mesh</code>, <code>Transform</code>, and <code>StandardMaterial</code> types</li>
-<li><strong>Feature-gated</strong>: The core library needs only <code>bevy_color</code>; PBR and gradient features are optional</li>
+<li><strong>Declarative</strong>: Describe the states a drag can reach, and let the engine synthesize frame-by-frame motion.</li>
+<li><strong>Composable</strong>: Specs are plain data that combine freely through operators and modifiers.</li>
+<li><strong>Pure views</strong>: The view function is pure; state holds everything, including HUD screen size.</li>
+<li><strong>Bevy-native</strong>: Outputs standard <code>Mesh</code>, <code>Transform</code>, and <code>StandardMaterial</code> types.</li>
+<li><strong>Feature-gated</strong>: The core library needs only <code>bevy_color</code> and <code>bevy_scene</code>; PBR and gradient features are optional.</li>
 </ol>
 <h2 id="compatibility"><a class="header" href="#compatibility">Compatibility</a></h2>
 <div class="table-wrapper">
@@ -211,6 +211,7 @@
 <tr><th>bevy_composable_dragging</th><th>Bevy</th><th>Rust</th></tr>
 </thead>
 <tbody>
+<tr><td>0.4.x</td><td>0.20</td><td>1.87+</td></tr>
 <tr><td>0.3.x</td><td>0.20</td><td>1.87+</td></tr>
 </tbody>
 </table>

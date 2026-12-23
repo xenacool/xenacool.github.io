@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-3dc053a2.js";
+            window.path_to_searchindex_js = "searchindex-d584ea53.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-cbf67a2d.js"></script>
+        <script src="toc-dbd979a6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -183,26 +183,32 @@
                     <main>
                         <h1 id="styles--materials"><a class="header" href="#styles--materials">Styles &amp; Materials</a></h1>
 <h2 id="dual-directional-shading"><a class="header" href="#dual-directional-shading">Dual-Directional Shading</a></h2>
-<p>The signature feature of BevyGradmesh. Colors a surface with a smooth gradient between two colors along a given direction.</p>
-<pre class="playground"><code class="language-rust"><span class="boring">use bevy_gradmesh::{GradMeshMaterial, dual_directional};
+<p>Colors a surface with a smooth gradient between two colors along a direction vector.</p>
+<pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
+</span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, Style};
 </span><span class="boring">fn main() {}
 </span>fn directional_material() -&gt; GradMeshMaterial {
-    dual_directional(
-        [0.6, 0.4, 0.3],   // dark color (RGB)
-        [0.96, 0.8, 0.69], // light color (RGB)
-        [0.0, 1.0, 0.0],   // gradient direction
+    Style::dual_directional(
+        Color::srgb(0.6, 0.4, 0.3),   // dark color
+        Color::srgb(0.96, 0.8, 0.69), // light color
+        Vec3::Y,                      // gradient direction
     )
+    .build()
 }</code></pre>
 <h2 id="color-spaces"><a class="header" href="#color-spaces">Color Spaces</a></h2>
 <p>Gradients blend in OKLAB by default, which avoids the muddy midpoints that
-RGB interpolation produces. Pick another space with <code>with_mix_space</code>:</p>
-<pre class="playground"><code class="language-rust"><span class="boring">use bevy_gradmesh::{GradMeshMaterial, MixSpace, dual_directional, with_mix_space};
+RGB interpolation produces. Pick another space with <code>Style::with_mix_space</code>:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
+</span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, MixSpace, Style};
 </span><span class="boring">fn main() {}
 </span>fn oklch_material() -&gt; GradMeshMaterial {
-    with_mix_space(
-        dual_directional([0.6, 0.4, 0.3], [0.96, 0.8, 0.69], [0.0, 1.0, 0.0]),
-        MixSpace::Oklch,
+    Style::dual_directional(
+        Color::srgb(0.6, 0.4, 0.3),
+        Color::srgb(0.96, 0.8, 0.69),
+        Vec3::Y,
     )
+    .with_mix_space(MixSpace::Oklch)
+    .build()
 }</code></pre>
 <div class="table-wrapper">
 <table>
@@ -230,11 +236,12 @@ nearer end. <code>Shape::lerp(&amp;other, t)</code> interpolates the parameters 
 of the same kind and returns the nearer shape otherwise. Every distinct blended
 shape is a distinct mesh, so for smooth animation prefer scaling a fixed shape.</p>
 <p>Closed polygons (<code>arbitrary_polygon</code>, <code>extruded_polygon</code>, holes included) also
-morph when their vertex counts differ: both outlines are grown to the larger
-count by splitting their longest edges, the second is flipped to the first’s
-winding and rotated to the start that moves points the least, and per-vertex
-colours blend along (a missing list counts as white). Open point lists such as
-polylines and curves of different lengths still snap to the nearer shape.</p>
+morph when their vertex counts differ. Both outlines grow to the larger vertex
+count by splitting their longest edges. The second outline flips to match the
+first’s winding and rotates to the start vertex that moves points the least,
+while per-vertex colors blend along (a missing color list counts as white).
+Open point lists such as polylines and curves of different lengths snap to the
+nearer shape.</p>
 <p><em>Animated <code>Style::lerp</code> transitions between matte and metallic gradients, noise and stripes, and directional and radial rim styles. Run <code>cargo run --example style_lerp</code> to reproduce it.</em></p>
 <h2 id="reading-shape-bounds"><a class="header" href="#reading-shape-bounds">Reading Shape Bounds</a></h2>
 <p><code>Shape::bounds()</code> returns a <code>ShapeBounds</code> (<code>min</code>, <code>max</code>, <code>center()</code>, <code>size()</code>,
@@ -244,51 +251,61 @@ exact for every shape kind. <code>Shape::bounds_2d()</code> does the same for
 read it every frame.</p>
 <h2 id="dual-radial-shading"><a class="header" href="#dual-radial-shading">Dual-Radial Shading</a></h2>
 <p>Gradient radiates from the center outward:</p>
-<pre class="playground"><code class="language-rust"><span class="boring">use bevy_gradmesh::{GradMeshMaterial, dual_radial};
+<pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
+</span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, Style};
 </span><span class="boring">fn main() {}
 </span>fn radial_material() -&gt; GradMeshMaterial {
-    dual_radial(
-        [0.6, 0.4, 0.3],   // inner color
-        [0.96, 0.8, 0.69], // outer color
+    Style::dual_radial(
+        Color::srgb(0.6, 0.4, 0.3),   // inner color
+        Color::srgb(0.96, 0.8, 0.69), // outer color
     )
+    .build()
 }</code></pre>
 <h2 id="blend-modes"><a class="header" href="#blend-modes">Blend Modes</a></h2>
 <p><em>Colour modes, blend modes, dash patterns and style presets. Each blend-mode shape sits on a slab that is light on one half and dark on the other, so you can see how it blends with what is behind it. The screenshot is lit by the PBR material; the blend and colour modes themselves also work on the standalone, <code>Mesh2d</code> and SDF 2D backends. Run <code>cargo run --example styles</code> to reproduce it.</em></p>
 <h3 id="opaque"><a class="header" href="#opaque">Opaque</a></h3>
-<pre class="playground"><code class="language-rust"><span class="boring">use bevy_gradmesh::{GradMeshMaterial, opaque};
+<pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
+</span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, Style};
 </span><span class="boring">fn main() {}
 </span>fn opaque_material() -&gt; GradMeshMaterial {
-    opaque(1.0, 0.0, 0.0)
+    Style::opaque(Color::srgb(1.0, 0.0, 0.0)).build()
 }</code></pre>
 <h3 id="transparent"><a class="header" href="#transparent">Transparent</a></h3>
-<pre class="playground"><code class="language-rust"><span class="boring">use bevy_gradmesh::{GradMeshMaterial, transparent};
+<pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
+</span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, Style};
 </span><span class="boring">fn main() {}
 </span>fn transparent_material() -&gt; GradMeshMaterial {
-    transparent(1.0, 0.0, 0.0, 0.5)
+    Style::transparent(Color::srgba(1.0, 0.0, 0.0, 0.5)).build()
 }</code></pre>
 <h3 id="additive-glow-effect"><a class="header" href="#additive-glow-effect">Additive (Glow Effect)</a></h3>
-<pre class="playground"><code class="language-rust"><span class="boring">use bevy_gradmesh::{GradMeshMaterial, additive};
+<pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
+</span><span class="boring">use bevy_gradmesh::{BlendMode, GradMeshMaterial, Style};
 </span><span class="boring">fn main() {}
 </span>fn additive_material() -&gt; GradMeshMaterial {
-    additive(1.0, 0.5, 0.0)
+    Style::opaque(Color::srgb(1.0, 0.5, 0.0))
+        .with_blend_mode(BlendMode::Additive)
+        .build()
 }</code></pre>
 <h3 id="multiplicative"><a class="header" href="#multiplicative">Multiplicative</a></h3>
-<pre class="playground"><code class="language-rust"><span class="boring">use bevy_gradmesh::{GradMeshMaterial, multiplicative};
+<pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
+</span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, Style};
 </span><span class="boring">fn main() {}
 </span>fn multiplicative_material() -&gt; GradMeshMaterial {
-    multiplicative(0.5, 0.5, 0.5)
+    Style::multiplicative(Color::srgb(0.5, 0.5, 0.5)).build()
 }</code></pre>
 <h3 id="screen"><a class="header" href="#screen">Screen</a></h3>
-<pre class="playground"><code class="language-rust"><span class="boring">use bevy_gradmesh::{GradMeshMaterial, screen};
+<pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
+</span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, Style};
 </span><span class="boring">fn main() {}
 </span>fn screen_material() -&gt; GradMeshMaterial {
-    screen(1.0, 1.0, 0.0)
+    Style::screen(Color::srgb(1.0, 1.0, 0.0)).build()
 }</code></pre>
 <h3 id="dither"><a class="header" href="#dither">Dither</a></h3>
-<pre class="playground"><code class="language-rust"><span class="boring">use bevy_gradmesh::{GradMeshMaterial, dither};
+<pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
+</span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, Style};
 </span><span class="boring">fn main() {}
 </span>fn dither_material() -&gt; GradMeshMaterial {
-    dither(1.0, 0.0, 0.0, 0.5)
+    Style::dither(Color::srgba(1.0, 0.0, 0.0, 0.5)).build()
 }</code></pre>
 <h3 id="dashed-outlines"><a class="header" href="#dashed-outlines">Dashed Outlines</a></h3>
 <p>Use <code>Style::with_dash</code> to add a dash pattern to any style:</p>
@@ -313,7 +330,7 @@ read it every frame.</p>
 </span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, Style};
 </span><span class="boring">fn main() {}
 </span>fn pbr_and_unlit_materials() -&gt; (GradMeshMaterial, GradMeshMaterial) {
-    let lit = Style::dual_directional(
+    let lit_style = Style::dual_directional(
         Color::srgb(0.2, 0.2, 0.8),
         Color::srgb(0.8, 0.2, 0.2),
         Vec3::Y,
@@ -321,11 +338,11 @@ read it every frame.</p>
     .with_perceptual_roughness(0.1)
     .with_metallic(1.0)
     .with_emissive(Color::srgb(1.0, 0.0, 0.0).to_linear())
-    .with_cull_mode(Some(Face::Back))
-    .build();
+    .with_cull_mode(Some(Face::Back));
+    let lit = lit_style.build();
 
     // Procedural micro-relief perturbs PBR normals from active Noise/Stripes without normal maps.
-    let _tactile = lit.clone().with_noise(6.0, 0.2).with_relief_strength(0.6);
+    let _tactile = lit_style.with_noise(6.0, 0.2).with_relief_strength(0.6).build();
 
     // Unlit bypasses PBR lighting while preserving gradients, patterns, dashes, and blend modes.
     let unlit = Style::dual_directional(

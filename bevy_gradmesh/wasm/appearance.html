@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-3dc053a2.js";
+            window.path_to_searchindex_js = "searchindex-d584ea53.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-cbf67a2d.js"></script>
+        <script src="toc-dbd979a6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -224,7 +224,7 @@
 <p><em>Static, colour pulse, colour cycle and gradient shift rows; the phase is staggered over the instances, and the shader animates what the CPU uploaded once. Run <code>cargo run --example appearance</code> to reproduce it.</em></p>
 <h2 id="using-with-batchrecorder"><a class="header" href="#using-with-batchrecorder">Using with BatchRecorder</a></h2>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
-</span><span class="boring">use bevy_gradmesh::{AppearanceSnapshot, BatchRecorder, ShapeDetail};
+</span><span class="boring">use bevy_gradmesh::{AppearanceSnapshot, BatchRecorder, Shape, ShapeDetail};
 </span><span class="boring">fn main() {}
 </span>#[derive(Resource)]
 struct Recorder(BatchRecorder);
@@ -236,6 +236,7 @@ fn draw(
 ) {
     let recorder = &amp;mut recorder.0;
     recorder.begin();
+    let sphere = Shape::sphere(0.3, ShapeDetail::Medium);
 
     for i in 0..50 {
         recorder.set_position(Vec3::new(
@@ -249,7 +250,7 @@ fn draw(
             AppearanceSnapshot::color_pulse(2.0, i as f32 / 50.0)
         );
 
-        recorder.sphere(0.3, ShapeDetail::Medium, [1.0, 0.0, 0.0, 1.0]);
+        recorder.draw(&amp;sphere, [1.0, 0.0, 0.0, 1.0]);
     }
 
     recorder.end();

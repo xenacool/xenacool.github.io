@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Comprehensive guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
+        <meta name="description" content="Guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
+            window.path_to_searchindex_js = "searchindex-8337ebe3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d5fdb305.js"></script>
+        <script src="toc-ef794689.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -191,7 +191,7 @@
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy_composable_dragging::radial::Petal;
-use bevy_gradmesh::Shape;
+use bevy_gradmesh::{Shape, ShapeDetail};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Tool { Pen, Eraser }
@@ -211,7 +211,7 @@ impl Petal&lt;MyState&gt; for Tool {
 
     fn glyph(&amp;self) -&gt; Shape {
         // Return a small shape for the petal icon
-        Shape::circle(0.5)
+        Shape::disc(0.5, ShapeDetail::Low)
     }
 
     fn is_active(&amp;self, state: &amp;MyState) -&gt; bool {
@@ -294,7 +294,7 @@ fn view(state: &amp;MyState) -&gt; View&lt;MyState&gt; {
     // ... scene nodes ...
     let layout = Layout::new(state.screen());
     let theme = /* your theme */;
-    push_menu(&amp;mut view, &amp;state_arc, &amp;layout, &amp;theme);
+    push_menu(&amp;mut view, state, &amp;layout, &amp;theme);
     view
 }
 
@@ -319,7 +319,7 @@ glyph::hub()
 <h2 id="hub-behavior"><a class="header" href="#hub-behavior">Hub Behavior</a></h2>
 <p>The hub rests as a small button in a corner, or pops up over the element the menu edits. When a tool edits an element in place, the hub shrinks to a chip above it.</p>
 <p><em>Minimal standalone <code>HudPlugin</code> + <code>RadialMenuPlugin</code> menu with shape and palette rings driving a 3D gradmesh sculpture. Run <code>cargo run --example hud_and_radial --features shapes-3d</code>.</em></p>
-<p>For a larger scene using radial menus to place rooms and carve arches, see <code>cozy_castle</code> (<code>cargo run --example cozy_castle --features shapes-3d</code>).</p>
+<p>For a larger scene using radial menus to place rooms and carve arches, see <code>cozy_castle_3d</code> (<code>cargo run --example cozy_castle_3d --features shapes-3d</code>).</p>
 <h2 id="next-steps"><a class="header" href="#next-steps">Next Steps</a></h2>
 <ul>
 <li>Advanced patterns in <a href="./advanced.html">Advanced Topics</a></li>

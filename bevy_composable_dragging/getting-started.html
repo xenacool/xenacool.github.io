@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Comprehensive guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
+        <meta name="description" content="Guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
+            window.path_to_searchindex_js = "searchindex-8337ebe3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d5fdb305.js"></script>
+        <script src="toc-ef794689.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -186,10 +186,10 @@
 <p>Add <code>bevy_composable_dragging</code> to your <code>Cargo.toml</code>:</p>
 <pre><code class="language-toml">[dependencies]
 bevy = "0.20"
-bevy_composable_dragging = { version = "0.3", features = ["pbr"] }
+bevy_composable_dragging = { version = "0.4", features = ["pbr"] }
 </code></pre>
 <p>The <code>pbr</code> feature enables 3D scenes with PBR materials and mesh picking. For gradient shapes, add <code>shapes-3d</code> or <code>shapes-2d</code>:</p>
-<pre><code class="language-toml">bevy_composable_dragging = { version = "0.3", features = ["shapes-3d"] }
+<pre><code class="language-toml">bevy_composable_dragging = { version = "0.4", features = ["shapes-3d"] }
 </code></pre>
 <h2 id="your-first-draggable-interface"><a class="header" href="#your-first-draggable-interface">Your First Draggable Interface</a></h2>
 <pre class="playground"><code class="language-rust">use bevy::prelude::*;
@@ -212,15 +212,15 @@ fn main() {
         .run();
 }</code></pre>
 <p>This creates a circle that toggles between <code>x = -1</code> and <code>x = 1</code>. Dragging it smoothly animates between the two states, and releasing commits the nearest one.</p>
-<h2 id="understanding-the-api"><a class="header" href="#understanding-the-api">Understanding the API</a></h2>
-<p>The core API has three main types:</p>
+<h2 id="core-types"><a class="header" href="#core-types">Core Types</a></h2>
+<p>The core API centers on three types:</p>
 <ol>
-<li><strong><code>View&lt;S&gt;</code></strong> – A flat list of <code>ViewNode</code>s describing your scene. Build it as a pure function of your state type <code>S</code>.</li>
-<li><strong><code>ViewNode&lt;S&gt;</code></strong> – A single element with an id, geometry, transform, color, and optional drag spec.</li>
-<li><strong><code>DragSpec&lt;S&gt;</code></strong> – A declarative description of how a node can be dragged, built with operators from the <code>ops</code> module.</li>
+<li><strong><code>View&lt;S&gt;</code></strong>: A flat list of <code>ViewNode</code>s describing your scene. Build it as a pure function of your state type <code>S</code>.</li>
+<li><strong><code>ViewNode&lt;S&gt;</code></strong>: A single element with an id, geometry, transform, color, and optional drag spec.</li>
+<li><strong><code>DragSpec&lt;S&gt;</code></strong>: A declarative description of how a node can be dragged, built with operators from the <code>ops</code> module.</li>
 </ol>
 <h2 id="state-and-view-functions"><a class="header" href="#state-and-view-functions">State and View Functions</a></h2>
-<p>Your state type <code>S</code> holds everything your interface needs. The view function <code>fn(&amp;S) -&gt; View&lt;S&gt;</code> must be pure – no side effects, no external state. The engine calls it many times per frame with speculative states to compute drag previews.</p>
+<p>Your state type <code>S</code> holds everything your interface needs. The view function <code>fn(&amp;S) -&gt; View&lt;S&gt;</code> must be pure, computing a view solely from its argument with zero side effects. The engine calls it many times per frame with speculative states to compute drag previews.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>#[derive(Clone)]
@@ -249,9 +249,9 @@ fn view(state: &amp;Slider) -&gt; View&lt;Slider&gt; {
 </div>
 <h2 id="next-steps"><a class="header" href="#next-steps">Next Steps</a></h2>
 <ul>
-<li>Learn about <a href="./views.html">Views and Nodes</a> – building scenes with geometry, transforms, and hierarchy</li>
-<li>Explore <a href="./operators.html">Operators</a> – the declarative drag behaviors</li>
-<li>Try <a href="./spaces.html">Drag Spaces</a> – planes, axes, and screen-facing dragging</li>
+<li>Learn about <a href="./views.html">Views and Nodes</a>: building scenes with geometry, transforms, and hierarchy.</li>
+<li>Read <a href="./operators.html">Operators</a>: the declarative drag behaviors.</li>
+<li>Try <a href="./spaces.html">Drag Spaces</a>: planes, axes, surfaces, and screen-facing dragging.</li>
 </ul>
 
                     </main>

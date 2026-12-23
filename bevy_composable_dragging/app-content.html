@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Comprehensive guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
+        <meta name="description" content="Guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
+            window.path_to_searchindex_js = "searchindex-8337ebe3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d5fdb305.js"></script>
+        <script src="toc-ef794689.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -182,10 +182,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="app-content"><a class="header" href="#app-content">App Content</a></h1>
-<p>A view is plain data, but the entity of a node that is on screen is an ordinary Bevy entity, and
-an app often wants more on it than the engine knows about: a marker component, an observer for
-<code>Pointer&lt;Click&gt;</code>, a sound that plays when it is added. <code>ViewNode::with_scene</code> attaches a Bevy
-scene to a node for exactly that.</p>
+<p>A view is plain data, while the entity of a shown node is an ordinary Bevy entity. Apps often want extra state on that entity: a marker component, an observer for <code>Pointer&lt;Click&gt;</code>, or a sound that plays when it spawns. <code>ViewNode::with_scene</code> attaches a Bevy scene to a node for that purpose.</p>
 <pre><code class="language-rust ignore">ViewNode::sphere("door", 0.5).with_scene(|| {
     bsn! {
         Door
@@ -222,7 +219,7 @@ blend settles on.</p>
 <h2 id="view-functions-are-clone"><a class="header" href="#view-functions-are-clone">View functions are <code>Clone</code></a></h2>
 <p>The engine keeps one copy of the view function for the model and one for each drag, and never
 shares them. A closure that captures only <code>Copy</code> or <code>Clone</code> data, as most do, is <code>Clone</code> already.
-A view function that captures something that is not, such as a <code>Box&lt;dyn Fn&gt;</code>, needs that
+A view function that captures something that is not, like a <code>Box&lt;dyn Fn&gt;</code>, needs that
 captured value to be wrapped in something that is.</p>
 
                     </main>

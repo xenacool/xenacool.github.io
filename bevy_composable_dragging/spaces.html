@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Comprehensive guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
+        <meta name="description" content="Guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
+            window.path_to_searchindex_js = "searchindex-8337ebe3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d5fdb305.js"></script>
+        <script src="toc-ef794689.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -198,7 +198,7 @@ DragSpace::world_plane(0.0)
 DragSpace::plane(Vec3::ZERO, Dir3::Y)
 <span class="boring">}</span></code></pre>
 <h3 id="axis"><a class="header" href="#axis">Axis</a></h3>
-<p>Drag along a line. The pointer position is the nearest point on the line to the pointer ray. Rays whose closest point lies behind the ray origin (<code>t_ray &lt; 0</code>, such as diverging past the horizon) resolve to <code>None</code> so the drag holds its previous valid frame cleanly instead of jumping. Used for gizmo translate and scale handles, and for any control that should move in one dimension.</p>
+<p>Drag along a line. The pointer position is the nearest point on the line to the pointer ray. Rays whose closest point lies behind the ray origin (<code>t_ray &lt; 0</code>, like diverging past the horizon) resolve to <code>None</code> so the drag holds its previous valid frame cleanly instead of jumping. Used for gizmo translate and scale handles, and for any control that should move in one dimension.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>// Drag along the Y axis
@@ -270,7 +270,7 @@ ViewNode::sphere("ground", 1.0)
 </ol>
 <p>Operators like <code>closest</code>, <code>between</code>, and <code>with_floating</code> work unchanged in any space. Gaps are measured after projecting positions onto the space, and 2D weights use the local basis of the space.</p>
 <h2 id="picking"><a class="header" href="#picking">Picking</a></h2>
-<p>A press picks the node whose oriented bounds the pointer ray hits first (<code>View::hit_test</code>), then grabs its nearest draggable ancestor. Nodes on higher render layers are picked first – gizmo handles use layer 31 so they are always picked above scene geometry.</p>
+<p>A press picks the node whose oriented bounds the pointer ray hits first (<code>View::hit_test</code>), then grabs its nearest draggable ancestor. Nodes on higher render layers are picked first; gizmo handles use layer 31 so they always win above scene geometry.</p>
 <p><em>Translate, rotate, and scale handles operating across <code>DragSpace::axis</code>, <code>DragSpace::plane</code>, and <code>DragSpace::screen()</code>. Run <code>cargo run --example gizmo_3d --features shapes-3d</code>.</em></p>
 <h2 id="next-steps"><a class="header" href="#next-steps">Next Steps</a></h2>
 <ul>

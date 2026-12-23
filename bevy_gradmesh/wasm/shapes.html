@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-3dc053a2.js";
+            window.path_to_searchindex_js = "searchindex-d584ea53.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-cbf67a2d.js"></script>
+        <script src="toc-dbd979a6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -183,7 +183,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="shapes"><a class="header" href="#shapes">Shapes</a></h1>
-<p>BevyGradmesh provides a wide variety of procedural primitives, all generated at runtime with proper normals and UVs.</p>
+<p>BevyGradmesh builds 2D and 3D procedural primitives at runtime with outward normals and UVs.</p>
 <h2 id="3d-primitives"><a class="header" href="#3d-primitives">3D Primitives</a></h2>
 <h3 id="sphere"><a class="header" href="#sphere">Sphere</a></h3>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy_gradmesh::{Shape, ShapeDetail};
@@ -438,12 +438,11 @@ fn arbitrary_polygon_colored() -&gt; Shape {
     Shape::arbitrary_polygon_colored(vertices, colors, ShapeDetail::Medium)
 }</code></pre>
 <p>Accepts any simple (non-self-crossing) outline, convex or concave, in either winding. It is triangulated by
-ear clipping and always faces +Z. Repeated points, the closing duplicate and collinear or near-collinear
-vertices are cleaned up, so a puzzle piece whose edges are split into many almost straight points, with
-knobs and blanks, can be one single polygon instead of several simpler ones. Outlines with no area give an
-empty mesh, and outlines that cross themselves have no well-defined fill. Supports optional per-vertex RGBA
-colors, which stay with their vertices.
-Use this form for outlines of more than 16 vertices, polygons with holes and per-vertex colours.</p>
+ear clipping and always faces +Z. Repeated consecutive points and the closing duplicate are removed, while
+collinear vertices along straight edges are preserved so T-junctions and multi-hole bridges stay watertight.
+Outlines with zero area give an empty mesh, and self-crossing outlines have no well-defined fill. Optional
+per-vertex RGBA colors stay attached to their vertices.
+Use this form for outlines of more than 16 vertices, polygons with holes, and per-vertex colors.</p>
 <p><em>Custom polygons with per-vertex colours, stars, rings, wedges and the side profiles of tapered cylinders (<code>Shape::as_flat</code> refuses the solid itself). Run <code>cargo run --example arbitrary_shapes</code> to reproduce it.</em></p>
 <h2 id="advanced-geometry"><a class="header" href="#advanced-geometry">Advanced Geometry</a></h2>
 <h3 id="3d-polyline"><a class="header" href="#3d-polyline">3D Polyline</a></h3>
@@ -488,12 +487,12 @@ Use this form for outlines of more than 16 vertices, polygons with holes and per
     compute_analytic_tangents(&amp;mut mesh, Vec3::ONE);
     mesh
 }</code></pre>
-<p><code>apply_box_projected_uvs</code> replaces <code>ATTRIBUTE_UV_0</code> with upright triplanar UVs (<code>+Y</code> maps to <code>-V</code> for Bevy’s top-left UV origin) at uniform physical texel density (<code>1.0</code> UV unit per <code>tile_size</code>, with optional non-uniform <code>scale</code>), keeping beveled single-face islands unsplit while splitting shared corners on welded multi-axis solids. <code>compute_analytic_tangents</code> populates finite, unit-length orthonormal <code>ATTRIBUTE_TANGENT</code> vectors matching Bevy’s MikkTSpace / PBR handedness (with smooth fallbacks at spherical poles) without requiring <code>bevy_mesh/mikktspace</code>.</p>
+<p><code>apply_box_projected_uvs</code> replaces <code>ATTRIBUTE_UV_0</code> with upright triplanar UVs (<code>+Y</code> maps to <code>-V</code> for Bevy’s top-left UV origin). It keeps physical texel density uniform (<code>1.0</code> UV unit per <code>tile_size</code>, with optional non-uniform <code>scale</code>), leaves beveled single-face islands unsplit, and splits shared corners on welded multi-axis solids. <code>compute_analytic_tangents</code> populates finite, unit-length orthonormal <code>ATTRIBUTE_TANGENT</code> vectors matching Bevy’s MikkTSpace handedness (with smooth fallbacks at spherical poles) without requiring <code>bevy_mesh/mikktspace</code>.</p>
 <p>Use <code>subdivide_mesh(&amp;mut mesh, max_edge_len, max_triangles)</code> (or <code>Shape::build_subdivided</code>) to subdivide large flat faces before vertex displacement or deformation. For variable-width 2D strokes with miter clamping and arc-length UVs, use <code>Shape::ribbon_2d</code> (and <code>PolylineConfig::with_radii</code> for 3D tapered tubes). On <code>SdfMaterial2d</code>, use <code>with_border(width, color)</code> for single-pass fill + border, <code>segment</code> / <code>quadratic_bezier</code> for analytic strokes, and <code>csg</code> for smooth-boolean compositions.</p>
 <h2 id="shape-morphing"><a class="header" href="#shape-morphing">Shape Morphing</a></h2>
 <p><code>Shape::lerp</code> blends two shapes by interpolating their parameters. When the shapes share the same
 kind, every continuous parameter (radius, height, size, roundness) is interpolated. Integer counts
-(sides, segments, points) and boolean flags (capped, closed) snap at <code>t = 0.5</code> — a prism cannot
+(sides, segments, points) and boolean flags (capped, closed) snap at <code>t = 0.5</code>, because a prism cannot
 have 6.3 sides.</p>
 <h3 id="cross-kind-flat-shape-morphing"><a class="header" href="#cross-kind-flat-shape-morphing">Cross-kind flat shape morphing</a></h3>
 <p>Filled flat shapes of <strong>different kinds</strong> morph as outlines: a polygon can turn into a star, a
@@ -557,7 +556,7 @@ reuse the same <code>Shape</code> value.</p>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="getting-started.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="migration.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -571,7 +570,7 @@ reuse the same <code>Shape</code> value.</p>
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="getting-started.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="migration.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 

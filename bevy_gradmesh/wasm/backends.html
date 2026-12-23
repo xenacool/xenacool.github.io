@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-3dc053a2.js";
+            window.path_to_searchindex_js = "searchindex-d584ea53.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-cbf67a2d.js"></script>
+        <script src="toc-dbd979a6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -214,7 +214,7 @@ functions, so it needs the <code>pbr</code> feature.</p>
 <h2 id="standalone"><a class="header" href="#standalone">Standalone</a></h2>
 <p><code>StandaloneRenderPlugin</code> draws the same batches without <code>bevy_pbr</code>: it uses its
 own camera bind group and pipeline, and finds meshes through <code>MeshAllocator</code>.
-There is no lighting, no alpha blending and no culling. It is the path to use on
+It omits lighting, alpha blending, and culling. It is the path to use on
 GPUs where the PBR pipeline is a problem (it was verified on a Mali-G715 with
 Bevy’s <code>PbrPlugin</code> disabled).</p>
 <p><em>Gradient shapes drawn with one shader pipeline, no PBR material and no lights. Run <code>cargo run --example standalone</code> to reproduce it.</em></p>
@@ -277,7 +277,7 @@ starts at the arc start and the last dash ends at the arc end.</li>
 </ul>
 <p><code>examples/sdf_dash_gallery.rs</code> shows every mode on discs, an ellipse, rounded
 rectangles and a partial arc. Two things to know: on an eccentric ellipse dashes
-are spaced by angle, not by arc length, and at a sharp rectangle corner the
+are spaced by angle (ignoring arc length), and at a sharp rectangle corner the
 dashes meet in a mitre. <code>Transform</code> scale must be <code>SdfMaterial2d::quad_scale()</code>.</p>
 <p><em>Discs, ellipses, rounded rectangles, rims, animated arcs, polygons and stars on one shared quad. Run <code>cargo run --example sdf_2d</code> to reproduce it.</em></p>
 <p><em>Dashed rims compared across <code>Off</code>, <code>Tiling</code>, <code>EndToEnd</code> and count-based snap modes. Run <code>cargo run --example sdf_dash_gallery</code> to reproduce it.</em></p>
@@ -286,7 +286,7 @@ dashes meet in a mitre. <code>Transform</code> scale must be <code>SdfMaterial2d
 <p>The crate has a <code>pbr</code> cargo feature that is on by default. It gates <code>material.rs</code>,
 <code>instanced_render.rs</code>, <code>GradMeshExtension</code> and the PBR parts of <code>GradMeshPlugin</code>.
 For a PBR-free app, switch default features off and add the mobile plugin:</p>
-<pre><code class="language-toml">bevy_gradmesh = { version = "0.3", default-features = false }
+<pre><code class="language-toml">bevy_gradmesh = { version = "0.4", default-features = false }
 </code></pre>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
 </span><span class="boring">use bevy_gradmesh::GradMeshPlugin;

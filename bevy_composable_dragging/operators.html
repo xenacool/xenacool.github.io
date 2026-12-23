@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Comprehensive guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
+        <meta name="description" content="Guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
+            window.path_to_searchindex_js = "searchindex-8337ebe3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d5fdb305.js"></script>
+        <script src="toc-ef794689.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -182,8 +182,8 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="operators"><a class="header" href="#operators">Operators</a></h1>
-<p>Operators build <code>DragSpec</code>s declaratively. They follow Figure 4 of the Dragology paper and compose freely – specs are plain data that compile into per-frame behavior.</p>
-<h2 id="state--switch-to-a-fixed-state"><a class="header" href="#state--switch-to-a-fixed-state"><code>state</code> – Switch to a Fixed State</a></h2>
+<p>Operators build <code>DragSpec</code>s declaratively. They follow Figure 4 of the Dragology paper and compose freely, since specs are plain data that compile into per-frame behavior.</p>
+<h2 id="state-switch-to-a-fixed-state"><a class="header" href="#state-switch-to-a-fixed-state"><code>state</code>: Switch to a Fixed State</a></h2>
 <p>The simplest operator: dragging switches to the given state.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -192,7 +192,7 @@
 ViewNode::circle("button", 0.3)
     .draggable(|| state(true))
 <span class="boring">}</span></code></pre>
-<h2 id="between--toggle-between-states"><a class="header" href="#between--toggle-between-states"><code>between</code> – Toggle Between States</a></h2>
+<h2 id="between-toggle-between-states"><a class="header" href="#between-toggle-between-states"><code>between</code>: Toggle Between States</a></h2>
 <p>Drag between a list of discrete states. The preview interpolates between them, and the nearest state wins on release.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -247,7 +247,7 @@ between_with([a, b, c, d], BetweenOptions::new()
 </span><span class="boring">fn main() {
 </span>BetweenOptions::new().with_sharpness(4.0)  // strong pull to nearest
 <span class="boring">}</span></code></pre>
-<h2 id="closest--pick-the-nearest-state"><a class="header" href="#closest--pick-the-nearest-state"><code>closest</code> – Pick the Nearest State</a></h2>
+<h2 id="closest-pick-the-nearest-state"><a class="header" href="#closest-pick-the-nearest-state"><code>closest</code>: Pick the Nearest State</a></h2>
 <p>Evaluate many drag specs and pick the one whose dragged node is closest to the pointer.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -274,7 +274,7 @@ closest_states_with_stickiness(
 <p>The current branch is kept until another branch is nearer to the pointer by more than the
 stickiness value. A value of zero behaves like plain <code>closest_states</code>.</p>
 <p><em>Three slots with a sticky dot. Run <code>cargo run --example stickiness --features pbr</code>.</em></p>
-<h2 id="vary--continuously-change-a-value"><a class="header" href="#vary--continuously-change-a-value"><code>vary</code> – Continuously Change a Value</a></h2>
+<h2 id="vary-continuously-change-a-value"><a class="header" href="#vary-continuously-change-a-value"><code>vary</code>: Continuously Change a Value</a></h2>
 <p>Continuously change a numeric parameter of your state as you drag.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -345,7 +345,7 @@ vary_constrained(
 )
 <span class="boring">}</span></code></pre>
 <p><em>Two knobs locked together. Run <code>cargo run --example equal_constraint --features pbr</code>.</em></p>
-<h2 id="substate--isolate-one-item-with-a-lens-the-zipper-pattern"><a class="header" href="#substate--isolate-one-item-with-a-lens-the-zipper-pattern"><code>substate</code> – Isolate One Item with a Lens (the Zipper Pattern)</a></h2>
+<h2 id="substate-isolate-one-item-with-a-lens-the-zipper-pattern"><a class="header" href="#substate-isolate-one-item-with-a-lens-the-zipper-pattern"><code>substate</code>: Isolate One Item with a Lens (the Zipper Pattern)</a></h2>
 <p><code>substate</code> is the most important operator for collections. When you drag one item in a list, grid, or graph, <code>substate</code> isolates that item’s state so the inner drag spec operates on a small value instead of the entire collection. This is called the <strong>zipper pattern</strong>: you zoom into one element, manipulate it, and zip back out.</p>
 <h3 id="why-use-substate"><a class="header" href="#why-use-substate">Why Use Substate</a></h3>
 <p><strong>1. Sibling drag factories are preserved.</strong> This is the primary benefit. Without <code>substate</code>, the preview frame strips drag factories from every node except the one being dragged. With <code>substate</code>, the library renders the full view (all nodes with their drag factories intact) and only merges the dragged node’s transform from the inner spec. The result: while dragging one item, every sibling remains fully interactive and draggable.</p>
@@ -372,7 +372,7 @@ substate(tile, closest(branches))
 <span class="boring">}</span></code></pre>
 <p>The <code>substate</code> operator’s <code>lift</code> function (the zipper) works like this:</p>
 <ol>
-<li>Render the full view via the view function – this includes all drag factories from all nodes.</li>
+<li>Render the full view via the view function, preserving drag factories on every node.</li>
 <li>Run the inner spec to get the dragged node’s new transform.</li>
 <li>Merge only that transform into the full view, leaving every other node untouched.</li>
 </ol>
@@ -403,16 +403,16 @@ substate(
 <p>The outer <code>substate</code> isolates the tile from the board. The inner <code>substate</code> unwraps the <code>Option</code> so <code>vary_constrained</code> operates on a concrete <code>TilePose</code>.</p>
 <h3 id="real-examples"><a class="header" href="#real-examples">Real Examples</a></h3>
 <ul>
-<li><strong><code>constellation</code></strong> – each star’s position is isolated via <code>substate</code>. While dragging one star, the others stay draggable and their connecting lines stretch naturally.</li>
-<li><strong><code>tactile_tessellations</code></strong> – one tile’s pose (position + rotation) is isolated. Snap branches are <code>Some(TilePose)</code> instead of full board clones. The <code>no_overlap</code> constraint scores only the dragged tile’s pose.</li>
-<li><strong><code>tactile_tessellations_3d</code></strong> – same pattern in 3D: one tile’s <code>Pose</code> isolates position and rotation on a face grid.</li>
-<li><strong><code>dag</code></strong> – an arrowhead’s target is isolated via <code>substate</code>, snapping to nodes that keep the graph acyclic.</li>
-<li><strong><code>scheduler</code></strong> – one meeting’s <code>(lane, start, end)</code> is isolated from the full schedule. While dragging one meeting, others remain interactive.</li>
+<li><strong><code>constellation</code></strong>: each star’s position is isolated via <code>substate</code>. While dragging one star, the others stay draggable and their connecting lines stretch naturally.</li>
+<li><strong><code>tactile_tessellations</code></strong>: one tile’s pose (position + rotation) is isolated. Snap branches are <code>Some(TilePose)</code> instead of full board clones. The <code>no_overlap</code> constraint scores only the dragged tile’s pose.</li>
+<li><strong><code>tactile_tessellations_3d</code></strong>: same pattern in 3D, where one tile’s <code>Pose</code> isolates position and rotation on a face grid.</li>
+<li><strong><code>dag</code></strong>: an arrowhead’s target is isolated via <code>substate</code>, snapping to nodes that keep the graph acyclic.</li>
+<li><strong><code>scheduler</code></strong>: one meeting’s <code>(lane, start, end)</code> is isolated from the full schedule. While dragging one meeting, others remain interactive.</li>
 </ul>
 <p><em>A starfield using <code>substate</code>: each star isolates its own position while connecting lines stretch and sibling stars stay draggable. Run <code>cargo run --example constellation --features gradmesh</code>.</em></p>
 <h3 id="when-not-to-use-it"><a class="header" href="#when-not-to-use-it">When Not to Use It</a></h3>
 <p>If your state IS the value you’re dragging (a single scalar, a toggle, a slider), <code>substate</code> adds unnecessary indirection. Use it when your state is a collection and you’re dragging one element.</p>
-<h2 id="drop_target--define-a-drop-zone"><a class="header" href="#drop_target--define-a-drop-zone"><code>drop_target</code> – Define a Drop Zone</a></h2>
+<h2 id="drop_target-define-a-drop-zone"><a class="header" href="#drop_target-define-a-drop-zone"><code>drop_target</code>: Define a Drop Zone</a></h2>
 <p>Mark a node as a drop target that accepts drops from other nodes.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -421,8 +421,8 @@ substate(
 ViewNode::rectangle("zone", Vec2::splat(2.0))
     .draggable(|| drop_target("dropper", dropped_state))
 <span class="boring">}</span></code></pre>
-<h2 id="react_to--react-to-external-values"><a class="header" href="#react_to--react-to-external-values"><code>react_to</code> – React to External Values</a></h2>
-<p>Rebuild the drag spec when an external value changes, such as a modifier key:</p>
+<h2 id="react_to-react-to-external-values"><a class="header" href="#react_to-react-to-external-values"><code>react_to</code>: React to External Values</a></h2>
+<p>Rebuild the drag spec when an external input changes, like a modifier key:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy_composable_dragging::ops::react_to;
@@ -433,7 +433,7 @@ ViewNode::circle("reactor", 0.3)
         |shift| if *shift { /* spec with shift */ } else { /* normal spec */ },
     ))
 <span class="boring">}</span></code></pre>
-<h2 id="button--click-without-dragging"><a class="header" href="#button--click-without-dragging"><code>button</code> – Click Without Dragging</a></h2>
+<h2 id="button-click-without-dragging"><a class="header" href="#button-click-without-dragging"><code>button</code>: Click Without Dragging</a></h2>
 <p>A node that activates on press-and-release without moving:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -442,7 +442,7 @@ ViewNode::circle("reactor", 0.3)
 ViewNode::circle("btn", 0.3)
     .draggable(|| button(clicked_state, 0.1))
 <span class="boring">}</span></code></pre>
-<h2 id="custom--full-control"><a class="header" href="#custom--full-control"><code>custom</code> – Full Control</a></h2>
+<h2 id="custom-full-control"><a class="header" href="#custom-full-control"><code>custom</code>: Full Control</a></h2>
 <p>Provide a custom compile function for complete control over drag behavior.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -454,7 +454,7 @@ ViewNode::circle("custom", 0.3)
         // ...
     }))
 <span class="boring">}</span></code></pre>
-<h2 id="during--transform-the-preview-state"><a class="header" href="#during--transform-the-preview-state"><code>during</code> – Transform the Preview State</a></h2>
+<h2 id="during-transform-the-preview-state"><a class="header" href="#during-transform-the-preview-state"><code>during</code>: Transform the Preview State</a></h2>
 <p><code>.during()</code> transforms the drop state on every frame and shows the transformed state as the preview. It is like <code>.on_drop_with()</code> but also changes what the user sees during the drag. The gap is measured from the dragged node of the transformed preview.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -468,7 +468,7 @@ closest_states(states)
         s
     })
 <span class="boring">}</span></code></pre>
-<h2 id="switch_to_state_and_follow--create-and-follow-a-new-node"><a class="header" href="#switch_to_state_and_follow--create-and-follow-a-new-node"><code>switch_to_state_and_follow</code> – Create and Follow a New Node</a></h2>
+<h2 id="switch_to_state_and_follow-create-and-follow-a-new-node"><a class="header" href="#switch_to_state_and_follow-create-and-follow-a-new-node"><code>switch_to_state_and_follow</code>: Create and Follow a New Node</a></h2>
 <p>Switch to a new state and immediately start dragging a different node in that state. Used for chaining where the dragged node changes identity.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -482,7 +482,7 @@ switch_to_state_and_follow(
 )
 <span class="boring">}</span></code></pre>
 <p><em>Tile grid with <code>drop_target</code> trash bin and toolbar items that spawn and follow a new tile via <code>switch_to_state_and_follow</code>. Run <code>cargo run --example tessellations --features pbr</code>.</em></p>
-<h2 id="follow--make-a-node-follow-the-pointer"><a class="header" href="#follow--make-a-node-follow-the-pointer"><code>follow</code> – Make a Node Follow the Pointer</a></h2>
+<h2 id="follow-make-a-node-follow-the-pointer"><a class="header" href="#follow-make-a-node-follow-the-pointer"><code>follow</code>: Make a Node Follow the Pointer</a></h2>
 <p>A simple operator that makes the dragged node follow the pointer position directly, with no snapping or targets.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -530,7 +530,7 @@ across_plane(|state, offset| {
     s
 })
 <span class="boring">}</span></code></pre>
-<h3 id="snap--step-snapping-for-value-operators"><a class="header" href="#snap--step-snapping-for-value-operators"><code>Snap</code> – Step Snapping for Value Operators</a></h3>
+<h3 id="snap-step-snapping-for-value-operators"><a class="header" href="#snap-step-snapping-for-value-operators"><code>Snap</code>: Step Snapping for Value Operators</a></h3>
 <p>A <code>Snap</code> pulls the preview onto discrete steps. The preview is pulled toward the nearest step once the value is within the snap radius, and a drop commits the exact step.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -545,13 +545,13 @@ Snap::step(0.1)
 // Snap with a custom pull radius
 Snap::step(0.5).within(0.3)
 <span class="boring">}</span></code></pre>
-<h3 id="tracked--deferred-snapping-clamping-and-fallible-value-drags"><a class="header" href="#tracked--deferred-snapping-clamping-and-fallible-value-drags"><code>Tracked</code> – Deferred Snapping, Clamping, and Fallible Value Drags</a></h3>
-<p>Value operators return a <code>Tracked&lt;S&gt;</code> that can be converted to a <code>DragSpec</code> via <code>into()</code>, or further configured before conversion:</p>
+<h3 id="tracked-deferred-snapping-clamping-and-fallible-value-drags"><a class="header" href="#tracked-deferred-snapping-clamping-and-fallible-value-drags"><code>Tracked</code>: Deferred Snapping, Clamping, and Fallible Value Drags</a></h3>
+<p>Value operators return a <code>Tracked&lt;S&gt;</code> that converts to a <code>DragSpec</code> via <code>into()</code>, or accepts further configuration first:</p>
 <ul>
-<li><code>.snap(Snap::step(0.5))</code> – pulls previews toward discrete steps; pair with <code>.snap_origin(origin)</code> / <code>.snap_origin_2d(origin)</code> (or <code>Snap::apply_from</code>) to snap onto a fixed world grid instead of relative drag deltas.</li>
-<li><code>.clamp(min, max)</code> – clamps 1D axis/angle drag deltas and reports overshoot beyond <code>[min, max]</code> as <code>frame.gap</code>, allowing bounded sliders/handles to compose cleanly with <code>closest</code> and <code>.when_far(...)</code>.</li>
-<li><code>.with_measured_gap()</code> – measures <code>frame.gap</code> from the actual rendered node position to the pointer (useful when <code>apply</code> enforces custom domain bounds).</li>
-<li><code>try_along_axis</code>, <code>try_around_axis</code>, <code>try_across_plane</code> – fallible variants accepting <code>Fn(&amp;S, V) -&gt; Option&lt;S&gt;</code> that retain the last valid state when <code>None</code> is returned and report the pointer distance as <code>gap</code>.</li>
+<li><code>.snap(Snap::step(0.5))</code>: pulls previews toward discrete steps; pair with <code>.snap_origin(origin)</code> / <code>.snap_origin_2d(origin)</code> (or <code>Snap::apply_from</code>) to snap onto a fixed world grid instead of relative drag deltas.</li>
+<li><code>.clamp(min, max)</code>: clamps 1D axis/angle drag deltas and reports overshoot beyond <code>[min, max]</code> as <code>frame.gap</code>, letting bounded sliders and handles compose with <code>closest</code> and <code>.when_far(...)</code>.</li>
+<li><code>.with_measured_gap()</code>: measures <code>frame.gap</code> from the actual rendered node position to the pointer (useful when <code>apply</code> enforces custom domain bounds).</li>
+<li><code>try_along_axis</code>, <code>try_around_axis</code>, <code>try_across_plane</code>: fallible variants accepting <code>Fn(&amp;S, V) -&gt; Option&lt;S&gt;</code> that retain the last valid state when <code>None</code> is returned and report the pointer distance as <code>gap</code>.</li>
 </ul>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -569,7 +569,7 @@ let spec = along_axis(|state: &amp;MyState, distance| {
 <span class="boring">}</span></code></pre>
 <p>Value operators are used by gizmos, curve handles, and 2D widgets for precise editing with snapping.</p>
 <p><em>Value operators (<code>along_axis</code>, <code>around_axis</code>, <code>Snap::step</code>), click <code>button</code> chips, live Shift/toggle <code>react_to</code>, and a <code>.during()</code> / <code>.on_drop_with()</code> drag aura. Run <code>cargo run --example operators_advanced --features gradmesh</code>.</em></p>
-<h2 id="paint_stroke--paint_polyline--continuous-brush-strokes"><a class="header" href="#paint_stroke--paint_polyline--continuous-brush-strokes"><code>paint_stroke</code> &amp; <code>paint_polyline</code> – Continuous Brush Strokes</a></h2>
+<h2 id="paint_stroke--paint_polyline-continuous-brush-strokes"><a class="header" href="#paint_stroke--paint_polyline-continuous-brush-strokes"><code>paint_stroke</code> &amp; <code>paint_polyline</code>: Continuous Brush Strokes</a></h2>
 <p>Accumulate world-space pointer samples from drag start to release as a single atomic transaction:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -585,8 +585,8 @@ let smooth = paint_stroke_with(
 );
 <span class="boring">}</span></code></pre>
 <p>Speculative preview frames show the full accumulated stroke while leaving <code>DragModel::state()</code> untouched until release; dropping commits once (recording one entry in <code>DragHistory</code>), and pressing <code>Escape</code> rolls back the entire stroke cleanly. Use <code>paint_polyline</code> when your stroke function computes globally from <code>(&amp;start_state, &amp;[Vec3])</code>.</p>
-<h2 id="wire_port--would_create_cycle--typed-port-dag-wiring"><a class="header" href="#wire_port--would_create_cycle--typed-port-dag-wiring"><code>wire_port</code> &amp; <code>would_create_cycle</code> – Typed-Port DAG Wiring</a></h2>
-<p>Build node-graph port wiring with type filtering, acyclicity checks, magnetic snapping, live valid-target highlighting, and click-lock tap-to-wire support:</p>
+<h2 id="wire_port--would_create_cycle-typed-port-dag-wiring"><a class="header" href="#wire_port--would_create_cycle-typed-port-dag-wiring"><code>wire_port</code> &amp; <code>would_create_cycle</code>: Typed-Port DAG Wiring</a></h2>
+<p>Build node-graph port wiring with type filtering, acyclicity checks, magnetic snapping, live valid-target overlays, and click-lock tap-to-wire:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy_composable_dragging::ops::{WireTarget, wire_port, would_create_cycle};
@@ -654,7 +654,7 @@ let node_spec = toggle_or_drag(
 </table>
 </div>
 <h2 id="chaining"><a class="header" href="#chaining">Chaining</a></h2>
-<p><code>.with_chaining()</code> lets a drag continue seamlessly after switching states:</p>
+<p><code>.with_chaining()</code> lets a drag continue directly after switching states:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy_composable_dragging::ops::closest_states;

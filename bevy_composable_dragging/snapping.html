@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Comprehensive guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
+        <meta name="description" content="Guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
+            window.path_to_searchindex_js = "searchindex-8337ebe3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d5fdb305.js"></script>
+        <script src="toc-ef794689.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -182,7 +182,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="3d-face-snapping-snapping"><a class="header" href="#3d-face-snapping-snapping">3D Face Snapping (<code>snapping</code>)</a></h1>
-<p>The <code>snapping</code> module (available with the <code>gradmesh</code> / <code>shapes-3d</code> feature) computes flush face-to-face snap placements between convex 3D polyhedra in pure geometry—no physics solver required.</p>
+<p>The <code>snapping</code> module (available with the <code>gradmesh</code> / <code>shapes-3d</code> feature) computes flush face-to-face snap placements between convex 3D polyhedra in pure geometry, without a physics solver.</p>
 <h2 id="building-a-polyhedron"><a class="header" href="#building-a-polyhedron">Building a <code>Polyhedron</code></a></h2>
 <p>Call <code>build_polyhedron(&amp;shape)</code> once per distinct <code>bevy_gradmesh::Shape</code> to extract its mesh vertices and merge coplanar adjacent triangles into planar [<code>Face</code>] polygons (with outward unit normal, center, and area):</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]

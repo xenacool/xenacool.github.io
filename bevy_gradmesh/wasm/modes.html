@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-3dc053a2.js";
+            window.path_to_searchindex_js = "searchindex-d584ea53.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-cbf67a2d.js"></script>
+        <script src="toc-dbd979a6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -187,7 +187,7 @@
 <h2 id="direct-mode"><a class="header" href="#direct-mode">Direct Mode</a></h2>
 <p>The simplest approach: build a mesh and spawn it as a Bevy entity.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
-</span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, Shape, ShapeDetail, dual_directional};
+</span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, Shape, ShapeDetail, Style};
 </span><span class="boring">fn main() {}
 </span>fn spawn_sphere(
     mut commands: Commands,
@@ -195,16 +195,19 @@
     mut materials: ResMut&lt;Assets&lt;GradMeshMaterial&gt;&gt;,
 ) {
     let mesh = meshes.add(Shape::sphere(1.0, ShapeDetail::Medium).build());
-    let mat = materials.add(dual_directional(
-        [0.6, 0.4, 0.3], [0.96, 0.8, 0.69], [0.0, 1.0, 0.0]
-    ));
+    let mat = Style::dual_directional(
+        Color::srgb(0.6, 0.4, 0.3),
+        Color::srgb(0.96, 0.8, 0.69),
+        Vec3::Y,
+    )
+    .build_material(&amp;mut materials);
     commands.spawn((Mesh3d(mesh), MeshMaterial3d(mat)));
 }</code></pre>
 <p><strong>Best for</strong>: Static scenes with a few shapes.</p>
 <h2 id="immediate-mode"><a class="header" href="#immediate-mode">Immediate Mode</a></h2>
 <p>Per-frame draw/dispose pattern using <code>ImmediateRecorder</code>. Supports push/pop state stacking and billboarding.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
-</span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, ImmediateRecorder, ShapeDetail, imm_opaque};
+</span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, ImmediateRecorder, Shape, ShapeDetail, Style};
 </span><span class="boring">fn main() {}
 </span>#[derive(Resource)]
 struct Recorder(ImmediateRecorder);
@@ -220,13 +223,12 @@ fn draw_frame(
 
     recorder.push_state();
     recorder.set_position(Vec3::new(1.0, 0.0, 0.0));
-    recorder.sphere(
+    recorder.draw(
         &amp;mut commands,
         &amp;mut meshes,
         &amp;mut materials,
-        0.5,
-        ShapeDetail::Medium,
-        imm_opaque(1.0, 0.0, 0.0),
+        &amp;Shape::sphere(0.5, ShapeDetail::Medium),
+        Style::opaque(Color::srgb(1.0, 0.0, 0.0)).build(),
     );
     recorder.pop_state();
 }</code></pre>
@@ -235,7 +237,7 @@ fn draw_frame(
 <h2 id="retained-mode"><a class="header" href="#retained-mode">Retained Mode</a></h2>
 <p>Persistent shapes managed by handle. Create once, update per-frame.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
-</span><span class="boring">use bevy_gradmesh::{GradMeshHandle, RetainedWorld, ShapeDetail};
+</span><span class="boring">use bevy_gradmesh::{GradMeshHandle, RetainedWorld, Shape, ShapeDetail};
 </span><span class="boring">fn main() {}
 </span>#[derive(Resource)]
 struct Scene {
@@ -243,10 +245,11 @@ struct Scene {
     ball: GradMeshHandle,
 }
 
-fn setup(mut commands: Commands, mut meshes: ResMut&lt;Assets&lt;Mesh&gt;&gt;) {
+fn setup(mut commands: Commands) {
     let mut world = RetainedWorld::new();
-    let ball = world.sphere(
-        &amp;mut commands, &amp;mut meshes, Vec3::ZERO, 1.0, ShapeDetail::Medium,
+    let ball = world.spawn(
+        Shape::sphere(1.0, ShapeDetail::Medium),
+        Transform::IDENTITY,
         [1.0, 0.0, 0.0, 1.0],
     );
     commands.insert_resource(Scene { world, ball });
@@ -261,7 +264,7 @@ fn update(mut scene: ResMut&lt;Scene&gt;, time: Res&lt;Time&gt;) {
 <h2 id="batched-mode"><a class="header" href="#batched-mode">Batched Mode</a></h2>
 <p>Groups instances into batches for GPU instancing - thousands of shapes in far fewer draw calls.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
-</span><span class="boring">use bevy_gradmesh::{AppearanceSnapshot, BatchRecorder, ShapeDetail};
+</span><span class="boring">use bevy_gradmesh::{AppearanceSnapshot, BatchRecorder, Shape, ShapeDetail};
 </span><span class="boring">fn main() {}
 </span>#[derive(Resource)]
 struct Recorder(BatchRecorder);
@@ -273,6 +276,7 @@ fn draw_frame(
 ) {
     let recorder = &amp;mut recorder.0;
     recorder.begin();
+    let sphere = Shape::sphere(0.3, ShapeDetail::Medium);
 
     for i in 0..100 {
         recorder.set_position(Vec3::new(
@@ -286,7 +290,7 @@ fn draw_frame(
             AppearanceSnapshot::color_pulse(1.0, i as f32 / 100.0)
         );
 
-        recorder.sphere(0.3, ShapeDetail::Medium, [1.0, 0.0, 0.0, 1.0]);
+        recorder.draw(&amp;sphere, [1.0, 0.0, 0.0, 1.0]);
     }
 
     recorder.end();

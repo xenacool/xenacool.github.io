@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-3dc053a2.js";
+            window.path_to_searchindex_js = "searchindex-d584ea53.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-cbf67a2d.js"></script>
+        <script src="toc-dbd979a6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -186,11 +186,11 @@
 <p>Add <code>bevy_gradmesh</code> to your <code>Cargo.toml</code>:</p>
 <pre><code class="language-toml">[dependencies]
 bevy = "0.20"
-bevy_gradmesh = "0.3"
+bevy_gradmesh = "0.4"
 </code></pre>
 <h2 id="your-first-shape"><a class="header" href="#your-first-shape">Your First Shape</a></h2>
 <pre class="playground"><code class="language-rust">use bevy::prelude::*;
-use bevy_gradmesh::{GradMeshMaterial, GradMeshPlugin, Shape, ShapeDetail, dual_directional};
+use bevy_gradmesh::{GradMeshMaterial, GradMeshPlugin, Shape, ShapeDetail, Style};
 
 fn main() {
     App::new()
@@ -218,11 +218,12 @@ fn setup(
     let mesh = meshes.add(Shape::sphere(1.0, ShapeDetail::Medium).build());
 
     // Create a dual-directional gradient material
-    let mat = materials.add(dual_directional(
-        [0.6, 0.4, 0.3],  // dark color
-        [0.96, 0.8, 0.69], // light color
-        [0.0, 1.0, 0.0],   // gradient direction (up)
-    ));
+    let mat = Style::dual_directional(
+        Color::srgb(0.6, 0.4, 0.3),   // dark color
+        Color::srgb(0.96, 0.8, 0.69), // light color
+        Vec3::Y,                      // gradient direction (up)
+    )
+    .build_material(&amp;mut materials);
 
     // Spawn the shape
     commands.spawn((Mesh3d(mesh), MeshMaterial3d(mat)));
@@ -239,7 +240,7 @@ fn setup(
 <p>The <code>pbr</code> feature is on by default and enables the lit 3D backends (<code>GradMeshMaterial</code> and the instanced
 PBR pipeline). Turn it off for PBR-free builds:</p>
 <pre><code class="language-toml">[dependencies]
-bevy_gradmesh = { version = "0.3", default-features = false }
+bevy_gradmesh = { version = "0.4", default-features = false }
 </code></pre>
 <p>These examples run without <code>pbr</code> (<code>cargo run --example &lt;name&gt; --no-default-features</code>): <code>mix_spaces</code>,
 <code>curves</code>, <code>polyline</code>, <code>arbitrary_shapes</code>, <code>gradient_2d</code>, <code>sdf_2d</code>, <code>sdf_dash_gallery</code>, <code>sdf_lerp</code>,
@@ -257,9 +258,10 @@ bevy_gradmesh = { version = "0.3", default-features = false }
 }</code></pre>
 <h2 id="next-steps"><a class="header" href="#next-steps">Next Steps</a></h2>
 <ul>
+<li>Upgrading from <code>0.3</code>? Read the <a href="./migration.html">0.3 to 0.4 Migration Guide</a></li>
 <li>Learn about all available <a href="./shapes.html">Shapes</a></li>
 <li>Explore <a href="./styles.html">Styles &amp; Materials</a></li>
-<li>Choose a <a href="./modes.html">Rendering Mode</a> for your use case</li>
+<li>Choose a <a href="./modes.html">Rendering Mode</a> for your scene</li>
 </ul>
 
                     </main>
@@ -270,7 +272,7 @@ bevy_gradmesh = { version = "0.3", default-features = false }
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="shapes.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="migration.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -284,7 +286,7 @@ bevy_gradmesh = { version = "0.3", default-features = false }
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="shapes.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="migration.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>

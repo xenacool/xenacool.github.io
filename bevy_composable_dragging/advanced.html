@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="Comprehensive guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
+        <meta name="description" content="Guide to using bevy_composable_dragging for declarative, composable dragging in Bevy">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-fcd8286b.js";
+            window.path_to_searchindex_js = "searchindex-8337ebe3.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d5fdb305.js"></script>
+        <script src="toc-ef794689.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -294,7 +294,7 @@ ViewNode::circle("item", 0.3).draggable(|| {
 <p>The <code>Chaining</code> struct controls which node and spec continue the drag:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>use bevy_composable_dragging::behavior::Chaining;
+</span>use bevy_composable_dragging::Chaining;
 
 Chaining::&lt;MyState&gt;::new()
     .dragging("new_node")
@@ -367,7 +367,7 @@ fn handle_undo(
 <span class="boring">}</span></code></pre>
 <p>Use <code>history.checkpoint(&amp;mut model, next_state)</code> (or <code>history.record_transition(before, after)</code>) to record non-drag mutations onto the same stack.</p>
 <h2 id="touch-ergonomics--multi-touch-handoff-touchconfig"><a class="header" href="#touch-ergonomics--multi-touch-handoff-touchconfig">Touch Ergonomics &amp; Multi-Touch Handoff (<code>TouchConfig</code>)</a></h2>
-<p>Configure touch hit-slop inflation (world units and/or logical pixels — leaving mouse precision untouched) and automatic cancellation when a second finger lands for camera pinch/pan gestures:</p>
+<p>Configure touch hit-slop inflation in world units or logical pixels (leaving mouse precision untouched), plus automatic cancellation when a second finger lands for camera pinch/pan gestures:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy_composable_dragging::{DraggablePlugin, TouchConfig};
@@ -387,28 +387,28 @@ DraggablePlugin::new(initial, view).with_touch_config(
 <h2 id="programmatic--headless-model-api"><a class="header" href="#programmatic--headless-model-api">Programmatic &amp; Headless Model API</a></h2>
 <p>Drive or inspect <code>DragModel&lt;S&gt;</code> directly from Bevy systems or headless tests without a window or GPU:</p>
 <ul>
-<li><strong>Lifecycle events (<code>DragLifecycleEvent&lt;S&gt;</code>):</strong> peek pending <code>Started</code>, <code>Committed</code>, and <code>Cancelled</code> events with <code>model.events()</code> (used by <code>DragHistoryPlugin</code>) or drain them with <code>model.take_events()</code>.</li>
+<li><strong>Lifecycle events (<code>DragLifecycleEvent&lt;S&gt;</code>):</strong> peek pending events with <code>model.events()</code> (used by <code>DragHistoryPlugin</code>) or drain them with <code>model.drain_events()</code>. Each event carries <code>{ node, before, kind }</code> where <code>kind</code> is <code>DragLifecycleKind::{Started, Committed { after, chained }, Cancelled}</code>.</li>
 <li><strong>Non-drag mutations (<code>patch_state</code>):</strong> mutate external fields in-place via <code>model.patch_state(|s| ...)</code> without cancelling an active drag or triggering a full transition tween.</li>
 <li><strong>Headless gestures:</strong> <code>model.begin_drag(id, point)</code>, <code>model.update_drag(point)</code>, <code>model.commit_drag()</code>, and <code>model.cancel_drag()</code> exercise the exact same drag state machine used by pointer input.</li>
 </ul>
 <h2 id="render-quantization-renderconfig"><a class="header" href="#render-quantization-renderconfig">Render Quantization (<code>RenderConfig</code>)</a></h2>
 <p>When using <code>gradmesh</code>, insert or configure the <code>RenderConfig</code> resource to tune mesh/material quantization:</p>
 <ul>
-<li><code>morph_steps</code> (default <code>32.0</code>): quantization buckets for <code>Shape::lerp</code> morphing — higher values give smoother morphs at the cost of more distinct cached meshes.</li>
+<li><code>morph_steps</code> (default <code>32.0</code>): quantization buckets for <code>Shape::lerp</code> morphing; higher counts give smoother morphs at the cost of more distinct cached meshes.</li>
 <li><code>alpha_steps</code> (default <code>16.0</code>): quantization buckets for opacity fades on gradient materials.</li>
 <li><code>gradient_shade</code> (default <code>0.35</code>): bottom shade factor for nodes that specify a flat color without an explicit <code>Style</code>.</li>
 </ul>
 <h2 id="performance"><a class="header" href="#performance">Performance</a></h2>
 <ul>
-<li>Views are plain data – no ECS overhead for speculative evaluation</li>
-<li>Geometry morphing is quantized to 32 steps</li>
-<li><code>Looks</code> pools <code>StandardMaterial</code>, <code>ColorMaterial</code>, <code>GradMeshMaterial2d</code>, and <code>SdfMaterial2d</code> with weak <code>AssetId</code> caches alongside <code>GradMeshMaterialPool</code>, deduplicating identical materials while still letting Bevy free unused assets cleanly on despawn</li>
-<li><code>sync_nodes</code> pools scene-free entities internally to avoid spawn/despawn churn in dynamic views</li>
-<li>A heightmap is two flat buffers, so a copy is two memory copies and an edit names only the chunks it reaches</li>
-<li>Gizmo handles use a dedicated render layer for fast picking</li>
+<li>Views are plain data, incurring zero ECS overhead for speculative evaluation.</li>
+<li>Geometry morphing is quantized to 32 steps.</li>
+<li><code>Looks</code> pools <code>StandardMaterial</code>, <code>ColorMaterial</code>, <code>GradMeshMaterial2d</code>, and <code>SdfMaterial2d</code> with weak <code>AssetId</code> caches alongside <code>GradMeshMaterialPool</code>, deduplicating identical materials while still letting Bevy free unused assets cleanly on despawn.</li>
+<li><code>sync_nodes</code> pools scene-free entities internally to avoid spawn/despawn churn in changing views.</li>
+<li>A heightmap is two flat buffers, so a copy is two memory copies and an edit names only the chunks it reaches.</li>
+<li>Gizmo handles use a dedicated render layer for fast picking.</li>
 </ul>
 <h2 id="differences-from-dragology"><a class="header" href="#differences-from-dragology">Differences from Dragology</a></h2>
-<p>The port aims to be faithful to the operators and behavior of Dragology. These differences are deliberate:</p>
+<p>This port stays faithful to the operators and behavior of Dragology. These differences are deliberate:</p>
 <ul>
 <li><strong>Solver.</strong> Dragology minimizes with COBYLA. The only COBYLA crate for Rust declares no license, so <code>vary</code> uses a Nelder-Mead search with a penalty stage instead (<code>src/solver.rs</code>). It reproduces the cases of Dragology’s <code>optimization.test.ts</code> that are ported into the unit tests, including equality lines and a pin on a fixed distance from a point. It is meant for the one to three parameters that drags vary; with many parameters or hard curved constraints COBYLA may do better.</li>
 <li><strong><code>between</code> drop rule.</strong> Dragology drops onto the target nearest the pointer. The default here drops onto the target with the largest blend weight; <code>DropRule::NearestTarget</code> selects Dragology’s rule.</li>
@@ -416,9 +416,9 @@ DraggablePlugin::new(initial, view).with_touch_config(
 <li><strong><code>with_overlay</code>.</strong> The overlay is a list of ordinary non-draggable nodes, in the <code>overlay-</code> namespace, instead of SVG. There is no tree view or overlay visualization of operators.</li>
 <li><strong><code>with_chaining</code></strong> and the chaining of <code>with_snap_radius_options</code> need a state that can be compared with <code>PartialEq</code>, because Dragology compares drop and start state with deep equality.</li>
 <li><strong><code>substate</code></strong> previews keep all nodes draggable. The inner spec focuses on one node (a zipper over the view), merging its transform into the full view while preserving every sibling’s drag factory.</li>
-<li><strong><code>tactile_tessellations</code>.</strong> A new tile starts at its palette item instead of the canvas origin, the dragged tile is raised by the spec instead of through a z-index from the dragged id, the center of the tile follows the pointer by resetting the grab offset (Dragology’s <code>withInitContext({ anchorPos })</code>), and the outline of a polygon is a larger polygon behind it. Snap candidates, the overlap test, rotation along the shortest arc, <code>when_far</code> and the trash bin behave as in the original.</li>
-<li><strong>3D drag spaces and gizmos are additions.</strong> Dragology drags in the plane of the page. Here a drag resolves the pointer in a <code>DragSpace</code> (plane, axis or camera-facing plane), operators work on world positions and <code>Transform</code>s, nodes are picked by oriented bounds, and the value operators and <code>Gizmo</code> build on that. <code>Geometry::Grad</code> takes any <code>bevy_gradmesh</code> shape where Dragology draws SVG elements; text, filters and drop shadows have no counterpart.</li>
-<li><strong>Blending of different point counts.</strong> Dragology morphs paths with different segment counts; <code>bevy_gradmesh</code> 0.3 resamples polygons of different lengths in <code>Shape::lerp</code>, so tiles that change their number of sides morph here too. Shapes of different kinds still come from the nearer state.</li>
+<li><strong><code>tactile_tessellations</code>.</strong> A new tile starts at its palette item instead of the canvas origin, and the spec lifts the dragged tile instead of using a z-index from the dragged id. Resetting the grab offset (Dragology’s <code>withInitContext({ anchorPos })</code>) keeps the tile center under the pointer, while polygon outlines draw as a larger polygon behind it. Snap candidates, the overlap test, rotation along the shortest arc, <code>when_far</code> and the trash bin behave as in the original.</li>
+<li><strong>3D drag spaces and gizmos are additions.</strong> Dragology drags in the plane of the page. Here a drag resolves the pointer in a <code>DragSpace</code> (plane, axis or camera-facing plane), operators work on world positions and <code>Transform</code>s, nodes are picked by oriented bounds, and the value operators and <code>Gizmo</code> build on that. <code>Geometry::Grad</code> takes any <code>bevy_gradmesh</code> shape where Dragology renders SVG elements; text, filters and drop shadows have no counterpart.</li>
+<li><strong>Blending of different point counts.</strong> Dragology morphs paths with different segment counts; <code>bevy_gradmesh</code> 0.4 resamples polygons of different lengths in <code>Shape::lerp</code>, so tiles that change their number of sides morph here too. Shapes of different kinds still come from the nearer state.</li>
 <li><strong>Not ported:</strong> the SVG and React layer, the tree and path utilities, the studio and benchmark pages, <code>amb</code> (a helper of the demos), and the studio demos nodes and noodles, sticky notes, twisted trees, animate algebra and the spec designer.</li>
 </ul>
 <p>The test cases of Dragology’s <code>closest.test.tsx</code>, <code>userOps.test.tsx</code>, <code>math/delaunay.test.ts</code>, <code>math/natural-neighbor.test.ts</code> and <code>math/optimization.test.ts</code> are ported into the unit tests of <code>closest</code>, <code>custom</code>, <code>weights</code> and the solver.</p>
@@ -481,7 +481,7 @@ DraggablePlugin::new(initial, view).with_touch_config(
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="migrating.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="migrating-0.4.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -495,7 +495,7 @@ DraggablePlugin::new(initial, view).with_touch_config(
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="migrating.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="migrating-0.4.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>

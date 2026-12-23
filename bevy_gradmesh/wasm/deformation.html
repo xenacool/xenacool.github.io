@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-3dc053a2.js";
+            window.path_to_searchindex_js = "searchindex-d584ea53.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-cbf67a2d.js"></script>
+        <script src="toc-dbd979a6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -221,7 +221,7 @@
 <p><em>Wobble, pulse and morph compared against static originals. Run <code>cargo run --example deformation</code> to reproduce it.</em></p>
 <h2 id="using-with-batchrecorder"><a class="header" href="#using-with-batchrecorder">Using with BatchRecorder</a></h2>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
-</span><span class="boring">use bevy_gradmesh::{BatchRecorder, DeformationParams, ShapeDetail};
+</span><span class="boring">use bevy_gradmesh::{BatchRecorder, DeformationParams, Shape, ShapeDetail};
 </span><span class="boring">fn main() {}
 </span>#[derive(Resource)]
 struct Recorder(BatchRecorder);
@@ -238,7 +238,7 @@ fn draw(
         DeformationParams::wobble(0.15, 3.0, 0.0)
     );
     recorder.set_position(Vec3::ZERO);
-    recorder.sphere(0.5, ShapeDetail::Medium, [1.0, 0.0, 0.0, 1.0]);
+    recorder.draw(&amp;Shape::sphere(0.5, ShapeDetail::Medium), [1.0, 0.0, 0.0, 1.0]);
 
     recorder.end();
     recorder.render_batches(&amp;mut commands, meshes, None);

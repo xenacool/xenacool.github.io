@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-3dc053a2.js";
+            window.path_to_searchindex_js = "searchindex-d584ea53.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-cbf67a2d.js"></script>
+        <script src="toc-dbd979a6.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -182,11 +182,11 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="introduction"><a class="header" href="#introduction">Introduction</a></h1>
-<p>BevyGradmesh is a procedural mesh generation library for <a href="https://bevyengine.org/">Bevy</a> that provides clean APIs for creating 3D primitives with gradient shading, inspired by Freya Holmér’s work.</p>
+<p>BevyGradmesh is a procedural mesh generation library for <a href="https://bevyengine.org/">Bevy</a>. It builds 2D and 3D primitives at runtime with gradient shading inspired by Freya Holmér’s work.</p>
 <h2 id="what-it-solves"><a class="header" href="#what-it-solves">What It Solves</a></h2>
-<p>Instead of manually creating mesh assets for every shape, BevyGradmesh generates watertight geometry at runtime with proper normals and UVs. Combined with dual-directional gradient materials, you get stylized 3D-looking characters and objects without any external assets.</p>
+<p>BevyGradmesh generates watertight geometry at runtime with outward normals and UVs, so you can build stylized characters, props, terrain, and UI shapes without external mesh files. Pair those meshes with dual-directional or radial gradient materials to get shaded 3D forms out of the box.</p>
 <p><em>Every procedural primitive with dual-directional gradient shading. Run <code>cargo run --example shapes</code> to reproduce it.</em></p>
-<h2 id="key-concepts"><a class="header" href="#key-concepts">Key Concepts</a></h2>
+<h2 id="core-concepts"><a class="header" href="#core-concepts">Core Concepts</a></h2>
 <ul>
 <li><strong>Shapes</strong>: Procedural primitives (spheres, cuboids, cylinders, etc.) generated at runtime</li>
 <li><strong>Styles</strong>: Gradient materials with dual-directional or dual-radial shading</li>
@@ -201,11 +201,11 @@
 <li><strong>Performance-first</strong>: GPU instancing and dirty tracking minimize draw calls</li>
 <li><strong>Flexible</strong>: Multiple rendering modes for different patterns</li>
 </ol>
-<h2 id="key-terms"><a class="header" href="#key-terms">Key Terms</a></h2>
+<h2 id="glossary"><a class="header" href="#glossary">Glossary</a></h2>
 <ul>
 <li><strong>Gradient direction</strong>: A 3D vector defining which axis the gradient runs along. Vertices on one side of the shape get the dark color; vertices on the opposite side get the light color.</li>
 <li><strong>OKLAB</strong>: A color space designed so that equal distances correspond to equal perceived color differences. Gradients in OKLAB look smoother and more natural than linear RGB interpolation. OKLCH is the same space in polar form (lightness, chroma, hue), so blends sweep around the hue wheel.</li>
-<li><strong>Blend mode</strong>: How a shape’s color combines with what’s behind it. Common modes include <em>opaque</em> (solid, no transparency), <em>transparent</em> (alpha-blended), <em>additive</em> (colors add together, creating a glow effect), <em>multiplicative</em> (colors multiply, darkening the result), <em>screen</em> (the opposite of multiply, lightening the result), and <em>dither</em> (uses a pattern to simulate intermediate alpha levels).</li>
+<li><strong>Blend mode</strong>: Controls how a shape’s color combines with what sits behind it. Modes include <em>opaque</em> (solid), <em>transparent</em> (alpha-blended), <em>additive</em> (adds light for glow), <em>multiplicative</em> (darkens), <em>screen</em> (lightens), and <em>dither</em> (uses a Bayer pattern for order-independent translucency).</li>
 <li><strong>PBR (Physically-Based Rendering)</strong>: A shading model that simulates how light interacts with real-world materials. Parameters include <em>roughness</em> (how smooth or rough a surface is), <em>metallicity</em> (whether a surface is metallic or dielectric), and <em>emissive</em> (light the material emits on its own, like a glowing screen).</li>
 <li><strong>Detail level</strong>: Controls the number of vertices and triangles in a generated mesh. Higher detail produces smoother curves but uses more GPU memory and processing.</li>
 </ul>
@@ -216,6 +216,7 @@
 <tr><th>bevy_gradmesh</th><th>Bevy</th><th>Rust</th></tr>
 </thead>
 <tbody>
+<tr><td>0.4.x</td><td>0.20</td><td>1.87+</td></tr>
 <tr><td>0.3.x</td><td>0.20</td><td>1.87+</td></tr>
 </tbody>
 </table>
