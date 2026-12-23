@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d584ea53.js";
+            window.path_to_searchindex_js = "searchindex-5a2e84a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-dbd979a6.js"></script>
+        <script src="toc-1cdf9cea.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -276,14 +276,14 @@ fn setup(
 <li><strong><code>GradMeshPlugin</code></strong> - Registers the custom material and mesh cache with Bevy.</li>
 </ol>
 <h2 id="features-and-examples"><a class="header" href="#features-and-examples">Features and Examples</a></h2>
-<p>The <code>pbr</code> feature is on by default and enables the lit 3D backends (<code>GradMeshMaterial</code> and the instanced
-PBR pipeline). Turn it off for PBR-free builds:</p>
+<p>The <code>pbr</code> and <code>path-ops</code> features are on by default. <code>pbr</code> enables the lit 3D backends (<code>GradMeshMaterial</code> and the instanced
+PBR pipeline), and <code>path-ops</code> enables 2D boolean path clipping, stroke expansion, and polygon offsetting (<code>path_ops</code>). Turn them off for minimal PBR-free builds:</p>
 <pre><code class="language-toml">[dependencies]
 bevy_gradmesh = { version = "0.4", default-features = false }
 </code></pre>
-<p>These examples run without <code>pbr</code> (<code>cargo run --example &lt;name&gt; --no-default-features</code>): <code>mix_spaces</code>,
+<p>These examples run without default features (<code>cargo run --example &lt;name&gt; --no-default-features</code>): <code>mix_spaces</code>,
 <code>curves</code>, <code>polyline</code>, <code>arbitrary_shapes</code>, <code>gradient_2d</code>, <code>sdf_2d</code>, <code>sdf_dash_gallery</code>, <code>sdf_lerp</code>,
-<code>lerp_2d</code> and <code>standalone</code>. The others need <code>pbr</code>, which Cargo enables by default.</p>
+<code>lerp_2d</code> and <code>standalone</code>. <code>path_booleans</code> and <code>path_stroke_offset</code> need <code>path-ops</code> (no <code>pbr</code> required). The others need <code>pbr</code>, which Cargo enables by default.</p>
 <h2 id="detail-levels"><a class="header" href="#detail-levels">Detail Levels</a></h2>
 <p>Control mesh resolution with <code>ShapeDetail</code>:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy_gradmesh::{Shape, ShapeDetail};
@@ -1693,6 +1693,90 @@ fn animate_curve(
 <li><strong>Data visualization</strong>: Plot 3D data as connected tubes</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="2d-path-booleans-stroke-expansion--offsetting"><a class="header" href="#2d-path-booleans-stroke-expansion--offsetting">2D Path Booleans, Stroke Expansion &amp; Offsetting</a></h1>
+<p>The <code>path-ops</code> feature (enabled by default) provides general-purpose 2D boolean clipping, stroke expansion, and polygon offsetting on arbitrary polylines and Bezier outlines. Every operation returns editable <code>Polygon2d</code> contours (a counter-clockwise outer ring and clockwise hole rings) that convert directly into flat 2D meshes or extruded 3D shapes.</p>
+<h2 id="building-paths-with-path2d"><a class="header" href="#building-paths-with-path2d">Building Paths with <code>Path2d</code></a></h2>
+<p><code>Path2d</code> holds one or more open or closed subpaths made of straight segments (<code>line_to</code>), quadratic Beziers (<code>quad_to</code>), and cubic Beziers (<code>cubic_to</code>). You can also build one from an existing vertex slice (<code>Path2d::from_points</code>) or from a <code>Polygon2d</code> (<code>Path2d::from_polygon</code>).</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy::math::Vec2;
+use bevy_gradmesh::path_ops::Path2d;
+
+let mut leaf = Path2d::new();
+leaf.move_to(Vec2::new(0.0, -40.0))
+    .cubic_to(
+        Vec2::new(50.0, -20.0),
+        Vec2::new(50.0, 20.0),
+        Vec2::new(0.0, 40.0),
+    )
+    .cubic_to(
+        Vec2::new(-50.0, 20.0),
+        Vec2::new(-50.0, -20.0),
+        Vec2::new(0.0, -40.0),
+    )
+    .close();
+<span class="boring">}</span></code></pre>
+<p>When passed to boolean, stroke, or offset functions, curves are adaptively flattened using De Casteljau subdivision so every chord stays within your <code>tolerance</code> of the exact curve.</p>
+<h2 id="boolean-clipping-union-intersect-subtract-xor-divide"><a class="header" href="#boolean-clipping-union-intersect-subtract-xor-divide">Boolean Clipping (<code>Union</code>, <code>Intersect</code>, <code>Subtract</code>, <code>Xor</code>, <code>Divide</code>)</a></h2>
+<p>Use <code>boolean_paths</code> on <code>Path2d</code> inputs or <code>boolean_polygons</code> directly on <code>&amp;[Polygon2d]</code>:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_gradmesh::path_ops::{BoolOp, FillRule, boolean_paths};
+use bevy_gradmesh::ShapeDetail;
+
+let pieces = boolean_paths(&amp;path_a, &amp;path_b, BoolOp::Divide, FillRule::NonZero, 0.5)?;
+for poly in &amp;pieces {
+    // Editable vertices: poly.outer (CCW) and poly.holes (CW).
+    let mesh_2d = poly.to_shape(ShapeDetail::Low).build_2d();
+    let mesh_3d = poly.to_extruded_shape(0.5, 0.0, ShapeDetail::Low).build();
+}
+<span class="boring">}</span></code></pre>
+<ul>
+<li><code>BoolOp::Union</code>: combines <code>A</code> and <code>B</code> into a single non-overlapping set of polygons.</li>
+<li><code>BoolOp::Intersect</code>: keeps only the overlapping interior of <code>A</code> and <code>B</code>.</li>
+<li><code>BoolOp::Subtract</code>: removes <code>B</code> from <code>A</code> (<code>A \ B</code>).</li>
+<li><code>BoolOp::Xor</code>: keeps regions inside <code>A</code> or <code>B</code>, excluding their overlap.</li>
+<li><code>BoolOp::Divide</code>: splits <code>A ∪ B</code> into all non-empty disjoint pieces (<code>A \ B</code>, <code>A ∩ B</code>, <code>B \ A</code>) from a single snapped overlay graph, so shared edges line up with zero gaps.</li>
+<li><code>normalize_path</code>: resolves self-intersections in a single <code>Path2d</code> under <code>FillRule::EvenOdd</code> or <code>FillRule::NonZero</code>.</li>
+</ul>
+<p>Run <code>cargo run --example path_booleans</code> to see all five operations animated live on two sweeping cubic Bezier shapes.</p>
+<h2 id="expanding-strokes"><a class="header" href="#expanding-strokes">Expanding Strokes</a></h2>
+<p><code>expand_stroke</code> turns any open or closed <code>Path2d</code> into filled, non-self-intersecting <code>Polygon2d</code> contours. Closed loops produce an outer ring with an inner hole ring.</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_gradmesh::path_ops::{LineCap, LineJoin, StrokeOptions, expand_stroke};
+
+let stroke = expand_stroke(
+    &amp;curve,
+    StrokeOptions::new(16.0)
+        .with_caps(LineCap::Round)
+        .with_join(LineJoin::Miter(4.0))
+        .with_tolerance(0.25),
+)?;
+<span class="boring">}</span></code></pre>
+<ul>
+<li><strong>Caps (open subpaths):</strong> <code>LineCap::Butt</code>, <code>LineCap::Round</code>, <code>LineCap::Square</code> (can be set independently via <code>with_start_cap</code> and <code>with_end_cap</code>).</li>
+<li><strong>Joins:</strong> <code>LineJoin::Bevel</code>, <code>LineJoin::Miter(limit)</code> (falls back to bevel on sharp spikes beyond <code>limit &gt;= 1.0</code>), <code>LineJoin::Round</code>.</li>
+</ul>
+<h2 id="offsetting-polygons"><a class="header" href="#offsetting-polygons">Offsetting Polygons</a></h2>
+<p><code>offset_polygons</code> and <code>offset_path</code> inflate (<code>delta &gt; 0.0</code>) or deflate (<code>delta &lt; 0.0</code>) closed contours, automatically resolving self-intersections, pinch-off splits, and hole merges.</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_gradmesh::path_ops::{LineJoin, OffsetOptions, offset_polygons};
+
+let inflated = offset_polygons(&amp;polys, 12.0, OffsetOptions::new(LineJoin::Round))?;
+let deflated = offset_polygons(&amp;polys, -8.0, OffsetOptions::new(LineJoin::Miter(4.0)))?;
+<span class="boring">}</span></code></pre>
+<p>Deflating past a polygon’s inradius returns an empty <code>Vec</code> cleanly. Run <code>cargo run --example path_stroke_offset</code> to compare all cap styles, join styles, closed-loop stroke rings, concentric inflation, pinch-off deflation, and holed polygon offsetting.</p>
+<h2 id="input-validation"><a class="header" href="#input-validation">Input Validation</a></h2>
+<p>All functions return <code>Result&lt;Vec&lt;Polygon2d&gt;, PathOpError&gt;</code>:</p>
+<ul>
+<li><code>PathOpError::NonFinite</code>: a vertex coordinate or offset distance is <code>NaN</code> or infinite.</li>
+<li><code>PathOpError::InvalidTolerance</code>: <code>tolerance &lt;= 0.0</code> or non-finite.</li>
+<li><code>PathOpError::InvalidWidth</code>: <code>width &lt; 0.0</code> or non-finite.</li>
+<li><code>PathOpError::InvalidMiterLimit</code>: <code>limit &lt; 1.0</code> or non-finite.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="deformation"><a class="header" href="#deformation">Deformation</a></h1>
 <p>Vertex shader deformation enables runtime shape animation without CPU mesh regeneration.</p>
 <h2 id="deformation-types"><a class="header" href="#deformation-types">Deformation Types</a></h2>
@@ -2119,6 +2203,8 @@ app.update();
 <tr><td><code>arbitrary_shapes</code></td><td>Custom polygons with per-vertex colors, star shapes, annular rings, pie-slice wedges, and the side profiles of tapered cylinders</td></tr>
 <tr><td><code>lerp</code></td><td>Six animated shape morphs: disc↔star, rectangle↔ring, polygon↔disc rim, ring↔disc, disc rim↔rectangle, wedge↔disc</td></tr>
 <tr><td><code>lerp_2d</code></td><td>2D flat shape morphing via <code>Shape::lerp</code> and <code>Mesh2d</code> without PBR</td></tr>
+<tr><td><code>path_booleans</code></td><td>Animated cubic-Bezier 2D boolean clipping (<code>Union</code>, <code>Intersect</code>, <code>Subtract</code>, <code>Xor</code>, and exploded <code>Divide</code>) rendered as <code>Mesh2d</code></td></tr>
+<tr><td><code>path_stroke_offset</code></td><td><code>expand_stroke</code> caps/joins/closed rings and <code>offset_polygons</code> concentric inflate, pinch-off deflate, and holed polygon offsetting</td></tr>
 </tbody>
 </table>
 </div>

@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-d584ea53.js";
+            window.path_to_searchindex_js = "searchindex-5a2e84a6.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-dbd979a6.js"></script>
+        <script src="toc-1cdf9cea.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -238,14 +238,14 @@ fn setup(
 <li><strong><code>GradMeshPlugin</code></strong> - Registers the custom material and mesh cache with Bevy.</li>
 </ol>
 <h2 id="features-and-examples"><a class="header" href="#features-and-examples">Features and Examples</a></h2>
-<p>The <code>pbr</code> feature is on by default and enables the lit 3D backends (<code>GradMeshMaterial</code> and the instanced
-PBR pipeline). Turn it off for PBR-free builds:</p>
+<p>The <code>pbr</code> and <code>path-ops</code> features are on by default. <code>pbr</code> enables the lit 3D backends (<code>GradMeshMaterial</code> and the instanced
+PBR pipeline), and <code>path-ops</code> enables 2D boolean path clipping, stroke expansion, and polygon offsetting (<code>path_ops</code>). Turn them off for minimal PBR-free builds:</p>
 <pre><code class="language-toml">[dependencies]
 bevy_gradmesh = { version = "0.4", default-features = false }
 </code></pre>
-<p>These examples run without <code>pbr</code> (<code>cargo run --example &lt;name&gt; --no-default-features</code>): <code>mix_spaces</code>,
+<p>These examples run without default features (<code>cargo run --example &lt;name&gt; --no-default-features</code>): <code>mix_spaces</code>,
 <code>curves</code>, <code>polyline</code>, <code>arbitrary_shapes</code>, <code>gradient_2d</code>, <code>sdf_2d</code>, <code>sdf_dash_gallery</code>, <code>sdf_lerp</code>,
-<code>lerp_2d</code> and <code>standalone</code>. The others need <code>pbr</code>, which Cargo enables by default.</p>
+<code>lerp_2d</code> and <code>standalone</code>. <code>path_booleans</code> and <code>path_stroke_offset</code> need <code>path-ops</code> (no <code>pbr</code> required). The others need <code>pbr</code>, which Cargo enables by default.</p>
 <h2 id="detail-levels"><a class="header" href="#detail-levels">Detail Levels</a></h2>
 <p>Control mesh resolution with <code>ShapeDetail</code>:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy_gradmesh::{Shape, ShapeDetail};
