@@ -21,20 +21,22 @@ fn main() {
         "animated_curves_3d", "appearance", "arbitrary_shapes", "architecture",
         "character_creator", "composed_shapes", "curves", "deformation", "gradient_2d",
         "hello_sphere", "immediate", "instanced", "lerp", "lerp_2d", "lod_and_culling",
-        "mix_spaces", "pbr_effects", "polyline", "ramps_and_relief", "retained", "road",
-        "sdf_2d", "sdf_csg", "sdf_dash_gallery", "sdf_lerp", "shapes",
-        "spline_relax_and_twist", "standalone", "style_lerp", "styles", "sweep", "terrain",
+        "mix_spaces", "path_booleans", "path_stroke_offset", "pbr_effects", "polyline",
+        "ramps_and_relief", "retained", "road", "sdf_2d", "sdf_csg", "sdf_dash_gallery",
+        "sdf_lerp", "shapes", "spline_relax_and_twist", "standalone", "style_lerp",
+        "styles", "sweep", "terrain",
     ];
 
     let dragging: &[&str] = &[
         "blend_square", "carousel", "chain_of_cells", "clock", "constellation",
-        "curve_handles_demo", "dag", "equal_constraint", "gears", "gizmo_3d",
-        "graspable_math", "gradient_hanoi_3d", "gradient_kanban_2d", "gradmesh_showcase",
-        "heightmap_brush", "hud_and_radial", "lists_in_lists", "morph_and_presence",
-        "operators_advanced", "orbiting_planet", "reorder_list", "ring_of_beads",
-        "scene_3d", "scheduler", "slider", "stickiness", "surface_globe",
-        "tactile_tessellations", "tactile_tessellations_3d", "tessellations", "three_way",
-        "toggle", "widgets_and_selection",
+        "cookie_cutter_3d", "curve_handles_demo", "dag", "equal_constraint", "gears",
+        "gizmo_3d", "graspable_math", "gradient_hanoi_3d", "gradient_kanban_2d",
+        "gradmesh_showcase", "heightmap_brush", "hud_and_radial", "lists_in_lists",
+        "morph_and_presence", "operators_advanced", "orbiting_planet", "path_boolean_studio",
+        "reorder_list", "ring_of_beads", "scene_3d", "scheduler", "slider", "stickiness",
+        "stroke_and_offset_lab", "surface_globe", "tactile_tessellations",
+        "tactile_tessellations_3d", "tessellations", "three_way", "toggle",
+        "widgets_and_selection",
     ];
 
     let mut mod_lines = vec![
