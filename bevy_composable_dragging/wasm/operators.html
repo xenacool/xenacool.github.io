@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6ff8dc57.js";
+            window.path_to_searchindex_js = "searchindex-63594ac9.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-ef794689.js"></script>
+        <script src="toc-6ec0f846.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -586,6 +586,27 @@ let smooth = paint_stroke_with(
 );
 <span class="boring">}</span></code></pre>
 <p>Speculative preview frames show the full accumulated stroke while leaving <code>DragModel::state()</code> untouched until release; dropping commits once (recording one entry in <code>DragHistory</code>), and pressing <code>Escape</code> rolls back the entire stroke cleanly. Use <code>paint_polyline</code> when your stroke function computes globally from <code>(&amp;start_state, &amp;[Vec3])</code>.</p>
+<h2 id="draw_rect--draw_segment-canvas-rubber-band-creation"><a class="header" href="#draw_rect--draw_segment-canvas-rubber-band-creation"><code>draw_rect</code> &amp; <code>draw_segment</code>: Canvas Rubber-Band Creation</a></h2>
+<p>Attach <code>draw_rect</code> or <code>draw_segment</code> to a background canvas node to drag out new rectangles (crop boxes, region annotations, obstacles) or oriented line segments with a minimum drag threshold, live rubber-band preview geometry, atomic drop commit, and clean <code>Escape</code> cancellation:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::ops::{
+    DrawRectOptions, DrawSegmentOptions, draw_rect_with, draw_segment_with,
+};
+
+let rect_spec = draw_rect_with(
+    DrawRectOptions::new().with_min_drag(0.25),
+    |state: &amp;Canvas, drawn| state.with_obstacle(drawn.rect()),
+)
+.into();
+
+let seg_spec = draw_segment_with(
+    DrawSegmentOptions::new().with_min_drag(0.25).with_thickness(0.1),
+    |state: &amp;Canvas, seg| state.with_wall(seg.start, seg.end),
+)
+.into();
+<span class="boring">}</span></code></pre>
+<p>By default, both operators draw a live rubber-band overlay on top of the drag-start view while exposing the candidate drop state via <code>model.preview_drop_state()</code>. Call <code>.with_live_state_preview(true)</code> to render <code>view_fn(&amp;next_state)</code> live during drag, or <code>.with_overlay(...)</code> to attach custom preview nodes. Drags shorter than <code>min_drag</code> are rejected without calling <code>apply</code>.</p>
 <h2 id="wire_port--would_create_cycle-typed-port-dag-wiring"><a class="header" href="#wire_port--would_create_cycle-typed-port-dag-wiring"><code>wire_port</code> &amp; <code>would_create_cycle</code>: Typed-Port DAG Wiring</a></h2>
 <p>Build node-graph port wiring with type filtering, acyclicity checks, magnetic snapping, live valid-target overlays, and click-lock tap-to-wire:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]

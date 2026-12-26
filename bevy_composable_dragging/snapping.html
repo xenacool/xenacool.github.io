@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>3D Face Snapping - Bevy Composable Dragging Documentation</title>
+        <title>2D &amp; 3D Snapping - Bevy Composable Dragging Documentation</title>
 
 
         <!-- Custom HTML head -->
@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6ff8dc57.js";
+            window.path_to_searchindex_js = "searchindex-63594ac9.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-ef794689.js"></script>
+        <script src="toc-6ec0f846.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -181,7 +181,25 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="3d-face-snapping-snapping"><a class="header" href="#3d-face-snapping-snapping">3D Face Snapping (<code>snapping</code>)</a></h1>
+                        <h1 id="2d--3d-snapping-snapping2d-and-snapping"><a class="header" href="#2d--3d-snapping-snapping2d-and-snapping">2D &amp; 3D Snapping (<code>snapping2d</code> and <code>snapping</code>)</a></h1>
+<h2 id="2d-magnetic--clearance-snapping-snapping2d"><a class="header" href="#2d-magnetic--clearance-snapping-snapping2d">2D Magnetic &amp; Clearance Snapping (<code>snapping2d</code>)</a></h2>
+<p>The <code>snapping2d</code> module requires no optional Cargo features and computes magnetic edge/center alignment, container clamping, obstacle clearance resolution, and alignment guide lines for 2D axis-aligned rectangles. Compose <code>snap_rect_2d</code> directly inside <code>ops::across_plane</code> or <code>ops::custom</code>:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy::math::{Rect, Vec2};
+use bevy_composable_dragging::snapping2d::{Snap2dConfig, snap_rect_2d};
+
+let cfg = Snap2dConfig::new()
+    .with_clearance(8.0)
+    .with_snap_threshold(12.0)
+    .with_container(Rect::from_center_size(Vec2::ZERO, Vec2::new(600.0, 400.0)))
+    .with_container_margin(Vec2::splat(16.0));
+
+let snapped = snap_rect_2d(desired_center, card_size, &amp;neighbor_rects, &amp;cfg);
+// Use `snapped.center` (or `snapped.rect`) for state, and draw `snapped.guides` as alignment lines.
+<span class="boring">}</span></code></pre>
+<p>When a feasible placement exists inside the inset container with at least <code>clearance</code> separation from every obstacle (<code>rect_clearance(result.rect, obstacle) &gt;= clearance</code>), <code>snap_rect_2d</code> sets <code>feasible = true</code> and returns the nearest valid position by searching the exact orthogonal clearance boundary grid.</p>
+<h2 id="3d-face-snapping-snapping"><a class="header" href="#3d-face-snapping-snapping">3D Face Snapping (<code>snapping</code>)</a></h2>
 <p>The <code>snapping</code> module (available with the <code>gradmesh</code> / <code>shapes-3d</code> feature) computes flush face-to-face snap placements between convex 3D polyhedra in pure geometry, without a physics solver.</p>
 <h2 id="building-a-polyhedron"><a class="header" href="#building-a-polyhedron">Building a <code>Polyhedron</code></a></h2>
 <p>Call <code>build_polyhedron(&amp;shape)</code> once per distinct <code>bevy_gradmesh::Shape</code> to extract its mesh vertices and merge coplanar adjacent triangles into planar [<code>Face</code>] polygons (with outward unit normal, center, and area):</p>

@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6ff8dc57.js";
+            window.path_to_searchindex_js = "searchindex-63594ac9.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-ef794689.js"></script>
+        <script src="toc-6ec0f846.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -367,21 +367,25 @@ fn handle_undo(
 }
 <span class="boring">}</span></code></pre>
 <p>Use <code>history.checkpoint(&amp;mut model, next_state)</code> (or <code>history.record_transition(before, after)</code>) to record non-drag mutations onto the same stack.</p>
-<h2 id="touch-ergonomics--multi-touch-handoff-touchconfig"><a class="header" href="#touch-ergonomics--multi-touch-handoff-touchconfig">Touch Ergonomics &amp; Multi-Touch Handoff (<code>TouchConfig</code>)</a></h2>
-<p>Configure touch hit-slop inflation in world units or logical pixels (leaving mouse precision untouched), plus automatic cancellation when a second finger lands for camera pinch/pan gestures:</p>
+<h2 id="pointer-hit-slop--multi-touch-handoff-pointerhitslop-touchconfig"><a class="header" href="#pointer-hit-slop--multi-touch-handoff-pointerhitslop-touchconfig">Pointer Hit-Slop &amp; Multi-Touch Handoff (<code>PointerHitSlop</code>, <code>TouchConfig</code>)</a></h2>
+<p>Give thin handles, divider lines, and touch targets a forgiving screen-space pick radius without altering exact mesh hit priority. Both <code>PointerHitSlop</code> and <code>TouchConfig</code> are stored per state <code>S</code> in <code>DraggableConfig&lt;S&gt;</code>, and individual nodes can override the logical-pixel margin with <code>ViewNode::with_hit_slop_px(px)</code> (or pass <code>0.0</code> to opt out):</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>use bevy_composable_dragging::{DraggablePlugin, TouchConfig};
+</span>use bevy_composable_dragging::{DraggablePlugin, PointerHitSlop, TouchConfig, ViewNode};
 
-DraggablePlugin::new(initial, view).with_touch_config(
-    TouchConfig::new()
-        .with_hit_slop_px(18.0)
-        .with_cancel_on_multi_touch(true),
-)
+DraggablePlugin::new(initial, view)
+    .with_pointer_hit_slop(PointerHitSlop::new().with_mouse_px(6.0).with_touch_px(20.0))
+    .with_touch_config(TouchConfig::new().with_cancel_on_multi_touch(true));
+
+// Or keep mouse picking pixel-exact globally and inflate only thin handles:
+let divider = ViewNode::rectangle("divider", Vec2::new(2.0, 180.0))
+    .with_hit_slop_px(10.0);
 <span class="boring">}</span></code></pre>
-<h2 id="plugin-activation-layered-escape-and-click-lock"><a class="header" href="#plugin-activation-layered-escape-and-click-lock">Plugin Activation, Layered Escape, and Click-Lock</a></h2>
+<p>Exact mesh hits on external widgets, draggable nodes, and closer occluders always win over slop hits. Pressing a second finger during a touch drag cancels the drag and suppresses new touch grabs until all fingers lift, handing off cleanly to multi-touch camera gestures.</p>
+<h2 id="multi-plugin-isolation-draggableconfigs-activation-layered-escape-and-click-lock"><a class="header" href="#multi-plugin-isolation-draggableconfigs-activation-layered-escape-and-click-lock">Multi-Plugin Isolation (<code>DraggableConfig&lt;S&gt;</code>), Activation, Layered Escape, and Click-Lock</a></h2>
 <ul>
-<li><strong>Pause / resume a plugin without <code>bevy_state</code>:</strong> configure <code>.with_active(false)</code> on <code>DraggablePlugin</code> or toggle <code>ResMut&lt;DraggableActive&lt;S&gt;&gt;::set_active(bool)</code> at runtime. Deactivating mid-drag cancels any active session cleanly.</li>
+<li><strong>Multiple <code>DraggablePlugin</code> instances in one <code>App</code>:</strong> <code>DraggablePlugin&lt;S&gt;</code> stores its <code>Rendering</code>, <code>DragPlane</code>, <code>TouchConfig</code>, <code>PointerHitSlop</code>, and <code>RenderConfig</code> inside a per-state <code>DraggableConfig&lt;S&gt;</code> resource. You can mount a 3D <code>Rendering::Spatial</code> viewport and a 2D <code>Rendering::Flat</code> minimap side by side, configure each with <code>.with_rendering(...)</code> / <code>.with_drag_plane(...)</code>, and mutate <code>ResMut&lt;DraggableConfig&lt;S&gt;&gt;</code> at runtime without affecting other state types.</li>
+<li><strong>Pause / resume a plugin without <code>bevy_state</code>:</strong> configure <code>.with_active(false)</code> on <code>DraggablePlugin</code> or toggle <code>ResMut&lt;DraggableActive&lt;S&gt;&gt;::set_active(bool)</code> at runtime. Deactivating mid-drag cancels any active session cleanly and automatically hides <code>LabelPlugin&lt;S&gt;</code> entities and pauses its <code>LabelCamera</code>; re-enabling restores them with the latest state.</li>
 <li><strong>Layered <code>Escape</code> handling:</strong> check <code>model.consumed_escape()</code> (or <code>model.cancelled_this_frame()</code>) in <code>Update</code> systems so pressing <code>Escape</code> during a drag cancels only the drag without also closing an overlay or clearing selection on the same frame. Both flags clear automatically in <code>Last</code> without waking <code>DragModel</code> change detection.</li>
 <li><strong>Click-lock mode:</strong> enable click-to-grab / click-to-drop globally with <code>DraggablePlugin::with_click_lock(true)</code>, per-node with <code>ViewNode::with_click_lock(bool)</code>, or at runtime via <code>DragModel::set_click_lock(bool)</code> / <code>DragModel::click_lock()</code>. Click-lock drop detection consults Bevy’s <code>HoverMap</code>, so clicking a pickable non-<code>DragNode&lt;S&gt;</code> widget or overlay button does not accidentally drop the drag onto the scene behind it.</li>
 </ul>

@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6ff8dc57.js";
+            window.path_to_searchindex_js = "searchindex-63594ac9.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-ef794689.js"></script>
+        <script src="toc-6ec0f846.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -435,8 +435,9 @@ fn highlight_nodes(
     }
 }
 <span class="boring">}</span></code></pre>
-<p>For inspection, camera framing, and touch ergonomics, <code>View</code> and <code>ViewNode</code> also provide:</p>
+<p>For inspection, camera framing, and picking ergonomics, <code>View</code> and <code>ViewNode</code> also provide:</p>
 <ul>
+<li><code>ViewNode::with_hit_slop_px(logical_px)</code>: overrides the screen-space pick margin on a thin handle or divider line for both mouse and touch pointers (set <code>0.0</code> to opt a node out of plugin-wide <code>PointerHitSlop</code>).</li>
 <li><code>ViewNode::is_draggable(&amp;self)</code> and <code>ViewNode::without_drag(self)</code>: inspect or strip a node’s attached drag spec.</li>
 <li><code>View::effective_opacities(&amp;self)</code>: ancestor-multiplied opacity per node id, useful for keeping custom <code>with_scene</code> content (like <code>Text2d</code>) in sync during crossfades.</li>
 <li><code>View::world_bounds(&amp;self) -&gt; Option&lt;(Vec3, Vec3)&gt;</code>: axis-aligned bounding box over all visible finite nodes (accounting for parent hierarchies, rotations, scales, and <code>Geometry::bounds()</code>).</li>
@@ -852,6 +853,27 @@ let smooth = paint_stroke_with(
 );
 <span class="boring">}</span></code></pre>
 <p>Speculative preview frames show the full accumulated stroke while leaving <code>DragModel::state()</code> untouched until release; dropping commits once (recording one entry in <code>DragHistory</code>), and pressing <code>Escape</code> rolls back the entire stroke cleanly. Use <code>paint_polyline</code> when your stroke function computes globally from <code>(&amp;start_state, &amp;[Vec3])</code>.</p>
+<h2 id="draw_rect--draw_segment-canvas-rubber-band-creation"><a class="header" href="#draw_rect--draw_segment-canvas-rubber-band-creation"><code>draw_rect</code> &amp; <code>draw_segment</code>: Canvas Rubber-Band Creation</a></h2>
+<p>Attach <code>draw_rect</code> or <code>draw_segment</code> to a background canvas node to drag out new rectangles (crop boxes, region annotations, obstacles) or oriented line segments with a minimum drag threshold, live rubber-band preview geometry, atomic drop commit, and clean <code>Escape</code> cancellation:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::ops::{
+    DrawRectOptions, DrawSegmentOptions, draw_rect_with, draw_segment_with,
+};
+
+let rect_spec = draw_rect_with(
+    DrawRectOptions::new().with_min_drag(0.25),
+    |state: &amp;Canvas, drawn| state.with_obstacle(drawn.rect()),
+)
+.into();
+
+let seg_spec = draw_segment_with(
+    DrawSegmentOptions::new().with_min_drag(0.25).with_thickness(0.1),
+    |state: &amp;Canvas, seg| state.with_wall(seg.start, seg.end),
+)
+.into();
+<span class="boring">}</span></code></pre>
+<p>By default, both operators draw a live rubber-band overlay on top of the drag-start view while exposing the candidate drop state via <code>model.preview_drop_state()</code>. Call <code>.with_live_state_preview(true)</code> to render <code>view_fn(&amp;next_state)</code> live during drag, or <code>.with_overlay(...)</code> to attach custom preview nodes. Drags shorter than <code>min_drag</code> are rejected without calling <code>apply</code>.</p>
 <h2 id="wire_port--would_create_cycle-typed-port-dag-wiring"><a class="header" href="#wire_port--would_create_cycle-typed-port-dag-wiring"><code>wire_port</code> &amp; <code>would_create_cycle</code>: Typed-Port DAG Wiring</a></h2>
 <p>Build node-graph port wiring with type filtering, acyclicity checks, magnetic snapping, live valid-target overlays, and click-lock tap-to-wire:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -1741,6 +1763,20 @@ let res = LabelsResource::&lt;Editor&gt;::new(labels, 3).with_hud_layer(HUD_LAYE
 let clamped = Label::new("callout", "Target", "node-0").clamped(Vec2::splat(24.0));
 <span class="boring">}</span></code></pre>
 <p>When an active camera renders <code>hud_layer</code> (like <code>HudOverlayCamera</code>), HUD labels project through that camera so they stay aligned across every window resize while still rendering at crisp 1:1 logical pixel font sizes. When no camera renders <code>hud_layer</code>, HUD labels position directly from the node’s 2D <code>(x, y)</code> coordinates.</p>
+<h2 id="box-fitted-auto-rotated-and-fallback-tier-typography"><a class="header" href="#box-fitted-auto-rotated-and-fallback-tier-typography">Box-Fitted, Auto-Rotated, and Fallback-Tier Typography</a></h2>
+<p>Dense 2D layouts, floorplans, and zoomed-out node graphs can fit labels inside a world-space box instead of overflowing small tiles:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>Label::new("room-0", "Conference Room", "tile-0")
+    .with_font_size(20.0)
+    .with_min_font_size(8.0)
+    .with_fit_world_box(Vec2::new(width, height))
+    .with_allow_rotate_90(true)
+    .with_fallbacks(["Conf Rm", "CR"])
+<span class="boring">}</span></code></pre>
+<p><code>LabelPlugin</code> projects <code>fit_world_box</code> through the active camera at the node’s depth and picks the first string in <code>[text, fallbacks...]</code> that fits at or above <code>min_font_size</code>. When <code>allow_rotate_90</code> is enabled and a tall narrow box yields strictly larger text, the label rotates 90 degrees counter-clockwise; if no candidate fits, the label hides cleanly. Labels without <code>fit_world_box</code> render horizontally at their fixed <code>font_size</code>.</p>
+<h2 id="pausing-and-multi-plugin-isolation"><a class="header" href="#pausing-and-multi-plugin-isolation">Pausing and Multi-Plugin Isolation</a></h2>
+<p>Each <code>LabelPlugin&lt;S&gt;</code> tags its spawned <code>Text2d</code> entities and <code>LabelCamera</code> with <code>LabelScope&lt;S&gt;</code>, so multiple label plugins coexist in one <code>App</code> without clobbering each other. Setting <code>DraggableActive&lt;S&gt;::set_active(false)</code> hides <code>S</code>’s labels and pauses <code>S</code>’s <code>LabelCamera</code>; re-enabling refreshes them immediately from the latest model state.</p>
 <h2 id="how-it-works-1"><a class="header" href="#how-it-works-1">How it works</a></h2>
 <p>Whenever the state or the scene camera changes, the plugin projects each label’s parent node through the scene camera to a screen pixel and moves the text there. A frame in which neither changed does no work, so a scene can hold tens of thousands of labels. For the same reason the labels function runs only when the state changes, and must depend on its two arguments alone. The label camera uses one world unit per logical pixel with the origin at the center of the window, so text has the exact pixel size requested regardless of window size or camera scaling mode.</p>
 <p>This projection works with flat, isometric, and perspective cameras. A label whose node is behind the camera or outside its depth range is automatically hidden.</p>
@@ -1756,6 +1792,10 @@ let clamped = Label::new("callout", "Target", "node-0").clamped(Vec2::splat(24.0
 <li><code>layer</code>: render layer, defaulting to 0.</li>
 <li><code>space</code>: optional <code>LabelSpace</code> override (<code>SceneProjected</code> or <code>HudLayer(usize)</code>).</li>
 <li><code>clamp_margin</code>: optional viewport edge margin in logical pixels (<code>.clamped(margin)</code>).</li>
+<li><code>fit_world_box</code>: optional world-space <code>(width, height)</code> box to scale text into (<code>.with_fit_world_box(size)</code>).</li>
+<li><code>min_font_size</code>: minimum logical font size before a fitted label hides, defaulting to <code>8.0</code> (<code>.with_min_font_size(px)</code>).</li>
+<li><code>allow_rotate_90</code>: rotates fitted labels 90 degrees on tall narrow boxes when that improves readability (<code>.with_allow_rotate_90(true)</code>).</li>
+<li><code>fallbacks</code>: ordered shorter strings tried after <code>text</code> when fitting inside <code>fit_world_box</code> (<code>.with_fallbacks([...])</code>).</li>
 </ul>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -2005,7 +2045,25 @@ fn resolve_material(
 <h2 id="example-2"><a class="header" href="#example-2">Example</a></h2>
 <p>Run <code>cargo run --example graspable_math --features gradmesh,shared-graph</code> to see interactive drag rewrites over a shared expression graph.</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="3d-face-snapping-snapping"><a class="header" href="#3d-face-snapping-snapping">3D Face Snapping (<code>snapping</code>)</a></h1>
+<h1 id="2d--3d-snapping-snapping2d-and-snapping"><a class="header" href="#2d--3d-snapping-snapping2d-and-snapping">2D &amp; 3D Snapping (<code>snapping2d</code> and <code>snapping</code>)</a></h1>
+<h2 id="2d-magnetic--clearance-snapping-snapping2d"><a class="header" href="#2d-magnetic--clearance-snapping-snapping2d">2D Magnetic &amp; Clearance Snapping (<code>snapping2d</code>)</a></h2>
+<p>The <code>snapping2d</code> module requires no optional Cargo features and computes magnetic edge/center alignment, container clamping, obstacle clearance resolution, and alignment guide lines for 2D axis-aligned rectangles. Compose <code>snap_rect_2d</code> directly inside <code>ops::across_plane</code> or <code>ops::custom</code>:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy::math::{Rect, Vec2};
+use bevy_composable_dragging::snapping2d::{Snap2dConfig, snap_rect_2d};
+
+let cfg = Snap2dConfig::new()
+    .with_clearance(8.0)
+    .with_snap_threshold(12.0)
+    .with_container(Rect::from_center_size(Vec2::ZERO, Vec2::new(600.0, 400.0)))
+    .with_container_margin(Vec2::splat(16.0));
+
+let snapped = snap_rect_2d(desired_center, card_size, &amp;neighbor_rects, &amp;cfg);
+// Use `snapped.center` (or `snapped.rect`) for state, and draw `snapped.guides` as alignment lines.
+<span class="boring">}</span></code></pre>
+<p>When a feasible placement exists inside the inset container with at least <code>clearance</code> separation from every obstacle (<code>rect_clearance(result.rect, obstacle) &gt;= clearance</code>), <code>snap_rect_2d</code> sets <code>feasible = true</code> and returns the nearest valid position by searching the exact orthogonal clearance boundary grid.</p>
+<h2 id="3d-face-snapping-snapping"><a class="header" href="#3d-face-snapping-snapping">3D Face Snapping (<code>snapping</code>)</a></h2>
 <p>The <code>snapping</code> module (available with the <code>gradmesh</code> / <code>shapes-3d</code> feature) computes flush face-to-face snap placements between convex 3D polyhedra in pure geometry, without a physics solver.</p>
 <h2 id="building-a-polyhedron"><a class="header" href="#building-a-polyhedron">Building a <code>Polyhedron</code></a></h2>
 <p>Call <code>build_polyhedron(&amp;shape)</code> once per distinct <code>bevy_gradmesh::Shape</code> to extract its mesh vertices and merge coplanar adjacent triangles into planar [<code>Face</code>] polygons (with outward unit normal, center, and area):</p>
@@ -2336,21 +2394,25 @@ fn handle_undo(
 }
 <span class="boring">}</span></code></pre>
 <p>Use <code>history.checkpoint(&amp;mut model, next_state)</code> (or <code>history.record_transition(before, after)</code>) to record non-drag mutations onto the same stack.</p>
-<h2 id="touch-ergonomics--multi-touch-handoff-touchconfig"><a class="header" href="#touch-ergonomics--multi-touch-handoff-touchconfig">Touch Ergonomics &amp; Multi-Touch Handoff (<code>TouchConfig</code>)</a></h2>
-<p>Configure touch hit-slop inflation in world units or logical pixels (leaving mouse precision untouched), plus automatic cancellation when a second finger lands for camera pinch/pan gestures:</p>
+<h2 id="pointer-hit-slop--multi-touch-handoff-pointerhitslop-touchconfig"><a class="header" href="#pointer-hit-slop--multi-touch-handoff-pointerhitslop-touchconfig">Pointer Hit-Slop &amp; Multi-Touch Handoff (<code>PointerHitSlop</code>, <code>TouchConfig</code>)</a></h2>
+<p>Give thin handles, divider lines, and touch targets a forgiving screen-space pick radius without altering exact mesh hit priority. Both <code>PointerHitSlop</code> and <code>TouchConfig</code> are stored per state <code>S</code> in <code>DraggableConfig&lt;S&gt;</code>, and individual nodes can override the logical-pixel margin with <code>ViewNode::with_hit_slop_px(px)</code> (or pass <code>0.0</code> to opt out):</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>use bevy_composable_dragging::{DraggablePlugin, TouchConfig};
+</span>use bevy_composable_dragging::{DraggablePlugin, PointerHitSlop, TouchConfig, ViewNode};
 
-DraggablePlugin::new(initial, view).with_touch_config(
-    TouchConfig::new()
-        .with_hit_slop_px(18.0)
-        .with_cancel_on_multi_touch(true),
-)
+DraggablePlugin::new(initial, view)
+    .with_pointer_hit_slop(PointerHitSlop::new().with_mouse_px(6.0).with_touch_px(20.0))
+    .with_touch_config(TouchConfig::new().with_cancel_on_multi_touch(true));
+
+// Or keep mouse picking pixel-exact globally and inflate only thin handles:
+let divider = ViewNode::rectangle("divider", Vec2::new(2.0, 180.0))
+    .with_hit_slop_px(10.0);
 <span class="boring">}</span></code></pre>
-<h2 id="plugin-activation-layered-escape-and-click-lock"><a class="header" href="#plugin-activation-layered-escape-and-click-lock">Plugin Activation, Layered Escape, and Click-Lock</a></h2>
+<p>Exact mesh hits on external widgets, draggable nodes, and closer occluders always win over slop hits. Pressing a second finger during a touch drag cancels the drag and suppresses new touch grabs until all fingers lift, handing off cleanly to multi-touch camera gestures.</p>
+<h2 id="multi-plugin-isolation-draggableconfigs-activation-layered-escape-and-click-lock"><a class="header" href="#multi-plugin-isolation-draggableconfigs-activation-layered-escape-and-click-lock">Multi-Plugin Isolation (<code>DraggableConfig&lt;S&gt;</code>), Activation, Layered Escape, and Click-Lock</a></h2>
 <ul>
-<li><strong>Pause / resume a plugin without <code>bevy_state</code>:</strong> configure <code>.with_active(false)</code> on <code>DraggablePlugin</code> or toggle <code>ResMut&lt;DraggableActive&lt;S&gt;&gt;::set_active(bool)</code> at runtime. Deactivating mid-drag cancels any active session cleanly.</li>
+<li><strong>Multiple <code>DraggablePlugin</code> instances in one <code>App</code>:</strong> <code>DraggablePlugin&lt;S&gt;</code> stores its <code>Rendering</code>, <code>DragPlane</code>, <code>TouchConfig</code>, <code>PointerHitSlop</code>, and <code>RenderConfig</code> inside a per-state <code>DraggableConfig&lt;S&gt;</code> resource. You can mount a 3D <code>Rendering::Spatial</code> viewport and a 2D <code>Rendering::Flat</code> minimap side by side, configure each with <code>.with_rendering(...)</code> / <code>.with_drag_plane(...)</code>, and mutate <code>ResMut&lt;DraggableConfig&lt;S&gt;&gt;</code> at runtime without affecting other state types.</li>
+<li><strong>Pause / resume a plugin without <code>bevy_state</code>:</strong> configure <code>.with_active(false)</code> on <code>DraggablePlugin</code> or toggle <code>ResMut&lt;DraggableActive&lt;S&gt;&gt;::set_active(bool)</code> at runtime. Deactivating mid-drag cancels any active session cleanly and automatically hides <code>LabelPlugin&lt;S&gt;</code> entities and pauses its <code>LabelCamera</code>; re-enabling restores them with the latest state.</li>
 <li><strong>Layered <code>Escape</code> handling:</strong> check <code>model.consumed_escape()</code> (or <code>model.cancelled_this_frame()</code>) in <code>Update</code> systems so pressing <code>Escape</code> during a drag cancels only the drag without also closing an overlay or clearing selection on the same frame. Both flags clear automatically in <code>Last</code> without waking <code>DragModel</code> change detection.</li>
 <li><strong>Click-lock mode:</strong> enable click-to-grab / click-to-drop globally with <code>DraggablePlugin::with_click_lock(true)</code>, per-node with <code>ViewNode::with_click_lock(bool)</code>, or at runtime via <code>DragModel::set_click_lock(bool)</code> / <code>DragModel::click_lock()</code>. Click-lock drop detection consults Bevy’s <code>HoverMap</code>, so clicking a pickable non-<code>DragNode&lt;S&gt;</code> widget or overlay button does not accidentally drop the drag onto the scene behind it.</li>
 </ul>

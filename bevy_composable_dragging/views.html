@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6ff8dc57.js";
+            window.path_to_searchindex_js = "searchindex-63594ac9.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-ef794689.js"></script>
+        <script src="toc-6ec0f846.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -328,8 +328,9 @@ fn highlight_nodes(
     }
 }
 <span class="boring">}</span></code></pre>
-<p>For inspection, camera framing, and touch ergonomics, <code>View</code> and <code>ViewNode</code> also provide:</p>
+<p>For inspection, camera framing, and picking ergonomics, <code>View</code> and <code>ViewNode</code> also provide:</p>
 <ul>
+<li><code>ViewNode::with_hit_slop_px(logical_px)</code>: overrides the screen-space pick margin on a thin handle or divider line for both mouse and touch pointers (set <code>0.0</code> to opt a node out of plugin-wide <code>PointerHitSlop</code>).</li>
 <li><code>ViewNode::is_draggable(&amp;self)</code> and <code>ViewNode::without_drag(self)</code>: inspect or strip a node’s attached drag spec.</li>
 <li><code>View::effective_opacities(&amp;self)</code>: ancestor-multiplied opacity per node id, useful for keeping custom <code>with_scene</code> content (like <code>Text2d</code>) in sync during crossfades.</li>
 <li><code>View::world_bounds(&amp;self) -&gt; Option&lt;(Vec3, Vec3)&gt;</code>: axis-aligned bounding box over all visible finite nodes (accounting for parent hierarchies, rotations, scales, and <code>Geometry::bounds()</code>).</li>

@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6ff8dc57.js";
+            window.path_to_searchindex_js = "searchindex-63594ac9.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-ef794689.js"></script>
+        <script src="toc-6ec0f846.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -222,6 +222,20 @@ let res = LabelsResource::&lt;Editor&gt;::new(labels, 3).with_hud_layer(HUD_LAYE
 let clamped = Label::new("callout", "Target", "node-0").clamped(Vec2::splat(24.0));
 <span class="boring">}</span></code></pre>
 <p>When an active camera renders <code>hud_layer</code> (like <code>HudOverlayCamera</code>), HUD labels project through that camera so they stay aligned across every window resize while still rendering at crisp 1:1 logical pixel font sizes. When no camera renders <code>hud_layer</code>, HUD labels position directly from the node’s 2D <code>(x, y)</code> coordinates.</p>
+<h2 id="box-fitted-auto-rotated-and-fallback-tier-typography"><a class="header" href="#box-fitted-auto-rotated-and-fallback-tier-typography">Box-Fitted, Auto-Rotated, and Fallback-Tier Typography</a></h2>
+<p>Dense 2D layouts, floorplans, and zoomed-out node graphs can fit labels inside a world-space box instead of overflowing small tiles:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>Label::new("room-0", "Conference Room", "tile-0")
+    .with_font_size(20.0)
+    .with_min_font_size(8.0)
+    .with_fit_world_box(Vec2::new(width, height))
+    .with_allow_rotate_90(true)
+    .with_fallbacks(["Conf Rm", "CR"])
+<span class="boring">}</span></code></pre>
+<p><code>LabelPlugin</code> projects <code>fit_world_box</code> through the active camera at the node’s depth and picks the first string in <code>[text, fallbacks...]</code> that fits at or above <code>min_font_size</code>. When <code>allow_rotate_90</code> is enabled and a tall narrow box yields strictly larger text, the label rotates 90 degrees counter-clockwise; if no candidate fits, the label hides cleanly. Labels without <code>fit_world_box</code> render horizontally at their fixed <code>font_size</code>.</p>
+<h2 id="pausing-and-multi-plugin-isolation"><a class="header" href="#pausing-and-multi-plugin-isolation">Pausing and Multi-Plugin Isolation</a></h2>
+<p>Each <code>LabelPlugin&lt;S&gt;</code> tags its spawned <code>Text2d</code> entities and <code>LabelCamera</code> with <code>LabelScope&lt;S&gt;</code>, so multiple label plugins coexist in one <code>App</code> without clobbering each other. Setting <code>DraggableActive&lt;S&gt;::set_active(false)</code> hides <code>S</code>’s labels and pauses <code>S</code>’s <code>LabelCamera</code>; re-enabling refreshes them immediately from the latest model state.</p>
 <h2 id="how-it-works"><a class="header" href="#how-it-works">How it works</a></h2>
 <p>Whenever the state or the scene camera changes, the plugin projects each label’s parent node through the scene camera to a screen pixel and moves the text there. A frame in which neither changed does no work, so a scene can hold tens of thousands of labels. For the same reason the labels function runs only when the state changes, and must depend on its two arguments alone. The label camera uses one world unit per logical pixel with the origin at the center of the window, so text has the exact pixel size requested regardless of window size or camera scaling mode.</p>
 <p>This projection works with flat, isometric, and perspective cameras. A label whose node is behind the camera or outside its depth range is automatically hidden.</p>
@@ -237,6 +251,10 @@ let clamped = Label::new("callout", "Target", "node-0").clamped(Vec2::splat(24.0
 <li><code>layer</code>: render layer, defaulting to 0.</li>
 <li><code>space</code>: optional <code>LabelSpace</code> override (<code>SceneProjected</code> or <code>HudLayer(usize)</code>).</li>
 <li><code>clamp_margin</code>: optional viewport edge margin in logical pixels (<code>.clamped(margin)</code>).</li>
+<li><code>fit_world_box</code>: optional world-space <code>(width, height)</code> box to scale text into (<code>.with_fit_world_box(size)</code>).</li>
+<li><code>min_font_size</code>: minimum logical font size before a fitted label hides, defaulting to <code>8.0</code> (<code>.with_min_font_size(px)</code>).</li>
+<li><code>allow_rotate_90</code>: rotates fitted labels 90 degrees on tall narrow boxes when that improves readability (<code>.with_allow_rotate_90(true)</code>).</li>
+<li><code>fallbacks</code>: ordered shorter strings tried after <code>text</code> when fitting inside <code>fit_world_box</code> (<code>.with_fallbacks([...])</code>).</li>
 </ul>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {

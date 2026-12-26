@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-5a2e84a6.js";
+            window.path_to_searchindex_js = "searchindex-a1bce1f1.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-1cdf9cea.js"></script>
@@ -184,7 +184,7 @@
                         <h1 id="2d-path-booleans-stroke-expansion--offsetting"><a class="header" href="#2d-path-booleans-stroke-expansion--offsetting">2D Path Booleans, Stroke Expansion &amp; Offsetting</a></h1>
 <p>The <code>path-ops</code> feature (enabled by default) provides general-purpose 2D boolean clipping, stroke expansion, and polygon offsetting on arbitrary polylines and Bezier outlines. Every operation returns editable <code>Polygon2d</code> contours (a counter-clockwise outer ring and clockwise hole rings) that convert directly into flat 2D meshes or extruded 3D shapes.</p>
 <h2 id="building-paths-with-path2d"><a class="header" href="#building-paths-with-path2d">Building Paths with <code>Path2d</code></a></h2>
-<p><code>Path2d</code> holds one or more open or closed subpaths made of straight segments (<code>line_to</code>), quadratic Beziers (<code>quad_to</code>), and cubic Beziers (<code>cubic_to</code>). You can also build one from an existing vertex slice (<code>Path2d::from_points</code>) or from a <code>Polygon2d</code> (<code>Path2d::from_polygon</code>).</p>
+<p><code>Path2d</code> holds one or more open or closed subpaths made of straight segments (<code>line_to</code>), quadratic Beziers (<code>quad_to</code>), cubic Beziers (<code>cubic_to</code>), and elliptical or circular arcs (<code>arc_to</code> using SVG <code>A</code> parameters, or <code>arc_from_bulge</code> using CAD/DXF bulge factors). You can also build one from an existing vertex slice (<code>Path2d::from_points</code>) or from a <code>Polygon2d</code> (<code>Path2d::from_polygon</code>).</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy::math::Vec2;
@@ -228,19 +228,21 @@ for poly in &amp;pieces {
 <li><code>normalize_path</code>: resolves self-intersections in a single <code>Path2d</code> under <code>FillRule::EvenOdd</code> or <code>FillRule::NonZero</code>.</li>
 </ul>
 <p>Run <code>cargo run --example path_booleans</code> to see all five operations animated live on two sweeping cubic Bezier shapes.</p>
-<h2 id="expanding-strokes"><a class="header" href="#expanding-strokes">Expanding Strokes</a></h2>
-<p><code>expand_stroke</code> turns any open or closed <code>Path2d</code> into filled, non-self-intersecting <code>Polygon2d</code> contours. Closed loops produce an outer ring with an inner hole ring.</p>
+<h2 id="expanding-strokes--direct-stroke-meshes"><a class="header" href="#expanding-strokes--direct-stroke-meshes">Expanding Strokes &amp; Direct Stroke Meshes</a></h2>
+<p><code>expand_stroke</code> turns any open or closed <code>Path2d</code> into filled, non-self-intersecting <code>Polygon2d</code> contours. Closed loops produce an outer ring with an inner hole ring. Pass <code>with_dash_array([dash, gap])</code> and <code>with_dash_offset(offset)</code> on <code>StrokeOptions</code> to slice flattened paths into dashed intervals before applying caps and joins. When <code>dash_array</code> is <code>None</code>, solid strokes perform zero heap allocation.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>use bevy_gradmesh::path_ops::{LineCap, LineJoin, StrokeOptions, expand_stroke};
+</span>use bevy_gradmesh::path_ops::{LineCap, LineJoin, StrokeOptions, expand_stroke, stroke_to_mesh};
 
-let stroke = expand_stroke(
-    &amp;curve,
-    StrokeOptions::new(16.0)
-        .with_caps(LineCap::Round)
-        .with_join(LineJoin::Miter(4.0))
-        .with_tolerance(0.25),
-)?;
+let opts = StrokeOptions::new(16.0)
+    .with_caps(LineCap::Round)
+    .with_join(LineJoin::Miter(4.0))
+    .with_tolerance(0.25)
+    .with_dash_array([24.0, 12.0]);
+
+let stroke_polys = expand_stroke(&amp;curve, opts.clone())?;
+// Or bypass boolean union and emit a flat XY triangle mesh directly:
+let stroke_mesh = stroke_to_mesh(&amp;curve, &amp;opts)?;
 <span class="boring">}</span></code></pre>
 <ul>
 <li><strong>Caps (open subpaths):</strong> <code>LineCap::Butt</code>, <code>LineCap::Round</code>, <code>LineCap::Square</code> (can be set independently via <code>with_start_cap</code> and <code>with_end_cap</code>).</li>
@@ -263,6 +265,7 @@ let deflated = offset_polygons(&amp;polys, -8.0, OffsetOptions::new(LineJoin::Mi
 <li><code>PathOpError::InvalidTolerance</code>: <code>tolerance &lt;= 0.0</code> or non-finite.</li>
 <li><code>PathOpError::InvalidWidth</code>: <code>width &lt; 0.0</code> or non-finite.</li>
 <li><code>PathOpError::InvalidMiterLimit</code>: <code>limit &lt; 1.0</code> or non-finite.</li>
+<li><code>PathOpError::InvalidDashPattern</code>: empty <code>dash_array</code>, negative or non-finite dash lengths, zero total period, or non-finite <code>dash_offset</code>.</li>
 </ul>
 
                     </main>

@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-5a2e84a6.js";
+            window.path_to_searchindex_js = "searchindex-a1bce1f1.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-1cdf9cea.js"></script>
@@ -1213,8 +1213,9 @@ first (mobile or desktop, 2D or 3D), then by the number of shapes.</p>
 <tr><td>Material (<code>GradMeshMaterial</code>)</td><td>3D</td><td>yes</td><td>full PBR</td><td>A few to a few hundred lit shapes, picking, shadows, height bands</td></tr>
 <tr><td>Instanced (<code>BatchRecorder</code>, <code>RetainedWorld</code>)</td><td>3D</td><td>yes</td><td>PBR</td><td>Thousands of similar shapes, animated appearance</td></tr>
 <tr><td>Standalone (<code>StandaloneRenderPlugin</code>)</td><td>3D</td><td>no</td><td>none</td><td>Mobile GPUs, flat-shaded crowds, anything that must avoid PBR</td></tr>
-<tr><td>Mesh2d gradient (<code>GradMeshMaterial2d</code>)</td><td>2D</td><td>no</td><td>none</td><td>Any 2D shape that comes from <code>Shape::build_2d</code> (polygons with holes, per-vertex colours, outlines)</td></tr>
-<tr><td>SDF 2D (<code>SdfMaterial2d</code>)</td><td>2D</td><td>no</td><td>none</td><td>Discs, ellipses, rounded rectangles, polygons and stars with rims and arcs; dashes on rectangles and ellipses</td></tr>
+<tr><td>Mesh2d gradient (<code>GradMeshMaterial2d</code>)</td><td>2D</td><td>no</td><td>none</td><td>Any 2D shape from <code>Shape::build_2d</code> (polygons with holes, per-vertex colours, 2D stripes/noise hatching)</td></tr>
+<tr><td>SDF 2D (<code>SdfMaterial2d</code>)</td><td>2D</td><td>no</td><td>none</td><td>Discs, ellipses, rounded rects, polygons, stars, segments, quadratic Beziers, CSG, screen-space <code>px</code> widths, dashes, and hatching</td></tr>
+<tr><td>Instanced SDF 2D (<code>Sdf2dBatchRecorder</code>)</td><td>2D</td><td>no</td><td>none</td><td>Thousands of heterogeneous <code>Rect</code>/<code>Ellipse</code>/<code>Polygon</code>/<code>Star</code> SDFs in a single WebGL2-safe draw call</td></tr>
 </tbody>
 </table>
 </div>
@@ -1239,7 +1240,9 @@ Bevy’s <code>PbrPlugin</code> disabled).</p>
 <h2 id="mesh2d-gradient"><a class="header" href="#mesh2d-gradient">Mesh2d gradient</a></h2>
 <p><code>Shape::build_2d()</code> returns flat geometry in the XY plane. Pair it with
 <code>Style::build_2d()</code> (a <code>GradMeshMaterial2d</code>) and <code>Camera2d</code>. Every shape kind
-works, but each distinct parameter set is a distinct mesh.</p>
+works, including procedural <code>Style::with_stripes</code> and <code>Style::with_noise</code> with
+<code>fwidth</code>-calibrated anti-aliasing in both <code>DirectionSpace::Local</code> and
+<code>DirectionSpace::World</code>, though each distinct parameter set is a distinct mesh.</p>
 <h3 id="solids-and-build_2d"><a class="header" href="#solids-and-build_2d">Solids and <code>build_2d</code></a></h3>
 <p><code>Shape::build_2d()</code> does not reject solids: a sphere or cuboid comes back as its
 ordinary mesh, which is not a flat drawing of it. To have the compiler check that a
@@ -1283,9 +1286,7 @@ the shape (degenerate size, holes, per-vertex colours, too many vertices, a curv
 <code>with_radial_gradient()</code> (fitted to the shape bounds), <code>with_angular_gradient(start)</code>
 (mirrored, no seam) and <code>with_angular_sweep(start)</code> (one turn, hard seam). All of
 them blend in the chosen <code>MixSpace</code>.</p>
-<p>Dashes (<code>Dash2d</code>) apply to rims of rectangles and ellipses; polygons and stars draw a solid rim.
-Give a length and a gap in world units, or a count and a gap ratio. The snap mode decides how
-the pattern fits the outline:</p>
+<p>Dashes (<code>Dash2d</code>) apply to rims of rectangles, ellipses, and <code>ArbitraryPolygon</code>s, as well as open <code>Segment</code> and <code>QuadraticBezier</code> strokes. Give a length and a gap in world units (<code>Dash2d::by_length</code>), logical screen pixels (<code>Dash2d::by_screen_px</code>), or a count and gap ratio (<code>Dash2d::by_count</code>). Use <code>with_screen_rim</code>, <code>with_screen_border</code>, and <code>with_screen_stroke</code> to keep line weights constant in logical pixels across orthographic zoom, and <code>with_hatch(SdfHatch::new(...))</code> for single-quad diagonal or cross-hatched fills. The snap mode decides how the pattern fits the outline:</p>
 <ul>
 <li><code>Off</code> keeps the pattern as given and cuts it where the outline starts and ends.</li>
 <li><code>Tiling</code> rounds the number of periods to a whole number and rescales the period,
@@ -1300,6 +1301,8 @@ dashes meet in a mitre. <code>Transform</code> scale must be <code>SdfMaterial2d
 <p><em>Discs, ellipses, rounded rectangles, rims, animated arcs, polygons and stars on one shared quad. Run <code>cargo run --example sdf_2d</code> to reproduce it.</em></p>
 <p><em>Dashed rims compared across <code>Off</code>, <code>Tiling</code>, <code>EndToEnd</code> and count-based snap modes. Run <code>cargo run --example sdf_dash_gallery</code> to reproduce it.</em></p>
 <p><em><code>FlatShape::sdf_2d()</code> conversion and <code>SdfMaterial2d::lerp</code> morphing discs into rounded rectangles, solid rims into dashed rims, stars and polygons on one shared quad. Run <code>cargo run --example sdf_lerp --no-default-features</code> to reproduce it.</em></p>
+<h2 id="instanced-sdf-2d"><a class="header" href="#instanced-sdf-2d">Instanced SDF 2D</a></h2>
+<p>For scenes with hundreds or thousands of distinct 2D markers, ports, grid cells, or vector annotations, use <code>Sdf2dBatchRecorder</code> (powered by <code>InstancedSdf2dPlugin</code>, registered automatically with <code>GradMeshPlugin</code>). It batches heterogeneous <code>Rect</code>, <code>Ellipse</code>/<code>Disc</code>, <code>Polygon</code>, and <code>Star</code> shapes onto one shared <code>unit_quad()</code> in a single <code>Transparent2d</code> draw call with <code>RenderLayers</code>, alpha blending, and back-to-front <code>z</code> sorting, using only <code>@group(0)</code> view bindings so it runs on WebGL2 downlevel backends without dynamic UBO offsets. Run <code>cargo run --example instanced_2d</code> to see 1,200 heterogeneous SDF shapes rendered in one draw call.</p>
 <h2 id="without-pbr-the-pbr-feature-and-for_mobile"><a class="header" href="#without-pbr-the-pbr-feature-and-for_mobile">Without PBR: the <code>pbr</code> feature and <code>for_mobile()</code></a></h2>
 <p>The crate has a <code>pbr</code> cargo feature that is on by default. It gates <code>material.rs</code>,
 <code>instanced_render.rs</code>, <code>GradMeshExtension</code> and the PBR parts of <code>GradMeshPlugin</code>.
@@ -1696,7 +1699,7 @@ fn animate_curve(
 <h1 id="2d-path-booleans-stroke-expansion--offsetting"><a class="header" href="#2d-path-booleans-stroke-expansion--offsetting">2D Path Booleans, Stroke Expansion &amp; Offsetting</a></h1>
 <p>The <code>path-ops</code> feature (enabled by default) provides general-purpose 2D boolean clipping, stroke expansion, and polygon offsetting on arbitrary polylines and Bezier outlines. Every operation returns editable <code>Polygon2d</code> contours (a counter-clockwise outer ring and clockwise hole rings) that convert directly into flat 2D meshes or extruded 3D shapes.</p>
 <h2 id="building-paths-with-path2d"><a class="header" href="#building-paths-with-path2d">Building Paths with <code>Path2d</code></a></h2>
-<p><code>Path2d</code> holds one or more open or closed subpaths made of straight segments (<code>line_to</code>), quadratic Beziers (<code>quad_to</code>), and cubic Beziers (<code>cubic_to</code>). You can also build one from an existing vertex slice (<code>Path2d::from_points</code>) or from a <code>Polygon2d</code> (<code>Path2d::from_polygon</code>).</p>
+<p><code>Path2d</code> holds one or more open or closed subpaths made of straight segments (<code>line_to</code>), quadratic Beziers (<code>quad_to</code>), cubic Beziers (<code>cubic_to</code>), and elliptical or circular arcs (<code>arc_to</code> using SVG <code>A</code> parameters, or <code>arc_from_bulge</code> using CAD/DXF bulge factors). You can also build one from an existing vertex slice (<code>Path2d::from_points</code>) or from a <code>Polygon2d</code> (<code>Path2d::from_polygon</code>).</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use bevy::math::Vec2;
@@ -1740,19 +1743,21 @@ for poly in &amp;pieces {
 <li><code>normalize_path</code>: resolves self-intersections in a single <code>Path2d</code> under <code>FillRule::EvenOdd</code> or <code>FillRule::NonZero</code>.</li>
 </ul>
 <p>Run <code>cargo run --example path_booleans</code> to see all five operations animated live on two sweeping cubic Bezier shapes.</p>
-<h2 id="expanding-strokes"><a class="header" href="#expanding-strokes">Expanding Strokes</a></h2>
-<p><code>expand_stroke</code> turns any open or closed <code>Path2d</code> into filled, non-self-intersecting <code>Polygon2d</code> contours. Closed loops produce an outer ring with an inner hole ring.</p>
+<h2 id="expanding-strokes--direct-stroke-meshes"><a class="header" href="#expanding-strokes--direct-stroke-meshes">Expanding Strokes &amp; Direct Stroke Meshes</a></h2>
+<p><code>expand_stroke</code> turns any open or closed <code>Path2d</code> into filled, non-self-intersecting <code>Polygon2d</code> contours. Closed loops produce an outer ring with an inner hole ring. Pass <code>with_dash_array([dash, gap])</code> and <code>with_dash_offset(offset)</code> on <code>StrokeOptions</code> to slice flattened paths into dashed intervals before applying caps and joins. When <code>dash_array</code> is <code>None</code>, solid strokes perform zero heap allocation.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>use bevy_gradmesh::path_ops::{LineCap, LineJoin, StrokeOptions, expand_stroke};
+</span>use bevy_gradmesh::path_ops::{LineCap, LineJoin, StrokeOptions, expand_stroke, stroke_to_mesh};
 
-let stroke = expand_stroke(
-    &amp;curve,
-    StrokeOptions::new(16.0)
-        .with_caps(LineCap::Round)
-        .with_join(LineJoin::Miter(4.0))
-        .with_tolerance(0.25),
-)?;
+let opts = StrokeOptions::new(16.0)
+    .with_caps(LineCap::Round)
+    .with_join(LineJoin::Miter(4.0))
+    .with_tolerance(0.25)
+    .with_dash_array([24.0, 12.0]);
+
+let stroke_polys = expand_stroke(&amp;curve, opts.clone())?;
+// Or bypass boolean union and emit a flat XY triangle mesh directly:
+let stroke_mesh = stroke_to_mesh(&amp;curve, &amp;opts)?;
 <span class="boring">}</span></code></pre>
 <ul>
 <li><strong>Caps (open subpaths):</strong> <code>LineCap::Butt</code>, <code>LineCap::Round</code>, <code>LineCap::Square</code> (can be set independently via <code>with_start_cap</code> and <code>with_end_cap</code>).</li>
@@ -1775,6 +1780,7 @@ let deflated = offset_polygons(&amp;polys, -8.0, OffsetOptions::new(LineJoin::Mi
 <li><code>PathOpError::InvalidTolerance</code>: <code>tolerance &lt;= 0.0</code> or non-finite.</li>
 <li><code>PathOpError::InvalidWidth</code>: <code>width &lt; 0.0</code> or non-finite.</li>
 <li><code>PathOpError::InvalidMiterLimit</code>: <code>limit &lt; 1.0</code> or non-finite.</li>
+<li><code>PathOpError::InvalidDashPattern</code>: empty <code>dash_array</code>, negative or non-finite dash lengths, zero total period, or non-finite <code>dash_offset</code>.</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="deformation"><a class="header" href="#deformation">Deformation</a></h1>
@@ -2205,6 +2211,8 @@ app.update();
 <tr><td><code>lerp_2d</code></td><td>2D flat shape morphing via <code>Shape::lerp</code> and <code>Mesh2d</code> without PBR</td></tr>
 <tr><td><code>path_booleans</code></td><td>Animated cubic-Bezier 2D boolean clipping (<code>Union</code>, <code>Intersect</code>, <code>Subtract</code>, <code>Xor</code>, and exploded <code>Divide</code>) rendered as <code>Mesh2d</code></td></tr>
 <tr><td><code>path_stroke_offset</code></td><td><code>expand_stroke</code> caps/joins/closed rings and <code>offset_polygons</code> concentric inflate, pinch-off deflate, and holed polygon offsetting</td></tr>
+<tr><td><code>sdf_2d_patterns</code></td><td>Screen-space (<code>px</code>) SDF widths, dashed segments/curves/polygons, 2D stripes/noise/hatch, <code>PathSegment::ArcTo</code>, and direct <code>stroke_to_mesh</code></td></tr>
+<tr><td><code>instanced_2d</code></td><td>1,200 heterogeneous 2D SDF shapes batched into a single GPU instanced draw call via <code>Sdf2dBatchRecorder</code></td></tr>
 </tbody>
 </table>
 </div>
