@@ -20,11 +20,11 @@ fn main() {
     let gradmesh: &[&str] = &[
         "animated_curves_3d", "appearance", "arbitrary_shapes", "architecture",
         "character_creator", "composed_shapes", "curves", "deformation", "gradient_2d",
-        "hello_sphere", "immediate", "instanced", "lerp", "lerp_2d", "lod_and_culling",
-        "mix_spaces", "path_booleans", "path_stroke_offset", "pbr_effects", "polyline",
-        "ramps_and_relief", "retained", "road", "sdf_2d", "sdf_csg", "sdf_dash_gallery",
-        "sdf_lerp", "shapes", "spline_relax_and_twist", "standalone", "style_lerp",
-        "styles", "sweep", "terrain",
+        "hello_sphere", "immediate", "instanced", "instanced_2d", "lerp", "lerp_2d",
+        "lod_and_culling", "mix_spaces", "path_booleans", "path_stroke_offset", "pbr_effects",
+        "polyline", "ramps_and_relief", "retained", "road", "sdf_2d", "sdf_2d_patterns",
+        "sdf_csg", "sdf_dash_gallery", "sdf_lerp", "shapes", "spline_relax_and_twist",
+        "standalone", "style_lerp", "styles", "sweep", "terrain",
     ];
 
     let dragging: &[&str] = &[
