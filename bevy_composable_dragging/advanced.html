@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-63594ac9.js";
+            window.path_to_searchindex_js = "searchindex-b0c889cf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-6ec0f846.js"></script>
@@ -315,16 +315,44 @@ Chaining::&lt;MyState&gt;::new()
 </span>DragSpec::new(|ctx| /* ... */)
     .with_drop_transition(0.3)  // 300ms animation
 <span class="boring">}</span></code></pre>
-<h2 id="custom-meshes"><a class="header" href="#custom-meshes">Custom Meshes</a></h2>
+<h2 id="custom-meshes-and-external-handle-swaps"><a class="header" href="#custom-meshes-and-external-handle-swaps">Custom Meshes and External Handle Swaps</a></h2>
 <p>Use application-generated meshes as node geometry (requires the <code>pbr</code> feature):</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>use bevy_composable_dragging::MeshGeometry;
+</span>use bevy::prelude::*;
+use bevy_composable_dragging::{Bounds, MeshGeometry, ViewNode};
 
-let mesh_geom = MeshGeometry::new(0, my_mesh);
-ViewNode::mesh("terrain", mesh_geom)
+// Register a Bevy Mesh once and measure its local-space bounds automatically:
+let mesh_geom = MeshGeometry::add(&amp;mut meshes, my_mesh);
+let _node = ViewNode::&lt;()&gt;::mesh("terrain", mesh_geom);
+
+// Or wrap an existing Handle&lt;Mesh&gt; with explicit bounds and a custom Material handle:
+let draft_or_final = MeshGeometry::from_handle(mesh_handle, Bounds::new(Vec3::ZERO, Vec3::splat(1.0), false));
+let _swappable = ViewNode::&lt;()&gt;::mesh_with_material("crystal", draft_or_final, material_handle);
 <span class="boring">}</span></code></pre>
-<p>The <code>key</code> (first argument) identifies the mesh: two <code>MeshGeometry</code> values with the same key share one mesh asset. Change the key when the mesh content changes.</p>
+<p><code>MeshGeometry</code> compares by <code>Handle&lt;Mesh&gt;</code> id. Swapping to a new mesh handle or material handle (for example, promoting an async Draft asset to a Final mesh) updates <code>Mesh3d</code>, <code>MeshMaterial3d&lt;M&gt;</code>, and <code>Aabb</code> in place without despawning the entity or resetting <code>with_scene</code> components.</p>
+<h2 id="pass-aware-views-evalpass"><a class="header" href="#pass-aware-views-evalpass">Pass-Aware Views (<code>EvalPass</code>)</a></h2>
+<p>By default, <code>DraggablePlugin::new</code> and <code>DragModel::new</code> run the same <code>Fn(&amp;S) -&gt; View&lt;S&gt;</code> closure for speculative drop probing, live drag previews, and settled states. For procedural scenes where full geometry synthesis is expensive, build a pass-aware view with <code>ViewFn::with_pass</code>, <code>DraggablePlugin::new_with_pass</code>, or <code>DragModel::new_with_pass</code>:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::{DraggablePlugin, EvalPass, View, ViewNode};
+
+fn view(state: &amp;SceneState, pass: EvalPass) -&gt; View&lt;SceneState&gt; {
+    let mut view = View::new();
+    // Always emit draggable anchors so operators can measure drop gaps during Probe.
+    push_anchors(&amp;mut view, state);
+    match pass {
+        EvalPass::Probe =&gt; {}
+        EvalPass::InteractiveDrag =&gt; push_draft_preview(&amp;mut view, state),
+        EvalPass::Settled =&gt; push_final_scene(&amp;mut view, state),
+    }
+    view
+}
+
+// Register with the plugin (or DragModel::new_with_pass in headless code):
+let _plugin = DraggablePlugin::new_with_pass(SceneState::default(), view);
+<span class="boring">}</span></code></pre>
+<p>Operators like <code>closest</code>, <code>between_with</code>, <code>drop_target</code>, <code>vary</code>, and <code>when_far</code> evaluate candidate states under <code>EvalPass::Probe</code>, upgrade only the winning live preview to <code>EvalPass::InteractiveDrag</code>, and invoke <code>EvalPass::Settled</code> when the drag commits, cancels, or rests. Custom operators can call <code>context.probe(&amp;state)</code> or <code>context.render_in(&amp;state, pass)</code> directly. Run <code>cargo run --example instanced_grove --features shapes-3d</code> to see Draft-to-Final swaps across all three passes.</p>
 <h2 id="mixing-2d-and-3d"><a class="header" href="#mixing-2d-and-3d">Mixing 2D and 3D</a></h2>
 <p>Overlay a 2D HUD on a 3D scene by mixing rendering modes:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -383,7 +411,7 @@ let divider = ViewNode::rectangle("divider", Vec2::new(2.0, 180.0))
 <p>Exact mesh hits on external widgets, draggable nodes, and closer occluders always win over slop hits. Pressing a second finger during a touch drag cancels the drag and suppresses new touch grabs until all fingers lift, handing off cleanly to multi-touch camera gestures.</p>
 <h2 id="multi-plugin-isolation-draggableconfigs-activation-layered-escape-and-click-lock"><a class="header" href="#multi-plugin-isolation-draggableconfigs-activation-layered-escape-and-click-lock">Multi-Plugin Isolation (<code>DraggableConfig&lt;S&gt;</code>), Activation, Layered Escape, and Click-Lock</a></h2>
 <ul>
-<li><strong>Multiple <code>DraggablePlugin</code> instances in one <code>App</code>:</strong> <code>DraggablePlugin&lt;S&gt;</code> stores its <code>Rendering</code>, <code>DragPlane</code>, <code>TouchConfig</code>, <code>PointerHitSlop</code>, and <code>RenderConfig</code> inside a per-state <code>DraggableConfig&lt;S&gt;</code> resource. You can mount a 3D <code>Rendering::Spatial</code> viewport and a 2D <code>Rendering::Flat</code> minimap side by side, configure each with <code>.with_rendering(...)</code> / <code>.with_drag_plane(...)</code>, and mutate <code>ResMut&lt;DraggableConfig&lt;S&gt;&gt;</code> at runtime without affecting other state types.</li>
+<li><strong>Multiple <code>DraggablePlugin</code> instances in one <code>App</code>:</strong> <code>DraggablePlugin&lt;S&gt;</code> stores its <code>Rendering</code>, <code>DragPlane</code>, <code>TouchConfig</code>, <code>PointerHitSlop</code>, <code>max_pooled_entities</code>, and <code>RenderConfig</code> inside a per-state <code>DraggableConfig&lt;S&gt;</code> resource. You can mount a 3D <code>Rendering::Spatial</code> viewport and a 2D <code>Rendering::Flat</code> minimap side by side, configure each with <code>.with_rendering(...)</code> / <code>.with_drag_plane(...)</code> / <code>.with_max_pooled_entities(...)</code>, and mutate <code>ResMut&lt;DraggableConfig&lt;S&gt;&gt;</code> at runtime without affecting other state types.</li>
 <li><strong>Pause / resume a plugin without <code>bevy_state</code>:</strong> configure <code>.with_active(false)</code> on <code>DraggablePlugin</code> or toggle <code>ResMut&lt;DraggableActive&lt;S&gt;&gt;::set_active(bool)</code> at runtime. Deactivating mid-drag cancels any active session cleanly and automatically hides <code>LabelPlugin&lt;S&gt;</code> entities and pauses its <code>LabelCamera</code>; re-enabling restores them with the latest state.</li>
 <li><strong>Layered <code>Escape</code> handling:</strong> check <code>model.consumed_escape()</code> (or <code>model.cancelled_this_frame()</code>) in <code>Update</code> systems so pressing <code>Escape</code> during a drag cancels only the drag without also closing an overlay or clearing selection on the same frame. Both flags clear automatically in <code>Last</code> without waking <code>DragModel</code> change detection.</li>
 <li><strong>Click-lock mode:</strong> enable click-to-grab / click-to-drop globally with <code>DraggablePlugin::with_click_lock(true)</code>, per-node with <code>ViewNode::with_click_lock(bool)</code>, or at runtime via <code>DragModel::set_click_lock(bool)</code> / <code>DragModel::click_lock()</code>. Click-lock drop detection consults Bevy’s <code>HoverMap</code>, so clicking a pickable non-<code>DragNode&lt;S&gt;</code> widget or overlay button does not accidentally drop the drag onto the scene behind it.</li>
@@ -405,9 +433,12 @@ let divider = ViewNode::rectangle("divider", Vec2::new(2.0, 180.0))
 <h2 id="performance"><a class="header" href="#performance">Performance</a></h2>
 <ul>
 <li>Views are plain data, incurring zero ECS overhead for speculative evaluation.</li>
+<li>Pass-aware views (<code>EvalPass</code>) skip heavy synthesis during <code>Probe</code> and emit draft assets during <code>InteractiveDrag</code>, reserving full synthesis for <code>Settled</code>.</li>
+<li>Subtree memoization (<code>View::push_subtree</code> + <code>ViewNode::with_memo_key</code>) skips unchanged subtrees in O(1) so dragging one node inside a large scene visits O(dirty) nodes.</li>
+<li>GPU-instanced nodes (<code>ViewNode::instanced</code>) draw hundreds or thousands of repeated instances through a single <code>bevy_gradmesh::InstancedBatchData</code> entity.</li>
 <li>Geometry morphing is quantized to 32 steps.</li>
 <li><code>Looks</code> pools <code>StandardMaterial</code>, <code>ColorMaterial</code>, <code>GradMeshMaterial2d</code>, and <code>SdfMaterial2d</code> with weak <code>AssetId</code> caches alongside <code>GradMeshMaterialPool</code>, deduplicating identical materials while still letting Bevy free unused assets cleanly on despawn.</li>
-<li><code>sync_nodes</code> pools scene-free entities internally to avoid spawn/despawn churn in changing views.</li>
+<li><code>sync_nodes</code> pools scene-free entities internally (up to <code>DraggableConfig::max_pooled_entities</code>, default <code>256</code>) to avoid spawn/despawn churn in changing views.</li>
 <li>A heightmap is two flat buffers, so a copy is two memory copies and an edit names only the chunks it reaches.</li>
 <li>Gizmo handles use a dedicated render layer for fast picking.</li>
 </ul>
@@ -427,7 +458,7 @@ let divider = ViewNode::rectangle("divider", Vec2::new(2.0, 180.0))
 </ul>
 <p>The test cases of Dragology’s <code>closest.test.tsx</code>, <code>userOps.test.tsx</code>, <code>math/delaunay.test.ts</code>, <code>math/natural-neighbor.test.ts</code> and <code>math/optimization.test.ts</code> are ported into the unit tests of <code>closest</code>, <code>custom</code>, <code>weights</code> and the solver.</p>
 <h2 id="gallery"><a class="header" href="#gallery">Gallery</a></h2>
-<p>See the complete <a href="./examples.html">Examples Index</a> for all 37 runnable examples and their Cargo feature flags, including <code>surface_globe</code>, <code>orbiting_planet</code>, <code>gears</code>, <code>carousel</code>, <code>scene_3d</code>, and <code>gradmesh_showcase</code>.</p>
+<p>See the complete <a href="./examples.html">Examples Index</a> for all 42 runnable examples and their Cargo feature flags, including <code>surface_globe</code>, <code>orbiting_planet</code>, <code>gears</code>, <code>carousel</code>, <code>scene_3d</code>, <code>gradmesh_showcase</code>, <code>instanced_grove</code>, and <code>memoized_mosaic</code>.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -466,6 +497,8 @@ let divider = ViewNode::rectangle("divider", Vec2::new(2.0, 180.0))
 <tr><td><code>cozy_castle</code></td><td>radial menu, stacking rooms speculatively, an arch carved into a swept wall</td></tr>
 <tr><td><code>kart_racer_editor</code></td><td>a pulled curve, a scaled sweep road, hills and a radial menu</td></tr>
 <tr><td><code>gradmesh_studio</code></td><td>interactive 3D <code>bevy_gradmesh</code> shape and PBR gradient material workbench with radial menu, turntable, light handle and live sliders</td></tr>
+<tr><td><code>instanced_grove</code></td><td>pass-aware <code>EvalPass</code> courtyard with <code>ViewNode::instanced</code> scatter, <code>bevy_gradmesh::MeshData</code> Draft-to-Final handle swaps, and <code>ViewNode::mesh_with_material</code></td></tr>
+<tr><td><code>memoized_mosaic</code></td><td>hash-consed <code>Graph&lt;N&gt;</code> 12-panel board with <code>View::push_subtree</code> memoization, live <code>last_sync_visited</code>/<code>last_sync_skipped</code> counters, and bounded entity pooling</td></tr>
 </tbody>
 </table>
 </div>

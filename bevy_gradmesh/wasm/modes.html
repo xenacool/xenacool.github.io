@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-a1bce1f1.js";
+            window.path_to_searchindex_js = "searchindex-12f3d58d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-1cdf9cea.js"></script>
@@ -261,6 +261,22 @@ fn update(mut scene: ResMut&lt;Scene&gt;, time: Res&lt;Time&gt;) {
 }</code></pre>
 <p><strong>Best for</strong>: Scenes with persistent shapes that change position or properties each frame.</p>
 <p><em>Persistent shapes updated each frame through handles. Run <code>cargo run --example retained</code> to reproduce it.</em></p>
+<h3 id="external-handlemesh-instances"><a class="header" href="#external-handlemesh-instances">External <code>Handle&lt;Mesh&gt;</code> Instances</a></h3>
+<p><code>RetainedWorld</code> also accepts external <code>Handle&lt;Mesh&gt;</code> assets alongside built-in <code>Shape</code> values through <code>spawn_mesh</code>, <code>spawn_mesh_styled</code>, and <code>spawn_mesh_with_properties</code>. External meshes share the same instancing pipeline and never clone CPU mesh buffers on <code>flush()</code>, and <code>remove()</code> drops the slot’s <code>Handle&lt;Mesh&gt;</code> immediately:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
+</span><span class="boring">use bevy_gradmesh::{MeshData, RetainedWorld, Style};
+</span><span class="boring">fn main() {}
+</span>fn spawn_external(mut meshes: ResMut&lt;Assets&lt;Mesh&gt;&gt;, mut world: RetainedWorld) {
+    let data = MeshData::from_slices(
+        &amp;[Vec3::ZERO, Vec3::X, Vec3::Y],
+        &amp;[],
+        &amp;[],
+        &amp;[0, 1, 2],
+    );
+    let handle = meshes.add(data.to_bevy_mesh());
+    let style = Style::dual_directional_up(Color::srgb(0.2, 0.3, 0.8), Color::srgb(0.9, 0.6, 0.3));
+    let _id = world.spawn_mesh_styled(handle, Transform::IDENTITY, &amp;style);
+}</code></pre>
 <h2 id="batched-mode"><a class="header" href="#batched-mode">Batched Mode</a></h2>
 <p>Groups instances into batches for GPU instancing - thousands of shapes in far fewer draw calls.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
@@ -298,6 +314,7 @@ fn draw_frame(
 }</code></pre>
 <p><strong>Best for</strong>: Large numbers of similar shapes (terrain, crowds, particles).</p>
 <p><em>A triangular grid of 210 spheres drawn in one GPU batch with <code>BatchRecorder</code>. Run <code>cargo run --example instanced</code> to reproduce it.</em></p>
+<p>External meshes work with <code>BatchRecorder</code> through <code>draw_mesh</code>, <code>draw_mesh_styled</code>, <code>add_mesh_instance</code>, and <code>register_mesh</code>. Instances sharing the same <code>Handle&lt;Mesh&gt;</code>, blend mode, and render state coalesce into one draw call across both <code>render_batches</code> and <code>render_standalone_batches</code>, reusing the caller’s <code>Handle&lt;Mesh&gt;</code> directly without inserting duplicate <code>Assets&lt;Mesh&gt;</code> entries.</p>
 <h3 id="dirty-tracking"><a class="header" href="#dirty-tracking">Dirty Tracking</a></h3>
 <p>Batched mode tracks which batches changed each frame, uploading only dirty data:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;

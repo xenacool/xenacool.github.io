@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-63594ac9.js";
+            window.path_to_searchindex_js = "searchindex-b0c889cf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-6ec0f846.js"></script>
@@ -245,8 +245,25 @@ fn resolve_material(
 }
 <span class="boring">}</span></code></pre>
 <p>Equal nodes in the graph automatically share one Bevy asset handle, and rewriting a node to match an existing node reuses its existing handle without allocating a new asset.</p>
-<h2 id="example"><a class="header" href="#example">Example</a></h2>
-<p>Run <code>cargo run --example graspable_math --features gradmesh,shared-graph</code> to see interactive drag rewrites over a shared expression graph.</p>
+<h2 id="memoizing-subtrees-by-graphid"><a class="header" href="#memoizing-subtrees-by-graphid">Memoizing Subtrees by <code>graph::Id</code></a></h2>
+<p><code>Id</code> implements <code>Into&lt;u64&gt;</code> (and exposes <code>Id::raw()</code>), so you can pass a subgraph root’s <code>Id</code> directly into <code>ViewNode::with_memo_key</code> inside <code>View::push_subtree</code>:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::{View, ViewNode, graph::Id};
+
+fn push_cached_group&lt;S&gt;(view: &amp;mut View&lt;S&gt;, name: String, graph_id: Id) {
+    let root = ViewNode::group(name).with_memo_key(graph_id);
+    view.push_subtree(root, |v| {
+        // Untouched subgraphs keep the same `graph_id` and skip ECS diffing in O(1).
+        let _ = v;
+    });
+}
+<span class="boring">}</span></code></pre>
+<h2 id="examples"><a class="header" href="#examples">Examples</a></h2>
+<ul>
+<li>Run <code>cargo run --example graspable_math --features gradmesh,shared-graph</code> for interactive drag rewrites over a shared expression graph.</li>
+<li>Run <code>cargo run --example memoized_mosaic --features gradmesh,shared-graph</code> to see <code>Graph&lt;N&gt;</code> + <code>View::push_subtree</code> skip untouched panels in O(1) with live visited/skipped counters.</li>
+</ul>
 
                     </main>
 

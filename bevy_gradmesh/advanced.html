@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-a1bce1f1.js";
+            window.path_to_searchindex_js = "searchindex-12f3d58d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-1cdf9cea.js"></script>
@@ -183,7 +183,7 @@
                     <main>
                         <h1 id="advanced-topics"><a class="header" href="#advanced-topics">Advanced Topics</a></h1>
 <h2 id="frustum-culling"><a class="header" href="#frustum-culling">Frustum Culling</a></h2>
-<p>BevyGradmesh automatically culls instances outside the camera’s view frustum. Each batch stores a mesh AABB, and per-instance transforms are tested against 6 frustum planes extracted from the view-projection matrix.</p>
+<p>BevyGradmesh automatically culls instances outside the camera’s view frustum. Each batch stores a local mesh AABB (<code>MeshAabb::get_aabb</code>), and per-instance transforms are tested directly against Bevy’s <code>Frustum::intersects_obb</code> extracted from the view-projection matrix without per-frame allocations.</p>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
 </span><span class="boring">use bevy_gradmesh::InstancedStats;
 </span><span class="boring">fn main() {}
@@ -239,6 +239,25 @@ hull constructor:</p>
     let triangles = indices.chunks_exact(3).map(|t| [t[0], t[1], t[2]]).collect();
     Some((vertices, triangles))
 }</code></pre>
+<h2 id="external-meshes--meshdata-bridge"><a class="header" href="#external-meshes--meshdata-bridge">External Meshes &amp; <code>MeshData</code> Bridge</a></h2>
+<p>External geometry crates can pass plain <code>glam</code> vertex and index buffers into <code>MeshData</code> and convert them to a <code>GradMeshMaterial</code>-ready Bevy <code>Mesh</code> in one call:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
+</span><span class="boring">use bevy_gradmesh::{GradMeshMaterial, MeshData, Style};
+</span><span class="boring">fn main() {}
+</span>fn spawn_custom_mesh(
+    mut commands: Commands,
+    mut meshes: ResMut&lt;Assets&lt;Mesh&gt;&gt;,
+    mut materials: ResMut&lt;Assets&lt;GradMeshMaterial&gt;&gt;,
+    positions: &amp;[Vec3],
+    indices: &amp;[u32],
+) {
+    let data = MeshData::from_slices(positions, &amp;[], &amp;[], indices);
+    let mesh = data.try_to_bevy_mesh().expect("valid triangle mesh");
+    let mat = Style::dual_directional_up(Color::srgb(0.2, 0.25, 0.5), Color::srgb(0.9, 0.7, 0.4))
+        .build_material(&amp;mut materials);
+    commands.spawn((Mesh3d(meshes.add(mesh)), MeshMaterial3d(mat)));
+}</code></pre>
+<p>When <code>normals</code>, <code>uvs</code>, or <code>tangents</code> are left empty, <code>to_bevy_mesh()</code> synthesizes area-weighted smooth normals, upright box-projected UVs (<code>apply_box_projected_uvs</code>), and analytic tangents (<code>compute_analytic_tangents</code>). Optional linear vertex colors (<code>with_colors</code>) are written to <code>ATTRIBUTE_COLOR</code>. Use <code>try_to_bevy_mesh()</code> when validating untrusted buffers, and <code>MeshData::try_from(&amp;mesh)</code> to read a <code>TriangleList</code> <code>Mesh</code> back out.</p>
 <h2 id="headless--idempotent-plugins"><a class="header" href="#headless--idempotent-plugins">Headless &amp; Idempotent Plugins</a></h2>
 <p>All public plugins (<code>GradMeshPlugin</code>, <code>GradMeshMobilePlugin</code>, <code>GradMesh2dPlugin</code>,
 <code>SdfMaterial2dPlugin</code>, <code>StandaloneRenderPlugin</code>, and <code>InstancedRenderPlugin</code>)

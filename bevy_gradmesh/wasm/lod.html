@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-a1bce1f1.js";
+            window.path_to_searchindex_js = "searchindex-12f3d58d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-1cdf9cea.js"></script>
@@ -183,13 +183,12 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="level-of-detail"><a class="header" href="#level-of-detail">Level of Detail</a></h1>
-<p>Automatic distance-based LOD with dither cross-fade eliminates pop-in when shapes change detail level.</p>
+<p>Distance-based LOD selection with hysteresis helps reduce vertex load when shapes move farther from the camera.</p>
 <h2 id="how-it-works"><a class="header" href="#how-it-works">How It Works</a></h2>
 <ol>
-<li>Each frame, the camera distance to each batch is computed</li>
-<li>Based on distance, an LOD level (0 to 4) is selected</li>
-<li>During transitions, both LOD levels render simultaneously with a Bayer dither mask</li>
-<li>The dither pattern smoothly fades between levels, eliminating visual pop-in</li>
+<li>Each frame, the camera distance to each instance or batch is measured against <code>LodConfig::thresholds</code></li>
+<li>Based on distance and <code>hysteresis</code>, an LOD level (0 to 4) and optional transition weight are computed (<code>LodResult</code>)</li>
+<li><code>InstancedStats::lod_distribution</code> reports how many visible instances fall into each detail level</li>
 </ol>
 <h2 id="configuration"><a class="header" href="#configuration">Configuration</a></h2>
 <pre class="playground"><code class="language-rust"><span class="boring">use bevy::prelude::*;
@@ -199,7 +198,7 @@
     let lod_config = LodConfig {
         // Distances where each level hands over to the next, nearest first
         thresholds: [5.0, 20.0, 50.0, 100.0],
-        transition_width: 3.0, // Distance range for cross-fade
+        transition_width: 3.0, // Distance band used for LodResult::transition_weight
         hysteresis: 0.2,       // Prevents LOD flickering (0.0 to 1.0)
     };
     commands.insert_resource(lod_config);
@@ -228,9 +227,9 @@
     info!("LOD distribution: {:?}", stats.lod_distribution);
     // Output: "LOD distribution: [12, 45, 230, 88, 125]"
 }</code></pre>
-<p><em>A receding field of batched spheres and capsules with <code>LodConfig</code> Bayer dither cross-fades, frustum culling, and live <code>InstancedStats</code> telemetry. Run <code>cargo run --example lod_and_culling</code> to reproduce it.</em></p>
+<p><em>A receding field of batched spheres and capsules with <code>LodConfig</code>, frustum culling, and live <code>InstancedStats</code> telemetry. Run <code>cargo run --example lod_and_culling</code> to reproduce it.</em></p>
 <h2 id="performance"><a class="header" href="#performance">Performance</a></h2>
-<p>LOD reduces GPU workload for distant objects automatically. The dither cross-fade adds minimal overhead during transitions, and hysteresis prevents rapid LOD switching.</p>
+<p>Hysteresis prevents rapid LOD switching near distance thresholds, and frustum culling skips off-screen instances using Bevy’s <code>Aabb</code> and <code>Frustum</code> primitives without per-frame heap allocations.</p>
 
                     </main>
 

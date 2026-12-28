@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-a1bce1f1.js";
+            window.path_to_searchindex_js = "searchindex-12f3d58d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-1cdf9cea.js"></script>
@@ -206,7 +206,7 @@
 <tr><td><code>immediate</code></td><td>Per-frame animated particles, push/pop state stacking, billboarding, and line drawing</td></tr>
 <tr><td><code>retained</code></td><td>Persistent shapes updated each frame via handles without recreating entities</td></tr>
 <tr><td><code>instanced</code></td><td>210 spheres rendered in a single GPU batch via <code>BatchRecorder</code></td></tr>
-<tr><td><code>lod_and_culling</code></td><td>Distance-based <code>LodConfig</code> Bayer dither cross-fades, frustum culling, and live <code>InstancedStats</code> HUD</td></tr>
+<tr><td><code>lod_and_culling</code></td><td>Distance-based <code>LodConfig</code>, frustum culling, and live <code>InstancedStats</code> HUD</td></tr>
 <tr><td><code>standalone</code></td><td>Gradient shapes drawn without any PBR material or lights: one shader pipeline, one bind group</td></tr>
 <tr><td><code>curves</code></td><td>Bezier curves of every degree and a tapered 3D helix (<code>PolylineConfig::with_radii</code>) rendered as smooth tubes by the standalone pipeline</td></tr>
 <tr><td><code>animated_curves_3d</code></td><td>Animated 3D <code>bezier_curve</code> and <code>catmull_rom_3d</code> tubes rebuilt per frame alongside open and closed <code>polyline3d</code> tubes</td></tr>
@@ -225,6 +225,8 @@
 <tr><td><code>path_stroke_offset</code></td><td><code>expand_stroke</code> caps/joins/closed rings and <code>offset_polygons</code> concentric inflate, pinch-off deflate, and holed polygon offsetting</td></tr>
 <tr><td><code>sdf_2d_patterns</code></td><td>Screen-space (<code>px</code>) SDF widths, dashed segments/curves/polygons, 2D stripes/noise/hatch, <code>PathSegment::ArcTo</code>, and direct <code>stroke_to_mesh</code></td></tr>
 <tr><td><code>instanced_2d</code></td><td>1,200 heterogeneous 2D SDF shapes batched into a single GPU instanced draw call via <code>Sdf2dBatchRecorder</code></td></tr>
+<tr><td><code>instanced_2d_dynamic</code></td><td>Dynamic 2D instanced SDF batches toggling <code>N -&gt; 0 -&gt; N</code> counts and despawn/respawn cycles through transient <code>Transparent2d</code> items</td></tr>
+<tr><td><code>instanced_mesh_swap</code></td><td>Persistent PBR <code>InstancedBatchData</code> and <code>StandaloneBatchData</code> entities swapping in-place between 32-byte <code>Shape</code> meshes and 48-byte <code>MeshData</code> meshes with <code>N -&gt; 0 -&gt; N</code> hide/show</td></tr>
 </tbody>
 </table>
 </div>

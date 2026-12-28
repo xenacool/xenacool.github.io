@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-a1bce1f1.js";
+            window.path_to_searchindex_js = "searchindex-12f3d58d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-1cdf9cea.js"></script>
@@ -187,7 +187,7 @@
 <p>On mobile GPUs (e.g., Android Mali-G715), the Vulkan descriptor pool fragments after ~20-30 such allocations, causing <code>VK_ERROR_FRAGMENTED_POOL</code> and a wgpu panic. Even with <code>GradMeshMaterialPool</code> deduplication, adding many materials can push past the limit.</p>
 <p>The root issue: <strong>ExtendedMaterial inherits the entire PBR pipeline</strong>, including lighting, shadows, prepass, deferred rendering, and meshlet support - none of which GradMesh uses. Gradient shading is a simple two-color vertex shader that doesn’t need PBR at all.</p>
 <h2 id="the-standalone-pipeline"><a class="header" href="#the-standalone-pipeline">The Standalone Pipeline</a></h2>
-<p>The standalone pipeline (<code>StandaloneRenderPlugin</code>) bypasses Bevy’s PBR system entirely. It uses a pure WGSL shader (<code>standalone.wgsl</code>) with no Bevy PBR imports, driving all material variation from per-instance vertex attributes to avoid shader specialization.</p>
+<p>The standalone pipeline (<code>StandaloneRenderPlugin</code>) bypasses Bevy’s PBR system entirely. It uses a standalone WESL shader (<code>standalone.wesl</code>) importing only <code>bevy_render::view::View</code> and shared gradient/dash helpers with no Bevy PBR imports, driving all material variation from per-instance vertex attributes to avoid shader specialization.</p>
 <h3 id="benefits"><a class="header" href="#benefits">Benefits</a></h3>
 <ul>
 <li><strong>Zero descriptor pool pressure</strong> - One pipeline, one bind group layout, one descriptor set</li>
@@ -239,7 +239,7 @@ fn render(mut commands: Commands, meshes: ResMut&lt;Assets&lt;Mesh&gt;&gt;) {
 <tr><th>Feature</th><th>PBR Pipeline (<code>InstancedBatchData</code>)</th><th>Standalone Pipeline (<code>StandaloneBatchData</code>)</th></tr>
 </thead>
 <tbody>
-<tr><td>Shader</td><td><code>gradmesh.wgsl</code> (PBR imports)</td><td><code>standalone.wgsl</code> (no imports)</td></tr>
+<tr><td>Shader</td><td><code>instanced.wesl</code> (PBR lighting imports)</td><td><code>standalone.wesl</code> (view uniform only, no PBR)</td></tr>
 <tr><td>Descriptor sets</td><td>One per material specialization</td><td>One shared across all batches</td></tr>
 <tr><td>Lighting</td><td>Full PBR lighting</td><td>None (gradient shading only)</td></tr>
 <tr><td>Shadows</td><td>Supported</td><td>Not supported</td></tr>

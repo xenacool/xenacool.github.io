@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-63594ac9.js";
+            window.path_to_searchindex_js = "searchindex-b0c889cf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-6ec0f846.js"></script>
@@ -322,6 +322,8 @@ fn view(state: &amp;MyState) -&gt; View&lt;MyState&gt; {
 <tr><td>Star</td><td><code>ViewNode::star(id, points, outer, inner)</code></td><td><code>gradmesh</code></td></tr>
 <tr><td>SDF shape</td><td><code>ViewNode::sdf(id, shape)</code></td><td><code>gradmesh</code></td></tr>
 <tr><td>Custom mesh</td><td><code>ViewNode::mesh(id, mesh_geometry)</code></td><td><code>pbr</code></td></tr>
+<tr><td>External mesh + material</td><td><code>ViewNode::mesh_with_material(id, mesh_geometry, material)</code></td><td><code>pbr</code></td></tr>
+<tr><td>GPU-instanced batch</td><td><code>ViewNode::instanced(id, instanced_batch)</code></td><td><code>gradmesh</code></td></tr>
 <tr><td>Group</td><td><code>ViewNode::group(id)</code></td><td><code>gradmesh</code></td></tr>
 </tbody>
 </table>
@@ -418,7 +420,26 @@ ViewNode::sphere("interactive", 1.0)
 </span>ViewNode::sphere("gizmo-tip", 0.3).visible(show_tip)
 <span class="boring">}</span></code></pre>
 <p>Setting <code>.visible(false)</code> sets <code>Visibility::Hidden</code> and <code>Pickable::IGNORE</code> while keeping the node’s entity, mesh, material, and <code>with_scene</code> state intact; hidden nodes and their descendants are excluded from <code>View::hit_test</code> and <code>View::world_bounds()</code>.</p>
-<p>When views add and remove many scene-free nodes across frames (timeline ticks, search lists, grid cells), <code>sync_nodes</code> recycles departing scene-free entities from a bounded internal pool. Parked entities have <code>DragNode&lt;S&gt;</code>, <code>Name</code>, <code>ChildOf</code>, meshes, and materials stripped so active ECS queries ignore them and weak-<code>AssetId</code> materials still free cleanly. Nodes with <code>with_scene</code> components are always despawned normally so custom components never leak.</p>
+<p>When views add and remove many scene-free nodes across frames (timeline ticks, search lists, grid cells), <code>sync_nodes</code> recycles departing scene-free entities from a bounded internal pool (default cap <code>256</code>). Configure or disable the cap per plugin with <code>DraggablePlugin::with_max_pooled_entities(cap)</code> or <code>DraggableConfig::with_max_pooled_entities(cap)</code> (set <code>0</code> to despawn immediately). Parked entities have <code>DragNode&lt;S&gt;</code>, <code>Name</code>, <code>ChildOf</code>, meshes, and materials stripped so active ECS queries ignore them and weak-<code>AssetId</code> materials still free cleanly. Nodes with <code>with_scene</code> components are always despawned normally so custom components never leak.</p>
+<h2 id="subtree-memoization-push_subtree-and-memo_key"><a class="header" href="#subtree-memoization-push_subtree-and-memo_key">Subtree Memoization (<code>push_subtree</code> and <code>memo_key</code>)</a></h2>
+<p>Large scenes often change only one panel, room, or spline while hundreds of sibling nodes stay untouched. Tag a node with <code>.with_memo_key(key)</code> (any <code>Into&lt;u64&gt;</code>, including a <code>graph::Id</code>) and push its children inside <code>View::push_subtree</code>:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy::prelude::*;
+use bevy_composable_dragging::{View, ViewNode};
+
+fn push_panel&lt;S&gt;(view: &amp;mut View&lt;S&gt;, id: &amp;str, content_hash: u64, pos: Vec2) {
+    let root = ViewNode::rectangle(id.to_owned(), Vec2::new(2.0, 1.2))
+        .at_xy(pos)
+        .with_memo_key(content_hash);
+    view.push_subtree(root, |v| {
+        // Children with `parent: None` attach to the subtree root automatically.
+        v.push(ViewNode::circle(format!("{id}-badge"), 0.25).at_xy(Vec2::new(0.7, 0.35)));
+    });
+}
+<span class="boring">}</span></code></pre>
+<p><code>View::push_subtree</code> records the contiguous child span and folds any nested child <code>memo_key</code>s into the root key. When a node’s key, parent, inherited opacity, and visibility match the previous frame, <code>sync_nodes</code> skips diffing its descendants in O(1) and updates only the root <code>Transform</code> if the whole subtree translated or rotated. Calling <code>View::get_mut</code> or <code>View::set_world_transform</code> on a descendant invalidates every enclosing subtree key automatically.</p>
+<p>Inspect how much work the last sync pass saved through <code>NodeEntities::last_sync_visited()</code> and <code>NodeEntities::last_sync_skipped()</code>. Run <code>cargo run --example memoized_mosaic --features gradmesh,shared-graph</code> to see live visited and skipped counts on a 12-panel board.</p>
 <p>Downstream ECS systems can inspect managed entities directly without scanning <code>Name</code> components:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -1199,6 +1220,34 @@ if let Ok(polys) = boolean_paths(&amp;outer, &amp;hole, BoolOp::Subtract, FillRu
 <li>Interactive 2D Bezier boolean studio with <code>Divide</code> radial explode: <code>cargo run --example path_boolean_studio --features shapes-2d</code>.</li>
 <li>Interactive Bezier stroke caps/joins and dumbbell offset pinch-off lab: <code>cargo run --example stroke_and_offset_lab --features shapes-2d</code>.</li>
 <li>Live 2D boolean and offset profiles extruded into beveled 3D solids: <code>cargo run --example cookie_cutter_3d --features shapes-3d</code>.</li>
+</ul>
+<h2 id="gpu-instanced-nodes-viewnodeinstanced-and-meshdata"><a class="header" href="#gpu-instanced-nodes-viewnodeinstanced-and-meshdata">GPU-Instanced Nodes (<code>ViewNode::instanced</code>) and <code>MeshData</code></a></h2>
+<p>When a scene scatters hundreds or thousands of repeated shapes, store per-instance transforms and <code>Style</code> attributes inside a <code>BatchInstances</code> Bevy asset and render the whole group as a single <code>ViewNode::instanced</code> entity backed by <code>bevy_gradmesh::InstancedBatchData</code>:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy::prelude::*;
+use bevy_composable_dragging::{BatchInstance, BatchInstances, InstancedBatch, ViewNode};
+use bevy_gradmesh::{Shape, ShapeDetail, Style};
+
+let style = Style::dual_directional_up(Color::srgb(0.12, 0.45, 0.55), Color::srgb(0.45, 0.88, 0.72));
+let records: Vec&lt;BatchInstance&gt; = (0..256)
+    .map(|i| {
+        let x = (i % 16) as f32 * 0.4 - 3.0;
+        let z = (i / 16) as f32 * 0.4 - 3.0;
+        BatchInstance::with_style(Transform::from_xyz(x, 0.0, z), &amp;style)
+    })
+    .collect();
+
+let batch = InstancedBatch::add(
+    &amp;mut batch_assets,
+    Shape::cone(0.12, 0.45, ShapeDetail::Low),
+    records,
+);
+let _node = ViewNode::&lt;()&gt;::instanced("grove", batch);
+<span class="boring">}</span></code></pre>
+<p>Because <code>InstancedBatch</code> holds a <code>Handle&lt;BatchInstances&gt;</code>, cloning and comparing batches across speculative views runs in O(1), and the owning <code>ViewNode</code>’s world transform and effective opacity compose into every uploaded instance. Pass an <code>InstancedMesh::Mesh(mesh_geom)</code> (built from <code>bevy_gradmesh::MeshData::to_bevy_mesh()</code> and <code>MeshGeometry::add</code>) to instance custom procedural meshes with zero custom WGSL.</p>
+<ul>
+<li>Pass-aware 3D courtyard with 256 GPU-instanced crystals and Draft-to-Final <code>MeshData</code> handle swaps: <code>cargo run --example instanced_grove --features shapes-3d</code>.</li>
 </ul>
 <p><em>Towers of Hanoi in 3D where each gradmesh disk blends its gradient style as you drag it between pegs. Run <code>cargo run --example gradient_hanoi_3d --features shapes-3d</code>.</em></p>
 <p><em>A 2D Kanban board using flat gradmesh cards whose gradient styles blend across columns. Run <code>cargo run --example gradient_kanban_2d --features shapes-2d</code>.</em></p>
@@ -2043,8 +2092,25 @@ fn resolve_material(
 }
 <span class="boring">}</span></code></pre>
 <p>Equal nodes in the graph automatically share one Bevy asset handle, and rewriting a node to match an existing node reuses its existing handle without allocating a new asset.</p>
-<h2 id="example-2"><a class="header" href="#example-2">Example</a></h2>
-<p>Run <code>cargo run --example graspable_math --features gradmesh,shared-graph</code> to see interactive drag rewrites over a shared expression graph.</p>
+<h2 id="memoizing-subtrees-by-graphid"><a class="header" href="#memoizing-subtrees-by-graphid">Memoizing Subtrees by <code>graph::Id</code></a></h2>
+<p><code>Id</code> implements <code>Into&lt;u64&gt;</code> (and exposes <code>Id::raw()</code>), so you can pass a subgraph root’s <code>Id</code> directly into <code>ViewNode::with_memo_key</code> inside <code>View::push_subtree</code>:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::{View, ViewNode, graph::Id};
+
+fn push_cached_group&lt;S&gt;(view: &amp;mut View&lt;S&gt;, name: String, graph_id: Id) {
+    let root = ViewNode::group(name).with_memo_key(graph_id);
+    view.push_subtree(root, |v| {
+        // Untouched subgraphs keep the same `graph_id` and skip ECS diffing in O(1).
+        let _ = v;
+    });
+}
+<span class="boring">}</span></code></pre>
+<h2 id="examples"><a class="header" href="#examples">Examples</a></h2>
+<ul>
+<li>Run <code>cargo run --example graspable_math --features gradmesh,shared-graph</code> for interactive drag rewrites over a shared expression graph.</li>
+<li>Run <code>cargo run --example memoized_mosaic --features gradmesh,shared-graph</code> to see <code>Graph&lt;N&gt;</code> + <code>View::push_subtree</code> skip untouched panels in O(1) with live visited/skipped counters.</li>
+</ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="2d--3d-snapping-snapping2d-and-snapping"><a class="header" href="#2d--3d-snapping-snapping2d-and-snapping">2D &amp; 3D Snapping (<code>snapping2d</code> and <code>snapping</code>)</a></h1>
 <h2 id="2d-magnetic--clearance-snapping-snapping2d"><a class="header" href="#2d-magnetic--clearance-snapping-snapping2d">2D Magnetic &amp; Clearance Snapping (<code>snapping2d</code>)</a></h2>
@@ -2093,7 +2159,7 @@ let snaps = compute_snaps_3d(&amp;dragged_poly, &amp;board_tiles, Some(dragged_i
 <li>Optional scoring: use <code>contact_area_ratio(board_face, drag_face)</code> (<code>0.0..=1.0</code>) when preferring snaps whose touching faces have similar areas.</li>
 </ol>
 <p>Feed the resulting <code>Vec&lt;Snap3D&gt;</code> directly into <code>ops::closest_states(...)</code> with <code>.when_far(...)</code> inside a <code>substate</code> zipper so a dragged 3D tile smoothly snaps face-to-face near existing tiles and floats freely elsewhere.</p>
-<h2 id="example-3"><a class="header" href="#example-3">Example</a></h2>
+<h2 id="example-2"><a class="header" href="#example-2">Example</a></h2>
 <p>Run <code>cargo run --example tactile_tessellations_3d --features shapes-3d</code> to drag cubes, pyramids, and prisms off a shelf and snap them face-to-face in 3D.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="app-content"><a class="header" href="#app-content">App Content</a></h1>
@@ -2173,12 +2239,14 @@ captured value to be wrapped in something that is.</p>
 <tr><td><code>dag</code></td><td><code>gradmesh</code></td><td>Acyclic edge retargeting with <code>substate</code> and <code>when_far</code></td><td><code>cargo run --example dag --features gradmesh</code></td></tr>
 <tr><td><code>operators_advanced</code></td><td><code>gradmesh</code></td><td><code>along_axis</code>, <code>around_axis</code>, <code>Snap::step</code>, <code>button</code>, <code>react_to</code>, <code>.during()</code>, <code>.on_drop_with()</code></td><td><code>cargo run --example operators_advanced --features gradmesh</code></td></tr>
 <tr><td><code>graspable_math</code></td><td><code>gradmesh,shared-graph</code></td><td>Shared <code>Graph&lt;N&gt;</code> equation manipulation and asset deduplication</td><td><code>cargo run --example graspable_math --features gradmesh,shared-graph</code></td></tr>
+<tr><td><code>memoized_mosaic</code></td><td><code>gradmesh,shared-graph</code></td><td>Hash-consed <code>Graph&lt;N&gt;</code> 12-panel board with <code>View::push_subtree</code> memoization, live visited/skipped counters, and bounded entity pooling</td><td><code>cargo run --example memoized_mosaic --features gradmesh,shared-graph</code></td></tr>
 <tr><td><code>gradient_kanban_2d</code></td><td><code>shapes-2d</code></td><td>Flat 2D gradient cards dragged across kanban columns</td><td><code>cargo run --example gradient_kanban_2d --features shapes-2d</code></td></tr>
 <tr><td><code>tactile_tessellations</code></td><td><code>shapes-2d</code></td><td>Edge-to-edge 2D polygon snapping with rotation and trash bin</td><td><code>cargo run --example tactile_tessellations --features shapes-2d</code></td></tr>
 <tr><td><code>widgets_and_selection</code></td><td><code>shapes-2d</code></td><td>2D SDF widgets (<code>slider</code>, <code>range_slider</code>, <code>xy_pad</code>, <code>pill_button</code>, <code>wire</code>), <code>HudPlugin::with_overlay_camera</code>, <code>LabelSpace::HudLayer</code>, <code>marquee_select</code>, <code>group_translate</code>, typed <code>wire_port</code>, <code>DragHistory</code></td><td><code>cargo run --example widgets_and_selection --features shapes-2d</code></td></tr>
 <tr><td><code>path_boolean_studio</code></td><td><code>shapes-2d</code></td><td>Interactive 2D Bezier <code>boolean_paths</code> (<code>Union</code>, <code>Intersect</code>, <code>Subtract</code>, <code>Xor</code>, <code>Divide</code> + explode slider), <code>FillRule</code>, and <code>DragHistory</code></td><td><code>cargo run --example path_boolean_studio --features shapes-2d</code></td></tr>
 <tr><td><code>stroke_and_offset_lab</code></td><td><code>shapes-2d</code></td><td>Interactive Bezier <code>expand_stroke</code> (draggable curve/corner handles, width, caps, joins) and <code>offset_polygons</code> inflation / pinch-off deflation</td><td><code>cargo run --example stroke_and_offset_lab --features shapes-2d</code></td></tr>
 <tr><td><code>cookie_cutter_3d</code></td><td><code>shapes-3d</code></td><td>Live 2D <code>path-ops</code> booleans and rim offsets extruded into beveled 3D solids (<code>to_extruded_shape</code>) with XZ cutter dies and vertical depth handle</td><td><code>cargo run --example cookie_cutter_3d --features shapes-3d</code></td></tr>
+<tr><td><code>instanced_grove</code></td><td><code>shapes-3d</code></td><td>Pass-aware <code>EvalPass</code> courtyard with 256 GPU-instanced crystals (<code>ViewNode::instanced</code>), <code>MeshData</code> Draft-to-Final handle swaps, and <code>ViewNode::mesh_with_material</code></td><td><code>cargo run --example instanced_grove --features shapes-3d</code></td></tr>
 <tr><td><code>gradient_hanoi_3d</code></td><td><code>shapes-3d</code></td><td>3D Tower of Hanoi with procedural gradient rings</td><td><code>cargo run --example gradient_hanoi_3d --features shapes-3d</code></td></tr>
 <tr><td><code>gradmesh_showcase</code></td><td><code>shapes-3d</code></td><td>Overview of <code>bevy_gradmesh</code> styles, blend modes, surface effects, and morphing</td><td><code>cargo run --example gradmesh_showcase --features shapes-3d</code></td></tr>
 <tr><td><code>morph_and_presence</code></td><td><code>shapes-3d</code></td><td><code>Shape::lerp</code> geometry morphing and <code>Presence::{Fade, Emerge, Pop}</code></td><td><code>cargo run --example morph_and_presence --features shapes-3d</code></td></tr>
@@ -2344,16 +2412,44 @@ Chaining::&lt;MyState&gt;::new()
 </span>DragSpec::new(|ctx| /* ... */)
     .with_drop_transition(0.3)  // 300ms animation
 <span class="boring">}</span></code></pre>
-<h2 id="custom-meshes"><a class="header" href="#custom-meshes">Custom Meshes</a></h2>
+<h2 id="custom-meshes-and-external-handle-swaps"><a class="header" href="#custom-meshes-and-external-handle-swaps">Custom Meshes and External Handle Swaps</a></h2>
 <p>Use application-generated meshes as node geometry (requires the <code>pbr</code> feature):</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>use bevy_composable_dragging::MeshGeometry;
+</span>use bevy::prelude::*;
+use bevy_composable_dragging::{Bounds, MeshGeometry, ViewNode};
 
-let mesh_geom = MeshGeometry::new(0, my_mesh);
-ViewNode::mesh("terrain", mesh_geom)
+// Register a Bevy Mesh once and measure its local-space bounds automatically:
+let mesh_geom = MeshGeometry::add(&amp;mut meshes, my_mesh);
+let _node = ViewNode::&lt;()&gt;::mesh("terrain", mesh_geom);
+
+// Or wrap an existing Handle&lt;Mesh&gt; with explicit bounds and a custom Material handle:
+let draft_or_final = MeshGeometry::from_handle(mesh_handle, Bounds::new(Vec3::ZERO, Vec3::splat(1.0), false));
+let _swappable = ViewNode::&lt;()&gt;::mesh_with_material("crystal", draft_or_final, material_handle);
 <span class="boring">}</span></code></pre>
-<p>The <code>key</code> (first argument) identifies the mesh: two <code>MeshGeometry</code> values with the same key share one mesh asset. Change the key when the mesh content changes.</p>
+<p><code>MeshGeometry</code> compares by <code>Handle&lt;Mesh&gt;</code> id. Swapping to a new mesh handle or material handle (for example, promoting an async Draft asset to a Final mesh) updates <code>Mesh3d</code>, <code>MeshMaterial3d&lt;M&gt;</code>, and <code>Aabb</code> in place without despawning the entity or resetting <code>with_scene</code> components.</p>
+<h2 id="pass-aware-views-evalpass"><a class="header" href="#pass-aware-views-evalpass">Pass-Aware Views (<code>EvalPass</code>)</a></h2>
+<p>By default, <code>DraggablePlugin::new</code> and <code>DragModel::new</code> run the same <code>Fn(&amp;S) -&gt; View&lt;S&gt;</code> closure for speculative drop probing, live drag previews, and settled states. For procedural scenes where full geometry synthesis is expensive, build a pass-aware view with <code>ViewFn::with_pass</code>, <code>DraggablePlugin::new_with_pass</code>, or <code>DragModel::new_with_pass</code>:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy_composable_dragging::{DraggablePlugin, EvalPass, View, ViewNode};
+
+fn view(state: &amp;SceneState, pass: EvalPass) -&gt; View&lt;SceneState&gt; {
+    let mut view = View::new();
+    // Always emit draggable anchors so operators can measure drop gaps during Probe.
+    push_anchors(&amp;mut view, state);
+    match pass {
+        EvalPass::Probe =&gt; {}
+        EvalPass::InteractiveDrag =&gt; push_draft_preview(&amp;mut view, state),
+        EvalPass::Settled =&gt; push_final_scene(&amp;mut view, state),
+    }
+    view
+}
+
+// Register with the plugin (or DragModel::new_with_pass in headless code):
+let _plugin = DraggablePlugin::new_with_pass(SceneState::default(), view);
+<span class="boring">}</span></code></pre>
+<p>Operators like <code>closest</code>, <code>between_with</code>, <code>drop_target</code>, <code>vary</code>, and <code>when_far</code> evaluate candidate states under <code>EvalPass::Probe</code>, upgrade only the winning live preview to <code>EvalPass::InteractiveDrag</code>, and invoke <code>EvalPass::Settled</code> when the drag commits, cancels, or rests. Custom operators can call <code>context.probe(&amp;state)</code> or <code>context.render_in(&amp;state, pass)</code> directly. Run <code>cargo run --example instanced_grove --features shapes-3d</code> to see Draft-to-Final swaps across all three passes.</p>
 <h2 id="mixing-2d-and-3d"><a class="header" href="#mixing-2d-and-3d">Mixing 2D and 3D</a></h2>
 <p>Overlay a 2D HUD on a 3D scene by mixing rendering modes:</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -2412,7 +2508,7 @@ let divider = ViewNode::rectangle("divider", Vec2::new(2.0, 180.0))
 <p>Exact mesh hits on external widgets, draggable nodes, and closer occluders always win over slop hits. Pressing a second finger during a touch drag cancels the drag and suppresses new touch grabs until all fingers lift, handing off cleanly to multi-touch camera gestures.</p>
 <h2 id="multi-plugin-isolation-draggableconfigs-activation-layered-escape-and-click-lock"><a class="header" href="#multi-plugin-isolation-draggableconfigs-activation-layered-escape-and-click-lock">Multi-Plugin Isolation (<code>DraggableConfig&lt;S&gt;</code>), Activation, Layered Escape, and Click-Lock</a></h2>
 <ul>
-<li><strong>Multiple <code>DraggablePlugin</code> instances in one <code>App</code>:</strong> <code>DraggablePlugin&lt;S&gt;</code> stores its <code>Rendering</code>, <code>DragPlane</code>, <code>TouchConfig</code>, <code>PointerHitSlop</code>, and <code>RenderConfig</code> inside a per-state <code>DraggableConfig&lt;S&gt;</code> resource. You can mount a 3D <code>Rendering::Spatial</code> viewport and a 2D <code>Rendering::Flat</code> minimap side by side, configure each with <code>.with_rendering(...)</code> / <code>.with_drag_plane(...)</code>, and mutate <code>ResMut&lt;DraggableConfig&lt;S&gt;&gt;</code> at runtime without affecting other state types.</li>
+<li><strong>Multiple <code>DraggablePlugin</code> instances in one <code>App</code>:</strong> <code>DraggablePlugin&lt;S&gt;</code> stores its <code>Rendering</code>, <code>DragPlane</code>, <code>TouchConfig</code>, <code>PointerHitSlop</code>, <code>max_pooled_entities</code>, and <code>RenderConfig</code> inside a per-state <code>DraggableConfig&lt;S&gt;</code> resource. You can mount a 3D <code>Rendering::Spatial</code> viewport and a 2D <code>Rendering::Flat</code> minimap side by side, configure each with <code>.with_rendering(...)</code> / <code>.with_drag_plane(...)</code> / <code>.with_max_pooled_entities(...)</code>, and mutate <code>ResMut&lt;DraggableConfig&lt;S&gt;&gt;</code> at runtime without affecting other state types.</li>
 <li><strong>Pause / resume a plugin without <code>bevy_state</code>:</strong> configure <code>.with_active(false)</code> on <code>DraggablePlugin</code> or toggle <code>ResMut&lt;DraggableActive&lt;S&gt;&gt;::set_active(bool)</code> at runtime. Deactivating mid-drag cancels any active session cleanly and automatically hides <code>LabelPlugin&lt;S&gt;</code> entities and pauses its <code>LabelCamera</code>; re-enabling restores them with the latest state.</li>
 <li><strong>Layered <code>Escape</code> handling:</strong> check <code>model.consumed_escape()</code> (or <code>model.cancelled_this_frame()</code>) in <code>Update</code> systems so pressing <code>Escape</code> during a drag cancels only the drag without also closing an overlay or clearing selection on the same frame. Both flags clear automatically in <code>Last</code> without waking <code>DragModel</code> change detection.</li>
 <li><strong>Click-lock mode:</strong> enable click-to-grab / click-to-drop globally with <code>DraggablePlugin::with_click_lock(true)</code>, per-node with <code>ViewNode::with_click_lock(bool)</code>, or at runtime via <code>DragModel::set_click_lock(bool)</code> / <code>DragModel::click_lock()</code>. Click-lock drop detection consults Bevy’s <code>HoverMap</code>, so clicking a pickable non-<code>DragNode&lt;S&gt;</code> widget or overlay button does not accidentally drop the drag onto the scene behind it.</li>
@@ -2434,9 +2530,12 @@ let divider = ViewNode::rectangle("divider", Vec2::new(2.0, 180.0))
 <h2 id="performance"><a class="header" href="#performance">Performance</a></h2>
 <ul>
 <li>Views are plain data, incurring zero ECS overhead for speculative evaluation.</li>
+<li>Pass-aware views (<code>EvalPass</code>) skip heavy synthesis during <code>Probe</code> and emit draft assets during <code>InteractiveDrag</code>, reserving full synthesis for <code>Settled</code>.</li>
+<li>Subtree memoization (<code>View::push_subtree</code> + <code>ViewNode::with_memo_key</code>) skips unchanged subtrees in O(1) so dragging one node inside a large scene visits O(dirty) nodes.</li>
+<li>GPU-instanced nodes (<code>ViewNode::instanced</code>) draw hundreds or thousands of repeated instances through a single <code>bevy_gradmesh::InstancedBatchData</code> entity.</li>
 <li>Geometry morphing is quantized to 32 steps.</li>
 <li><code>Looks</code> pools <code>StandardMaterial</code>, <code>ColorMaterial</code>, <code>GradMeshMaterial2d</code>, and <code>SdfMaterial2d</code> with weak <code>AssetId</code> caches alongside <code>GradMeshMaterialPool</code>, deduplicating identical materials while still letting Bevy free unused assets cleanly on despawn.</li>
-<li><code>sync_nodes</code> pools scene-free entities internally to avoid spawn/despawn churn in changing views.</li>
+<li><code>sync_nodes</code> pools scene-free entities internally (up to <code>DraggableConfig::max_pooled_entities</code>, default <code>256</code>) to avoid spawn/despawn churn in changing views.</li>
 <li>A heightmap is two flat buffers, so a copy is two memory copies and an edit names only the chunks it reaches.</li>
 <li>Gizmo handles use a dedicated render layer for fast picking.</li>
 </ul>
@@ -2456,7 +2555,7 @@ let divider = ViewNode::rectangle("divider", Vec2::new(2.0, 180.0))
 </ul>
 <p>The test cases of Dragology’s <code>closest.test.tsx</code>, <code>userOps.test.tsx</code>, <code>math/delaunay.test.ts</code>, <code>math/natural-neighbor.test.ts</code> and <code>math/optimization.test.ts</code> are ported into the unit tests of <code>closest</code>, <code>custom</code>, <code>weights</code> and the solver.</p>
 <h2 id="gallery"><a class="header" href="#gallery">Gallery</a></h2>
-<p>See the complete <a href="#examples-index">Examples Index</a> for all 37 runnable examples and their Cargo feature flags, including <code>surface_globe</code>, <code>orbiting_planet</code>, <code>gears</code>, <code>carousel</code>, <code>scene_3d</code>, and <code>gradmesh_showcase</code>.</p>
+<p>See the complete <a href="#examples-index">Examples Index</a> for all 42 runnable examples and their Cargo feature flags, including <code>surface_globe</code>, <code>orbiting_planet</code>, <code>gears</code>, <code>carousel</code>, <code>scene_3d</code>, <code>gradmesh_showcase</code>, <code>instanced_grove</code>, and <code>memoized_mosaic</code>.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -2495,6 +2594,8 @@ let divider = ViewNode::rectangle("divider", Vec2::new(2.0, 180.0))
 <tr><td><code>cozy_castle</code></td><td>radial menu, stacking rooms speculatively, an arch carved into a swept wall</td></tr>
 <tr><td><code>kart_racer_editor</code></td><td>a pulled curve, a scaled sweep road, hills and a radial menu</td></tr>
 <tr><td><code>gradmesh_studio</code></td><td>interactive 3D <code>bevy_gradmesh</code> shape and PBR gradient material workbench with radial menu, turntable, light handle and live sliders</td></tr>
+<tr><td><code>instanced_grove</code></td><td>pass-aware <code>EvalPass</code> courtyard with <code>ViewNode::instanced</code> scatter, <code>bevy_gradmesh::MeshData</code> Draft-to-Final handle swaps, and <code>ViewNode::mesh_with_material</code></td></tr>
+<tr><td><code>memoized_mosaic</code></td><td>hash-consed <code>Graph&lt;N&gt;</code> 12-panel board with <code>View::push_subtree</code> memoization, live <code>last_sync_visited</code>/<code>last_sync_skipped</code> counters, and bounded entity pooling</td></tr>
 </tbody>
 </table>
 </div>

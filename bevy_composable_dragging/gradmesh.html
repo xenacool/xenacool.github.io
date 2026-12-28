@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-63594ac9.js";
+            window.path_to_searchindex_js = "searchindex-b0c889cf.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-6ec0f846.js"></script>
@@ -250,6 +250,34 @@ if let Ok(polys) = boolean_paths(&amp;outer, &amp;hole, BoolOp::Subtract, FillRu
 <li>Interactive 2D Bezier boolean studio with <code>Divide</code> radial explode: <code>cargo run --example path_boolean_studio --features shapes-2d</code>.</li>
 <li>Interactive Bezier stroke caps/joins and dumbbell offset pinch-off lab: <code>cargo run --example stroke_and_offset_lab --features shapes-2d</code>.</li>
 <li>Live 2D boolean and offset profiles extruded into beveled 3D solids: <code>cargo run --example cookie_cutter_3d --features shapes-3d</code>.</li>
+</ul>
+<h2 id="gpu-instanced-nodes-viewnodeinstanced-and-meshdata"><a class="header" href="#gpu-instanced-nodes-viewnodeinstanced-and-meshdata">GPU-Instanced Nodes (<code>ViewNode::instanced</code>) and <code>MeshData</code></a></h2>
+<p>When a scene scatters hundreds or thousands of repeated shapes, store per-instance transforms and <code>Style</code> attributes inside a <code>BatchInstances</code> Bevy asset and render the whole group as a single <code>ViewNode::instanced</code> entity backed by <code>bevy_gradmesh::InstancedBatchData</code>:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use bevy::prelude::*;
+use bevy_composable_dragging::{BatchInstance, BatchInstances, InstancedBatch, ViewNode};
+use bevy_gradmesh::{Shape, ShapeDetail, Style};
+
+let style = Style::dual_directional_up(Color::srgb(0.12, 0.45, 0.55), Color::srgb(0.45, 0.88, 0.72));
+let records: Vec&lt;BatchInstance&gt; = (0..256)
+    .map(|i| {
+        let x = (i % 16) as f32 * 0.4 - 3.0;
+        let z = (i / 16) as f32 * 0.4 - 3.0;
+        BatchInstance::with_style(Transform::from_xyz(x, 0.0, z), &amp;style)
+    })
+    .collect();
+
+let batch = InstancedBatch::add(
+    &amp;mut batch_assets,
+    Shape::cone(0.12, 0.45, ShapeDetail::Low),
+    records,
+);
+let _node = ViewNode::&lt;()&gt;::instanced("grove", batch);
+<span class="boring">}</span></code></pre>
+<p>Because <code>InstancedBatch</code> holds a <code>Handle&lt;BatchInstances&gt;</code>, cloning and comparing batches across speculative views runs in O(1), and the owning <code>ViewNode</code>’s world transform and effective opacity compose into every uploaded instance. Pass an <code>InstancedMesh::Mesh(mesh_geom)</code> (built from <code>bevy_gradmesh::MeshData::to_bevy_mesh()</code> and <code>MeshGeometry::add</code>) to instance custom procedural meshes with zero custom WGSL.</p>
+<ul>
+<li>Pass-aware 3D courtyard with 256 GPU-instanced crystals and Draft-to-Final <code>MeshData</code> handle swaps: <code>cargo run --example instanced_grove --features shapes-3d</code>.</li>
 </ul>
 <p><em>Towers of Hanoi in 3D where each gradmesh disk blends its gradient style as you drag it between pegs. Run <code>cargo run --example gradient_hanoi_3d --features shapes-3d</code>.</em></p>
 <p><em>A 2D Kanban board using flat gradmesh cards whose gradient styles blend across columns. Run <code>cargo run --example gradient_kanban_2d --features shapes-2d</code>.</em></p>
