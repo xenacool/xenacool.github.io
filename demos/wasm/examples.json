@@ -48,7 +48,7 @@
   {"name":"equal_constraint","lib":"bevy_composable_dragging","title":"Equal Constraint","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/equal_constraint.rs"},
   {"name":"gears","lib":"bevy_composable_dragging","title":"Gears","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/gears.rs"},
   {"name":"gizmo_3d","lib":"bevy_composable_dragging","title":"Gizmo 3d","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/gizmo_3d.rs"},
-  {"name":"graspable_math","lib":"bevy_composable_dragging","title":"Graspable Math","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/graspable_math.rs"},
+  {"name":"graspable_math","lib":"bevy_composable_dragging","title":"Graspable Math","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/graspable_math"},
   {"name":"gradient_hanoi_3d","lib":"bevy_composable_dragging","title":"Gradient Hanoi 3d","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/gradient_hanoi_3d.rs"},
   {"name":"gradient_kanban_2d","lib":"bevy_composable_dragging","title":"Gradient Kanban 2d","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/gradient_kanban_2d.rs"},
   {"name":"gradmesh_showcase","lib":"bevy_composable_dragging","title":"Gradmesh Showcase","source":"https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/gradmesh_showcase.rs"},
