@@ -1,7 +1,7 @@
 // build.rs — Auto-generates example wrapper modules at compile time.
 // Replaces gen_examples.py. Runs automatically on `cargo build`.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::fs;
 
 fn main() {
@@ -47,23 +47,27 @@ fn main() {
     ];
 
     let mut dispatch_matches = Vec::new();
+    let mut examples: Vec<(&str, &str, String, String)> = Vec::new();
 
-    for name in gradmesh {
-        let example_path = libs.join(format!("bevy_gradmesh/examples/{}.rs", name));
-        let wrapper = generate_wrapper("bevy_gradmesh", name, &example_path);
-        let mod_name = format!("gm_{}", name);
-        mod_lines.push(format!("pub mod {};\n", mod_name));
-        dispatch_matches.push(format!("        \"{}\" => {}::run(app),", name, mod_name));
-        fs::write(examples_dir.join(format!("{}.rs", mod_name)), wrapper).unwrap();
-    }
+    for (lib, prefix, names) in [
+        ("bevy_gradmesh", "gm", gradmesh),
+        ("bevy_composable_dragging", "cd", dragging),
+    ] {
+        for name in names {
+            let (entry_path, is_dir) = resolve_example_entry(&libs, lib, name);
+            let wrapper = generate_wrapper(lib, name, &entry_path);
+            let mod_name = format!("{}_{}", prefix, name);
+            write_example_module(&examples_dir, &mod_name, &entry_path, is_dir, &wrapper);
+            mod_lines.push(format!("pub mod {};\n", mod_name));
+            dispatch_matches.push(format!("        \"{}\" => {}::run(app),", name, mod_name));
 
-    for name in dragging {
-        let example_path = libs.join(format!("bevy_composable_dragging/examples/{}.rs", name));
-        let wrapper = generate_wrapper("bevy_composable_dragging", name, &example_path);
-        let mod_name = format!("cd_{}", name);
-        mod_lines.push(format!("pub mod {};\n", mod_name));
-        dispatch_matches.push(format!("        \"{}\" => {}::run(app),", name, mod_name));
-        fs::write(examples_dir.join(format!("{}.rs", mod_name)), wrapper).unwrap();
+            let source_url = if is_dir {
+                format!("https://github.com/xenacool/{}/tree/main/examples/{}", lib, name)
+            } else {
+                format!("https://github.com/xenacool/{}/tree/main/examples/{}.rs", lib, name)
+            };
+            examples.push((name, lib, format_title(name), source_url));
+        }
     }
 
     // Dispatch function
@@ -84,37 +88,13 @@ fn main() {
 
     // Generate gallery manifest JSON for the web gallery page
     // This ensures the gallery always matches what compiles
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap();
     let manifest_path = root.join("demos/wasm/examples.json");
-    
-    let mut examples: Vec<(&str, &str, String, String)> = Vec::new();
-    for name in gradmesh {
-        examples.push((
-            name,
-            "bevy_gradmesh",
-            format_title(name),
-            format!("https://github.com/xenacool/bevy_gradmesh/tree/main/examples/{}.rs", name),
-        ));
-    }
-    for name in dragging {
-        examples.push((
-            name,
-            "bevy_composable_dragging",
-            format_title(name),
-            format!("https://github.com/xenacool/bevy_composable_dragging/tree/main/examples/{}.rs", name),
-        ));
-    }
-    
     let json = build_json(&examples);
     fs::write(&manifest_path, json).unwrap_or_else(|e| {
         eprintln!("cargo:warning=Failed to write gallery manifest: {}", e);
     });
 
-    // Tell Cargo to re-run build.rs if any example or shared common/ file changes
+    // Tell Cargo to re-run build.rs if any shared common/ file changes
     for lib in ["bevy_gradmesh", "bevy_composable_dragging"] {
         let common_dir = libs.join(format!("{}/examples/common", lib));
         println!("cargo:rerun-if-changed={}", common_dir.display());
@@ -126,22 +106,85 @@ fn main() {
             }
         }
     }
-    for name in gradmesh {
-        println!(
-            "cargo:rerun-if-changed={}/bevy_gradmesh/examples/{}.rs",
-            libs.display(),
-            name
-        );
-    }
-    for name in dragging {
-        println!(
-            "cargo:rerun-if-changed={}/bevy_composable_dragging/examples/{}.rs",
-            libs.display(),
-            name
-        );
-    }
 
     println!("cargo:warning=Generated {} example wrappers", gradmesh.len() + dragging.len());
+}
+
+fn resolve_example_entry(libs: &Path, lib: &str, name: &str) -> (PathBuf, bool) {
+    let single = libs.join(format!("{}/examples/{}.rs", lib, name));
+    if single.is_file() {
+        return (single, false);
+    }
+    let dir_main = libs.join(format!("{}/examples/{}/main.rs", lib, name));
+    if dir_main.is_file() {
+        return (dir_main, true);
+    }
+    panic!(
+        "Example {}/{} not found at {} or {}",
+        lib,
+        name,
+        single.display(),
+        dir_main.display()
+    );
+}
+
+fn write_example_module(
+    examples_dir: &Path,
+    mod_name: &str,
+    entry_path: &Path,
+    is_dir: bool,
+    wrapper: &str,
+) {
+    let single_out = examples_dir.join(format!("{}.rs", mod_name));
+    let dir_out = examples_dir.join(mod_name);
+
+    if is_dir {
+        let _ = fs::remove_file(&single_out);
+        fs::create_dir_all(&dir_out).unwrap();
+        fs::write(dir_out.join("mod.rs"), wrapper).unwrap();
+
+        let src_dir = entry_path.parent().unwrap();
+        println!("cargo:rerun-if-changed={}", src_dir.display());
+        println!("cargo:rerun-if-changed={}", entry_path.display());
+
+        let mod_prefix = format!("crate::examples::{}::", mod_name);
+        for entry in fs::read_dir(src_dir).unwrap().flatten() {
+            let path = entry.path();
+            if path.extension().is_some_and(|e| e == "rs")
+                && path.file_name().is_some_and(|f| f != "main.rs")
+            {
+                println!("cargo:rerun-if-changed={}", path.display());
+                let content = fs::read_to_string(&path).unwrap();
+                let rewritten = rewrite_crate_paths(&content, &mod_prefix);
+                fs::write(dir_out.join(entry.file_name()), rewritten).unwrap();
+            }
+        }
+    } else {
+        let _ = fs::remove_dir_all(&dir_out);
+        fs::write(&single_out, wrapper).unwrap();
+        println!("cargo:rerun-if-changed={}", entry_path.display());
+    }
+}
+
+fn rewrite_crate_paths(content: &str, mod_prefix: &str) -> String {
+    let mut out = String::with_capacity(content.len());
+    let mut rest = content;
+    while let Some(idx) = rest.find("crate::") {
+        let prev_is_ident = idx > 0
+            && rest[..idx]
+                .chars()
+                .next_back()
+                .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
+        out.push_str(&rest[..idx]);
+        if prev_is_ident {
+            out.push_str("crate::");
+        } else {
+            out.push_str(mod_prefix);
+        }
+        rest = &rest[idx + "crate::".len()..];
+    }
+    out.push_str(rest);
+    out
 }
 
 fn format_title(name: &str) -> String {
